@@ -8549,7 +8549,7 @@ setInterval(() => { if (DATA && !READONLY) olBadge(); }, 5 * 60000);
    Hermes 執行 FAE_Sync.bat 只負責把某一段印出來、把手機送回的文字存進 sync\inbox\，不解析資料。
    同步文字只有英數字：gzip → base64 → Z 跳脫（Z→Zz、+→Zp、/→Zs），每段 ≤ 7600 字，自帶編號與檢查碼。
    手機送回的是「改了哪些欄位（舊值→新值）」；電腦上那一欄還是舊值才套用，否則算衝突、以電腦為準並列出來。 */
-const SY_VER = 1, SY_CHUNK = 7600, SY_CHUNK_IN = 3000, SY_DIR = 'sync', SY_SECS = ['settings', 'handoffs', 'snapshots', 'weekly', 'templates', 'bonus'];
+const SY_VER = 1, SY_CHUNK = 7300, SY_CHUNK_IN = 3000, SY_SEG = 240, SY_DIR = 'sync', SY_SECS = ['settings', 'handoffs', 'snapshots', 'weekly', 'templates', 'bonus'];
 const syJ = x => JSON.stringify(x === undefined ? null : x);
 const syClone = x => JSON.parse(JSON.stringify(x));
 function syH(s){ let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); }      // 短雜湊（比對用）
@@ -8566,16 +8566,45 @@ async function syUnpack(p){
   return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 }
 /* 一段：FAESYNC1 <F|D|P> <編號> <i>/<n> <檢查碼8> BEGIN:<內容>:END */
+/* 小段檢查碼：Hermes 會把輸出「重打」一遍，長段偶爾多打、漏打、打錯一兩個字。
+   每 240 字前面加「Zq＋7 碼檢查碼」（Zq 不會出現在內容裡），收到時哪一小段不對就自動試出原文。 */
+const SY_ALPH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+function syH7(s){                                         // cyrb53 → 7 碼 base36（約 36 bit）
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36).padStart(11, '0').slice(-7);
+}
+function sySegJoin(part){ let o = ''; for (let i = 0; i < part.length; i += SY_SEG){ const t = part.slice(i, i + SY_SEG); o += 'Zq' + syH7(t) + t; } return o; }
+function syFixSeg(h, t, last){                            // 回傳修好的原文；修不回來回 null
+  if (syH7(t) === h) return t;
+  const L = t.length, A = SY_ALPH;
+  if (L > SY_SEG + 2 || (!last && L < SY_SEG - 2)) return null;
+  if (L > SY_SEG || last){ for (let i = 0; i < L; i++){ const u = t.slice(0, i) + t.slice(i + 1); if (syH7(u) === h) return u; } }               // 多打一個
+  if (L < SY_SEG || last){ for (let i = 0; i <= L; i++) for (const c of A){ const u = t.slice(0, i) + c + t.slice(i); if (syH7(u) === h) return u; } } // 漏打一個
+  if (L === SY_SEG || last){ for (let i = 0; i < L; i++) for (const c of A) if (c !== t[i]){ const u = t.slice(0, i) + c + t.slice(i + 1); if (syH7(u) === h) return u; } } // 打錯一個
+  if (L === SY_SEG + 2 || (last && L > 2)){ for (let i = 0; i < L; i++) for (let j = i + 1; j < L; j++){ const u = t.slice(0, i) + t.slice(i + 1, j) + t.slice(j + 1); if (syH7(u) === h) return u; } } // 多打兩個
+  return null;
+}
+function syUnseg(body){                                   // 有小段檢查碼 → { segs:[原文或 null…], raw:[…] }；沒有 → null
+  if (body.indexOf('Zq') !== 0) return null;
+  const parts = body.split('Zq').slice(1), segs = [], raw = [];
+  parts.forEach((p, k) => { const h = p.slice(0, 7), t = p.slice(7); raw.push(p); segs.push(/^[0-9a-z]{7}$/.test(h) ? syFixSeg(h, t, k === parts.length - 1) : null); });
+  return { segs, raw };
+}
 async function syChunks(kind, sid, payload, size){
   const sz = size || SY_CHUNK, n = Math.max(1, Math.ceil(payload.length / sz)), out = [];
-  for (let i = 0; i < n; i++){ const part = payload.slice(i * sz, (i + 1) * sz); out.push(`FAESYNC${SY_VER} ${kind} ${sid} ${i + 1}/${n} ${(await sySha(part)).slice(0, 8)} BEGIN:${part}:END`); }
+  for (let i = 0; i < n; i++){ const body = sySegJoin(payload.slice(i * sz, (i + 1) * sz)); out.push(`FAESYNC${SY_VER} ${kind} ${sid} ${i + 1}/${n} ${(await sySha(body)).slice(0, 8)} BEGIN:${body}:END`); }
   return out;
 }
-async function syParse(text){                             // 從貼上的文字裡找出所有段落；空白、換行、前後多的字都不影響
+async function syParse(text){                             // 從貼上的文字裡找出所有段落；空白、換行、前後多的字都不影響；打錯的小段自動修
   const out = [], re = /FAESYNC(\d+)\s+([FDP])\s+([0-9a-z]+)\s+(\d+)\s*\/\s*(\d+)\s+([0-9a-f]{8})\s+BEGIN:([\s\S]*?):END/g; let m;
   while ((m = re.exec(String(text || '')))){
-    const part = m[7].replace(/[^A-Za-z0-9]/g, '');
-    out.push({ ver: +m[1], kind: m[2], sid: m[3], i: +m[4], n: +m[5], part, ok: +m[1] === SY_VER && (await sySha(part)).slice(0, 8) === m[6] });
+    const body = m[7].replace(/[^A-Za-z0-9]/g, ''), hashOk = (await sySha(body)).slice(0, 8) === m[6], u = syUnseg(body);
+    const c = { ver: +m[1], kind: m[2], sid: m[3], i: +m[4], n: +m[5], part: body, ok: +m[1] === SY_VER && hashOk };
+    if (u){ c.segs = u.segs; c.fixed = !hashOk && u.segs.every(x => x !== null); if (c.fixed && +m[1] === SY_VER) c.ok = true; c.part = c.ok ? u.segs.join('') : null; }
+    out.push(c);
   }
   return out;
 }
@@ -8709,7 +8738,7 @@ async function syWriteOut0(rebase){
     if (delta.length * 2 > full.length){                  // 變動已經太多 → 以現在為新的基準（手機下次要重新完整同步一次）
       base = { sid: curSid, at: new Date().toISOString(), snap: curStr }; full = await mkFull(); delta = [];
     }
-    const status = `FAESYNC${SY_VER} STATUS base=${base.sid} cur=${curSid} full=${full.length} delta=${delta.length} ack=${ack} at=${new Date().toISOString()}`;
+    const status = `FAESYNC${SY_VER} STATUS base=${base.sid} cur=${curSid} full=${full.length} delta=${delta.length} ack=${ack} fmt=2 at=${new Date().toISOString()}`;
     const old = await syRead(dir, 'out_status.txt');
     if (!old || old.trim().replace(/ at=.*$/, '') !== status.replace(/ at=.*$/, '')){
       const stale = []; for await (const [nm, h] of dir.entries()) if (h.kind === 'file' && /^out_(full|delta)_\d+\.txt$/.test(nm)) stale.push(nm);
@@ -8861,9 +8890,17 @@ async function phTake(text){                              // ② 貼上 Hermes �
   const chunks = await syParse(text); let bad = 0, added = 0;
   for (const c of chunks){
     if (c.kind === 'P') continue;
-    if (!c.ok){ bad++; continue; }
-    const k = c.kind + '|' + c.sid, g = PH.buf[k] || (PH.buf[k] = { kind: c.kind, sid: c.sid, n: c.n, parts: {} });
-    if (!g.parts[c.i]) added++; g.parts[c.i] = c.part;
+    const k = c.kind + '|' + c.sid, g = PH.buf[k] || (PH.buf[k] = { kind: c.kind, sid: c.sid, n: c.n, parts: {}, pend: {} });
+    g.pend = g.pend || {};
+    if (!c.ok){                                           // 有小段修不回來：先留著，同一段再貼一次時互相補
+      if (c.segs && !g.parts[c.i]){ const prev = g.pend[c.i];
+        const m = prev && prev.length === c.segs.length ? prev.map((x, j) => x !== null ? x : c.segs[j]) : c.segs;
+        if (m.every(x => x !== null)){ g.parts[c.i] = m.join(''); delete g.pend[c.i]; added++; continue; }
+        g.pend[c.i] = m; }
+      if (!g.parts[c.i]) bad++;
+      continue;
+    }
+    if (!g.parts[c.i]) added++; g.parts[c.i] = c.part; delete g.pend[c.i];
   }
   for (const m of String(text).matchAll(/FAESYNC\d+ (APPLIED|WAIT|STALE|ERROR|DUP|BAD|PARTIAL|SAVED|NOTE|PLAN)[^\r\n]*/g)) if (!PH.msgs.includes(m[0])) PH.msgs.push(m[0]);
   await phSaveSt();
@@ -8910,7 +8947,8 @@ function phRender(){
   const box = $('#phsBox'); if (!box) return;
   const st = PH.st, o = phLocalOps(), groups = Object.values(PH.buf);
   const prog = groups.map(g => { const have = Object.keys(g.parts).length, miss = []; for (let i = 1; i <= g.n; i++) if (!g.parts[i]) miss.push(i);
-    return `<div class="ph-g"><b>${g.kind === 'F' ? '完整同步' : '變動'}</b> 收到 ${have}/${g.n}${miss.length ? `<small>　還缺第 ${miss.slice(0, 12).join('、')}${miss.length > 12 ? '…' : ''} 段</small>` : ''}</div>`; }).join('');
+    const redo = Object.keys(g.pend || {}).map(Number).filter(i => !g.parts[i]).sort((a, b) => a - b);
+    return `<div class="ph-g"><b>${g.kind === 'F' ? '完整同步' : '變動'}</b> 收到 ${have}/${g.n}${miss.length ? `<small>　還缺第 ${miss.slice(0, 12).join('、')}${miss.length > 12 ? '…' : ''} 段</small>` : ''}${redo.length ? `<br><small>第 ${redo.join('、')} 段錯字太多修不回來：請 Hermes 再印一次那一段（FAE_Sync.bat ${g.kind === 'F' ? 'full' : 'delta'} ${redo[0]}），複製貼上</small>` : ''}</div>`; }).join('');
   const r = PH.res;
   box.innerHTML = `<div class="om-hd"><h3>🔄 同步</h3><span class="sub">${st && st.synced ? `上次同步 ${esc(phWhen(st.at))}` : '還沒同步過'}</span><button type="button" class="om-x" data-ph="close" aria-label="關閉">×</button></div>
     <div class="ph-steps">
@@ -8926,7 +8964,7 @@ function phRender(){
     <div class="om-btns"><button type="button" class="om-link" data-ph="sop">SOP</button>${groups.length ? '<button type="button" class="om-link" data-ph="clear">清掉沒收齊的段落</button>' : ''}<span class="sp"></span><button type="button" class="om-b pri" data-ph="close">關閉</button></div>`;
 }
 function phOpen(){ $('#phsBack').hidden = false; phRender(); }
-async function phPasteText(t){ if (!t || !t.trim()) return; const r = await phTake(t); if (!r.found && !PH.msgs.length) PH.msgs.push('剛剛貼的內容裡沒有同步文字：請複製 Hermes 回覆裡 FAESYNC1 開頭、:END 結尾的那一整段。'); else if (r.bad) PH.msgs.push(`有 ${r.bad} 段檢查碼不符（傳的過程被改到），請重新複製那一段。`); phRender(); }
+async function phPasteText(t){ if (!t || !t.trim()) return; const r = await phTake(t); if (!r.found && !PH.msgs.length) PH.msgs.push('剛剛貼的內容裡沒有同步文字：請複製 Hermes 回覆裡 FAESYNC1 開頭、:END 結尾的那一整段。'); else if (r.bad) PH.msgs.push(`有 ${r.bad} 段錯字太多、自動修不回來：請 Hermes 再印一次那一段，複製貼上（兩次會互相補）。`); phRender(); }
 $('#phsBack').addEventListener('click', async e => {
   if (e.target === $('#phsBack')){ $('#phsBack').hidden = true; return; }
   const b = e.target.closest('[data-ph]'); if (!b) return; const a = b.dataset.ph;
