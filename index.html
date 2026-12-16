@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="FAE Loading">
 <meta name="theme-color" content="#1C1C1E">
 <link rel="manifest" href="manifest.webmanifest">
@@ -825,7 +825,7 @@ html.phone .side-hint,html.phone #mAtts .att-hint,html.phone #sideBtn,html.phone
   html.phone{-webkit-text-size-adjust:100%}
   html.phone,html.phone body{max-width:100%;overflow-x:hidden}
   html.phone body{padding-left:0!important;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-  html.phone header{padding:env(safe-area-inset-top) 10px 0}
+  html.phone header{padding:env(safe-area-inset-top) 10px 0;background:var(--bg)!important}
   html.phone .hd-in{flex-wrap:nowrap;gap:6px;min-height:48px;padding:6px 0;overflow-x:auto;scrollbar-width:none}
   html.phone .hd-in::-webkit-scrollbar{display:none}
   html.phone .hd-title,html.phone .hd-page .hd-file{display:none} html.phone .hd-page{flex:0 0 auto;margin-right:4px} html.phone .hd-page h1{font-size:18px;white-space:nowrap;margin:0}
@@ -843,7 +843,8 @@ html.phone .side-hint,html.phone #mAtts .att-hint,html.phone #sideBtn,html.phone
   html.phone .side-foot{display:none!important}
   html.phone .side-nav button{flex:1 1 0;min-width:0;width:auto;overflow:hidden;flex-direction:column;gap:2px;padding:6px 0 4px;border-radius:9px;font-size:9.5px;justify-content:center}
   html.phone .side-nav button svg{width:20px;height:20px}
-  html.phone .side-nav button .lbl{display:block;font-size:9.5px;line-height:1.1;white-space:nowrap;overflow:hidden;max-width:100%}
+  html.phone .side-nav button .lbl{display:block;font-size:10px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
+  html.phone .side-nav button{position:relative}
   html.phone .side-nav .tb-n{position:absolute;top:0;right:2px;font-size:9px;padding:0 4px}
   html.phone .params-in{padding:8px 10px;gap:8px 12px;font-size:12.5px}
   html.phone main{padding:10px}
@@ -851,6 +852,46 @@ html.phone .side-hint,html.phone #mAtts .att-hint,html.phone #sideBtn,html.phone
   html.phone .modal,html.phone .om{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 40px - env(safe-area-inset-top))!important;border-radius:16px 16px 0 0!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
   html.phone .tbl-wrap,html.phone .card{overflow-x:auto}
 }
+/* ═══ 手機：快速頁 ═══ */
+#dash[data-tab="quick"] section.tabsec[data-tab="quick"]:not([hidden]){display:block}
+#quickSec{padding:0}
+.qk-who{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.qk-who::-webkit-scrollbar{display:none}
+.qk-who button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:18px;padding:6px 12px;font:600 13px var(--sans);display:flex;align-items:center;gap:5px}
+.qk-who button.on{background:var(--grad);color:var(--on-grad);border-color:transparent}
+.qk-who button i{font-style:normal;font-weight:500;font-size:11.5px;opacity:.75}
+.qk-who button i.late{color:var(--danger,#e5484d);opacity:1;font-weight:700}
+.qk-who button.on i.late{color:inherit}
+.qk-add{display:flex;gap:8px;margin:0 0 8px}
+.qk-add input{flex:1;min-width:0;border:1px solid var(--line);background:var(--input);color:var(--ink);border-radius:12px;padding:11px 12px;font:15px var(--sans)}
+.qk-add button{flex:0 0 auto;border:none;border-radius:12px;padding:0 16px;background:var(--grad);color:var(--on-grad);font:700 15px var(--sans)}
+.qk-hint{font-size:12px;color:var(--muted);margin:-2px 2px 12px;line-height:1.5}
+.qk-sum{display:flex;gap:14px;align-items:baseline;margin:0 2px 8px;font-size:13px;color:var(--muted)}
+.qk-sum b{font-size:20px;color:var(--ink)} .qk-sum .late b{color:var(--danger,#e5484d)}
+.qk-list{display:flex;flex-direction:column;gap:8px}
+.qk-row{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.qk-row.late{border-left:4px solid var(--danger,#e5484d)} .qk-row.hi:not(.late){border-left:4px solid var(--warn,#f5a524)}
+.qk-main{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 8px;min-height:60px}
+.qk-ck{flex:0 0 40px;height:40px;border-radius:20px;border:2px solid var(--muted);background:none;display:grid;place-items:center;color:transparent;font:700 18px var(--sans)}
+.qk-row.done .qk-ck{background:var(--ok,#30a46c);border-color:var(--ok,#30a46c);color:#fff}
+.qk-txt{flex:1;min-width:0}
+.qk-t{font:600 15px/1.35 var(--sans);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qk-row.done .qk-t{text-decoration:line-through;color:var(--muted)}
+.qk-m{margin-top:3px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 8px}
+.qk-m .late{color:var(--danger,#e5484d);font-weight:700} .qk-m .soon{color:var(--warn,#f5a524);font-weight:700} .qk-m .hi{color:var(--danger,#e5484d);font-weight:600}
+.qk-more{flex:0 0 28px;color:var(--muted);font-size:18px;text-align:center}
+.qk-ed{border-top:1px solid var(--line);padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}
+.qk-ed h5{margin:0 0 5px;font:600 12px var(--sans);color:var(--muted)}
+.qk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.qk-chips button,.qk-chips label{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:6px 11px;font:13px var(--sans);position:relative}
+.qk-chips button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.qk-chips input[type=date]{position:absolute;inset:0;opacity:0;width:100%}
+.qk-ls{font-size:12.5px;line-height:1.5;color:var(--ink);white-space:pre-wrap;max-height:4.6em;overflow:hidden;border-left:3px solid var(--line);padding-left:8px}
+.qk-note{display:flex;gap:8px}
+.qk-note textarea{flex:1;min-width:0;border:1px solid var(--line);background:var(--input);color:var(--ink);border-radius:10px;padding:8px 10px;font:14px var(--sans);resize:none}
+.qk-note button{flex:0 0 auto;border:none;border-radius:10px;padding:0 14px;background:var(--grad);color:var(--on-grad);font:700 14px var(--sans)}
+.qk-empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:14px}
+.qk-sec{margin:14px 2px 6px;font:600 12px var(--sans);color:var(--muted);letter-spacing:.3px}
 </style>
 <script>
 try{ var t = localStorage.getItem('fae_theme'); document.documentElement.dataset.theme = (t === 'dark' ? 'dark' : 'light');
@@ -865,6 +906,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
   <div class="side-ver" title="FAE Loading Dashboard 版本">v9.7 手機</div>
   <div class="side-label">主選單</div>
   <nav class="side-nav" id="tabBar" role="tablist" aria-label="區塊分頁">
+    <button type="button" role="tab" data-go="quick" title="快速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span class="lbl">快速</span><span class="tb-n" id="tbnQuick"></span></button>
     <button type="button" role="tab" data-go="plan" title="調度（Alt+1）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lbl">調度</span></button>
     <button type="button" role="tab" data-go="detail" title="案件明細（Alt+2）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span class="lbl">案件明細</span><span class="tb-n" id="tbnDetail"></span></button>
     <button type="button" role="tab" data-go="cal" title="行事曆（Alt+3）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">行事曆</span></button>
@@ -939,6 +981,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 
     <div class="kpis" id="kpis"></div>
 
+    <section class="tabsec" data-tab="quick" id="quickSec"></section>
     <section class="tabsec ov-row" data-tab="plan" id="ovRow"></section>
 
     <section class="card tabsec" data-tab="plan">
@@ -8858,6 +8901,177 @@ $('#sopBtn').addEventListener('click', sopOpen);
 $('#sopBack').addEventListener('click', e => { if (e.target === $('#sopBack') || e.target.closest('[data-sop="close"]')) $('#sopBack').hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sopBack').hidden) $('#sopBack').hidden = true; });
 
+/* ═══════════════ 手機：快速頁（打開 App 的第一頁） ═══════════════
+   看某人（預設 KL）未完成的案件，逾期和 High 排前面；一點完成、改日期、加一句進度；最上面一行快速新增（預設給自己）。 */
+TABS.unshift('quick'); TAB_NAME.quick = '快速';
+var QK = { who: null, open: null, done: {} };
+const QK_ST = ['Not started', 'In progress', 'Waiting', 'Pending'];
+const qkMe = () => { const d = (prefs().calDefault || 'KL'); return DATA.employees.some(e => e.name === d) ? d : (DATA.employees.find(e => e.name === 'KL') || DATA.employees[0]).name; };
+const qkMeeting = t => String(t.description || '').startsWith('[會議]');
+const qkDay = d => d ? Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - P.today) / 86400000) : null;
+const qkWk = ['日', '一', '二', '三', '四', '五', '六'];
+const qkMD = d => `${d.getMonth() + 1}/${d.getDate()}`;
+function qkDue(t){
+  const n = qkDay(t.deadline); if (n === null) return '';
+  if (n < 0) return `<span class="late">逾期 ${-n} 天</span>`;
+  if (n === 0) return '<span class="soon">今天到期</span>';
+  if (n === 1) return '<span class="soon">明天到期</span>';
+  return `<span${n <= 3 ? ' class="soon"' : ''}>${qkMD(t.deadline)}（${qkWk[t.deadline.getDay()]}）</span>`;
+}
+function qkFind(id){ for (const e of DATA.employees) for (const t of e.tasks) if (t.id === id) return t; return null; }
+function qkTasks(who){
+  const e = DATA.employees.find(x => x.name === who); if (!e) return [];
+  const list = e.tasks.filter(t => !qkMeeting(t) && (t.status !== 'Done' || QK.done[t.id]));
+  const g = t => { const n = qkDay(t.deadline); return n !== null && n < 0 ? 0 : t.priority === 'High' ? 1 : 2; };
+  const pr = { High: 0, Medium: 1, Low: 2 };
+  return list.sort((a, b) => g(a) - g(b) || (a.deadline ? a.deadline.getTime() : 9e15) - (b.deadline ? b.deadline.getTime() : 9e15) || (pr[a.priority] ?? 1) - (pr[b.priority] ?? 1));
+}
+function qkCounts(who){ const ts = qkTasks(who).filter(t => t.status !== 'Done'); return { open: ts.length, late: ts.filter(t => { const n = qkDay(t.deadline); return n !== null && n < 0; }).length, hi: ts.filter(t => t.priority === 'High').length }; }
+function renderQuick(){
+  const sec = $('#quickSec'); if (!sec || !DATA) return;
+  if (!QK.who || !DATA.employees.some(e => e.name === QK.who)) QK.who = qkMe();
+  ensureIds();
+  const me = qkMe(), names = [me].concat(DATA.employees.map(e => e.name).filter(n => n !== me));
+  const c = qkCounts(QK.who), ts = qkTasks(QK.who);
+  const row = t => { const n = qkDay(t.deadline), late = n !== null && n < 0 && t.status !== 'Done', done = t.status === 'Done', open = QK.open === t.id;
+    return `<div class="qk-row${late ? ' late' : ''}${t.priority === 'High' ? ' hi' : ''}${done ? ' done' : ''}" data-id="${esc(t.id)}">
+      <div class="qk-main"><button type="button" class="qk-ck" data-q="done" aria-label="${done ? '取消完成' : '完成'}：${esc(t.topic)}">✓</button>
+        <div class="qk-txt" data-q="open"><div class="qk-t">${esc(t.topic || '（無標題）')}</div>
+          <div class="qk-m">${done ? '<span>已完成</span>' : qkDue(t)}${t.priority === 'High' ? '<span class="hi">High</span>' : `<span>${esc(t.priority || '')}</span>`}<span>${esc(t.status)}</span>${t.project ? `<span>${esc(t.project)}</span>` : ''}</div></div>
+        <div class="qk-more" data-q="open">${open ? '▴' : '▾'}</div></div>
+      ${open ? `<div class="qk-ed">
+        <div><h5>狀態</h5><div class="qk-chips">${QK_ST.map(s => `<button type="button" data-q="st" data-v="${s}" class="${t.status === s ? 'on' : ''}">${s}</button>`).join('')}</div></div>
+        <div><h5>優先</h5><div class="qk-chips">${['High', 'Medium', 'Low'].map(s => `<button type="button" data-q="pri" data-v="${s}" class="${t.priority === s ? 'on' : ''}">${s}</button>`).join('')}</div></div>
+        <div><h5>Deadline${t.deadline ? `：${qkMD(t.deadline)}（${qkWk[t.deadline.getDay()]}）` : '：未排'}</h5><div class="qk-chips">
+          <button type="button" data-q="dl" data-v="0">今天</button><button type="button" data-q="dl" data-v="1">明天</button><button type="button" data-q="dl" data-v="3">+3 天</button>
+          <button type="button" data-q="dl" data-v="mon">下週一</button><button type="button" data-q="dl" data-v="+7">延 1 週</button>
+          <label>選日期<input type="date" data-q="dlpick" value="${t.deadline ? fmtD(t.deadline) : ''}"></label>${t.deadline ? '<button type="button" data-q="dl" data-v="clear">清除</button>' : ''}</div></div>
+        <div><h5>進度／註解（自動加今天日期，放最上面）</h5>${t.latestStatus ? `<div class="qk-ls">${esc(t.latestStatus)}</div>` : ''}
+          <div class="qk-note" style="margin-top:6px"><textarea rows="2" data-q="note" placeholder="寫一句進度…"></textarea><button type="button" data-q="addnote">加上</button></div></div>
+      </div>` : ''}</div>`; };
+  sec.innerHTML = `<div class="qk-who">${names.map(n => { const k = qkCounts(n); return `<button type="button" data-q="who" data-v="${esc(n)}" class="${n === QK.who ? 'on' : ''}">${esc(n)}<i>${k.open}</i>${k.late ? `<i class="late">!${k.late}</i>` : ''}</button>`; }).join('')}</div>
+    <form class="qk-add" id="qkAddForm"><input id="qkAdd" type="text" enterkeyhint="done" autocomplete="off" placeholder="＋ 新增給 ${esc(me)}…"><button type="submit">新增</button></form>
+    <div class="qk-hint">可加：#專案　12/20　高／中／低　進行中。打組員名字就指派給他（例：Amy 量 power 12/20 高）。</div>
+    <div class="qk-sum"><span><b>${c.open}</b> 件未完成</span>${c.late ? `<span class="late"><b>${c.late}</b> 逾期</span>` : ''}${c.hi ? `<span><b>${c.hi}</b> High</span>` : ''}<span style="margin-left:auto">${esc(QK.who)}</span></div>
+    <div class="qk-list">${ts.length ? ts.map(row).join('') : '<div class="qk-empty">✓ 沒有未完成的案件</div>'}</div>`;
+  const nb = $('#tbnQuick'); if (nb){ const m = qkCounts(me); nb.textContent = m.late || ''; }
+}
+function qkChange(fn){ fn(); refresh(); }
+$('#quickSec').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]'); if (!b) return; const q = b.dataset.q;
+  if (q === 'who'){ QK.who = b.dataset.v; QK.open = null; renderQuick(); window.scrollTo({ top: 0 }); return; }
+  const r = b.closest('.qk-row'); if (!r) return; const t = qkFind(r.dataset.id); if (!t) return;
+  if (q === 'open'){ QK.open = QK.open === t.id ? null : t.id; renderQuick(); return; }
+  if (q === 'done'){
+    if (t.status === 'Done'){ const p = QK.done[t.id] || { status: 'In progress', doneDate: null }; qkChange(() => { t.status = p.status; t.doneDate = p.doneDate; }); delete QK.done[t.id]; btToast('已取消完成'); }
+    else { QK.done[t.id] = { status: t.status, doneDate: t.doneDate || null }; qkChange(() => { t.status = 'Done'; t.doneDate = P.today; }); if (QK.open === t.id) QK.open = null; btToast(`✓ 完成：${t.topic}`); }
+    renderQuick(); return;
+  }
+  if (q === 'st'){ qkChange(() => { t.status = b.dataset.v; }); renderQuick(); return; }
+  if (q === 'pri'){ qkChange(() => { t.priority = b.dataset.v; }); renderQuick(); return; }
+  if (q === 'dl'){
+    const v = b.dataset.v, base = new Date(P.today); let d;
+    if (v === 'clear') d = null;
+    else if (v === 'mon'){ d = new Date(base); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); }
+    else if (v === '+7'){ d = new Date(t.deadline && t.deadline > base ? t.deadline : base); d.setDate(d.getDate() + 7); }
+    else { d = new Date(base); d.setDate(d.getDate() + Number(v)); }
+    qkChange(() => { t.deadline = d; }); renderQuick(); btToast(d ? `Deadline → ${qkMD(d)}（${qkWk[d.getDay()]}）` : 'Deadline 已清除'); return;
+  }
+  if (q === 'addnote'){
+    const ta = r.querySelector('[data-q="note"]'), s = (ta.value || '').trim(); if (!s) { ta.focus(); return; }
+    qkChange(() => { t.latestStatus = `${qkMD(P.today)} ${s}` + (t.latestStatus ? '\n' + t.latestStatus : ''); }); renderQuick(); btToast('已加上進度'); return;
+  }
+});
+$('#quickSec').addEventListener('change', e => {
+  const el = e.target.closest('[data-q="dlpick"]'); if (!el) return; const t = qkFind(el.closest('.qk-row').dataset.id); if (!t) return;
+  const d = el.value ? toDate(el.value) : null; qkChange(() => { t.deadline = d; }); renderQuick(); if (d) btToast(`Deadline → ${qkMD(d)}（${qkWk[d.getDay()]}）`);
+});
+$('#quickSec').addEventListener('paste', e => {          // 在新增框貼上多行指令 → 直接照做
+  if (e.target.id !== 'qkAdd') return; const t = (e.clipboardData || window.clipboardData).getData('text');
+  if (typeof cmdHas === 'function' && cmdHas(t)){ e.preventDefault(); const c = cmdRun(t); renderQuick(); btToast(c.n ? `已照指令改了 ${c.n} 筆` : '指令沒有可以改的'); if (c.out.some(x => x.startsWith('✗'))) setTimeout(() => window.alert(c.out.join('\n')), 50); }
+});
+$('#quickSec').addEventListener('submit', e => {
+  if (e.target.id !== 'qkAddForm') return; e.preventDefault();
+  const inp = $('#qkAdd'), raw = (inp.value || '').trim(); if (!raw) return;
+  const projects = [...new Set(DATA.employees.flatMap(x => x.tasks.map(t => t.project)).filter(Boolean))].sort((a, b) => b.length - a.length);
+  const r = tpParseLine('＋ ' + raw, ['＋'], tpNames(), projects); if (!r || !r.topic){ btToast('請寫一下要做什麼'); return; }
+  const owners = r.emps.length ? r.emps : [qkMe()];
+  qkChange(() => { for (const o of owners){ const emp = DATA.employees.find(x => x.name === o); if (!emp) continue;
+    emp.tasks.push({ id: newId(), owner: o, project: (r.project || 'Other').trim(), topic: r.topic.trim(), status: r.status, priority: r.pri, points: null,
+      deadline: r.deadline, requester: o === qkMe() ? '' : qkMe(), startDate: r.start || P.today, doneDate: r.status === 'Done' ? P.today : null, description: '', latestStatus: '', jira: '' }); } });
+  inp.value = ''; QK.who = owners[0]; renderQuick();
+  btToast(`已新增給 ${owners.join('、')}：${r.topic}${r.deadline ? `（${qkMD(r.deadline)}）` : ''}${r.pri !== 'Medium' ? ` ${r.pri}` : ''}`);
+});
+{ const _sw = switchTab; switchTab = function(t){ _sw(t); if (t === 'quick') renderQuick(); };
+  const _rf = refresh; refresh = function(){ const r = _rf.apply(this, arguments); if (CUR_TAB === 'quick') renderQuick(); else { const nb = $('#tbnQuick'); if (nb && DATA) nb.textContent = qkCounts(qkMe()).late || ''; } return r; }; }
+/* 手機底部分頁列：短名字 */
+{ const SH = { quick: '快速', plan: '調度', detail: '明細', cal: '行事曆', pool: '待分配', ana: '分析', wk: '週報', bonus: '加減分', office: '辦公室' };
+  $('#tabBar').querySelectorAll('[data-go]').forEach(b => { const l = b.querySelector('.lbl'); if (l && SH[b.dataset.go]) l.textContent = SH[b.dataset.go]; }); }
+
+/* ═══ 手機：文字指令（Claude 或自己打，貼到「② 貼上」）═══
+   一行一件事，用「｜」分開：
+     完成｜Amy｜案件 A
+     日期｜Amy｜案件 B｜12/23        （日期：12/23、明天、+3、下週一、清除）
+     進度｜Amy｜案件 C｜已寄樣品      （自動加今天日期，放最上面）
+     狀態｜Bob｜案件 D｜In progress          （Not started / In progress / Waiting / Pending / Done）
+     優先｜Amy｜案件 E｜High
+     新增｜Bob｜整理報告｜12/22 高 #PJ1
+   人名可以寫 * 表示不限；案件名稱可以只寫一部分，只要找得到唯一一筆。 */
+const CMD_RE = /^\s*(完成|done|日期|deadline|進度|註解|note|狀態|status|優先|priority|新增|add)\s*[｜|]/i;
+function cmdHas(text){ return String(text || '').split(/\r?\n/).some(l => CMD_RE.test(l)); }
+const cmdN = s => String(s || '').toLowerCase().replace(/[\s_\-–—]+/g, '');
+function cmdFind(who, topic){
+  const emps = who && who !== '*' ? DATA.employees.filter(e => e.name.toLowerCase() === who.toLowerCase()) : DATA.employees;
+  if (!emps.length) return { err: `找不到人「${who}」` };
+  const all = emps.flatMap(e => e.tasks.map(t => ({ e, t }))).filter(x => !qkMeeting(x.t)), k = cmdN(topic);
+  let hit = all.filter(x => cmdN(x.t.topic) === k);
+  if (!hit.length) hit = all.filter(x => cmdN(x.t.topic).includes(k));
+  if (hit.length > 1){ const open = hit.filter(x => x.t.status !== 'Done'); if (open.length === 1) hit = open; }
+  if (!hit.length) return { err: `找不到「${topic}」` };
+  if (hit.length > 1) return { err: `「${topic}」有 ${hit.length} 筆，請寫完整一點：${hit.slice(0, 3).map(x => x.e.name + '｜' + x.t.topic).join('、')}` };
+  return hit[0];
+}
+function cmdDate(v){
+  v = String(v || '').trim(); const base = new Date(P.today), d = new Date(base);
+  if (/^(清除|clear|none|無)$/i.test(v)) return { d: null };
+  if (/^今天$/.test(v)) return { d };
+  if (/^明天$/.test(v)){ d.setDate(d.getDate() + 1); return { d }; }
+  if (/^後天$/.test(v)){ d.setDate(d.getDate() + 2); return { d }; }
+  if (/^下週一$/.test(v)){ d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return { d }; }
+  const m = /^\+\s*(\d+)\s*(天|d)?$/i.exec(v); if (m){ d.setDate(d.getDate() + Number(m[1])); return { d }; }
+  const r = tpDate(' ' + v + ' '); if (r && r.d) return { d: r.d };
+  return { err: `看不懂日期「${v}」` };
+}
+function cmdRun(text){
+  const out = [], todo = [];
+  for (const line of String(text || '').split(/\r?\n/)){
+    if (!CMD_RE.test(line)) continue;
+    const f = line.split(/[｜|]/).map(s => s.trim()), verb = f[0].toLowerCase();
+    if (/^(新增|add)$/.test(verb)){
+      const who = f[1] && f[1] !== '*' ? f[1] : qkMe(), emp = DATA.employees.find(e => e.name.toLowerCase() === who.toLowerCase());
+      if (!emp){ out.push(`✗ ${line.trim()}：找不到人「${who}」`); continue; }
+      const projects = [...new Set(DATA.employees.flatMap(x => x.tasks.map(t => t.project)).filter(Boolean))].sort((a, b) => b.length - a.length);
+      const r = tpParseLine('＋ ' + (f[2] || '') + ' ' + (f.slice(3).join(' ')), ['＋'], [], projects);
+      if (!r || !r.topic){ out.push(`✗ ${line.trim()}：沒有案件名稱`); continue; }
+      if (emp.tasks.some(t => cmdN(t.topic) === cmdN(r.topic) && t.status !== 'Done')){ out.push(`＝ ${emp.name}｜${r.topic}：已經有了，沒有重複新增`); continue; }
+      todo.push(() => emp.tasks.push({ id: newId(), owner: emp.name, project: (r.project || 'Other').trim(), topic: r.topic.trim(), status: r.status, priority: r.pri, points: null,
+        deadline: r.deadline, requester: emp.name === qkMe() ? '' : qkMe(), startDate: r.start || P.today, doneDate: r.status === 'Done' ? P.today : null, description: '', latestStatus: '', jira: '' }));
+      out.push(`＋ ${emp.name}｜${r.topic}${r.deadline ? `（${qkMD(r.deadline)}）` : ''}${r.pri !== 'Medium' ? ' ' + r.pri : ''}`); continue;
+    }
+    const x = cmdFind(f[1], f[2]); if (x.err){ out.push(`✗ ${line.trim()}：${x.err}`); continue; }
+    const t = x.t, name = `${x.e.name}｜${t.topic}`, v = f.slice(3).join('｜').trim();
+    if (/^(完成|done)$/.test(verb)){ if (t.status === 'Done'){ out.push(`＝ ${name}：本來就完成了`); continue; } todo.push(() => { t.status = 'Done'; t.doneDate = P.today; }); out.push(`✓ ${name}：完成`); }
+    else if (/^(日期|deadline)$/.test(verb)){ const d = cmdDate(v); if (d.err){ out.push(`✗ ${name}：${d.err}`); continue; } todo.push(() => { t.deadline = d.d; }); out.push(`📅 ${name}：Deadline → ${d.d ? qkMD(d.d) : '清除'}`); }
+    else if (/^(進度|註解|note)$/.test(verb)){ if (!v){ out.push(`✗ ${name}：沒有寫進度`); continue; } todo.push(() => { t.latestStatus = `${qkMD(P.today)} ${v}` + (t.latestStatus ? '\n' + t.latestStatus : ''); }); out.push(`✎ ${name}：${v}`); }
+    else if (/^(狀態|status)$/.test(verb)){ const s = STATUS_LIST.find(z => cmdN(z) === cmdN(v)) || ({ 進行中: 'In progress', 等待: 'Waiting', 暫停: 'Pending', 未開始: 'Not started', 完成: 'Done' })[v];
+      if (!s){ out.push(`✗ ${name}：看不懂狀態「${v}」`); continue; } todo.push(() => { t.status = s; if (s === 'Done' && !t.doneDate) t.doneDate = P.today; if (s !== 'Done') t.doneDate = null; }); out.push(`↻ ${name}：${s}`); }
+    else if (/^(優先|priority)$/.test(verb)){ const s = ({ high: 'High', 高: 'High', medium: 'Medium', 中: 'Medium', low: 'Low', 低: 'Low' })[v.toLowerCase()];
+      if (!s){ out.push(`✗ ${name}：看不懂優先「${v}」`); continue; } todo.push(() => { t.priority = s; }); out.push(`⚑ ${name}：${s}`); }
+  }
+  if (todo.length) qkChange(() => todo.forEach(fn => fn()));    // 一次改完＝一步復原
+  return { n: todo.length, out };
+}
+
 /* ═══════════════ 手機版（FAE Loading App） ═══════════════
    和電腦版是同一支程式，只多這一段。資料存在這支手機的瀏覽器（IndexedDB），每次修改自動存。
    同步兩步：① 按「同步」→ 複製（sync fae＋手機的修改）→ 貼給 Hermes。② 複製 Hermes 的回覆 → 按「貼上」。
@@ -8935,7 +9149,7 @@ async function phApply(base, synced, got, conf){
   }
   PH.st = { base: { sid: base.sid, N: base.N }, synced: { sid: synced.sid, N: synced.N }, sent: acked ? null : st.sent, at: new Date().toISOString() };
   const db = syDenorm(N);
-  if (first){ await openJsonText(JSON.stringify(db), 'FAE Loading'); MODE = 'phone'; }
+  if (first){ await openJsonText(JSON.stringify(db), 'FAE Loading'); MODE = 'phone'; setTimeout(() => switchTab('quick'), 0); }
   else syLoadDb(db);
   await phSave(); await phSaveSt();
   const pcConf = acked ? ((conf || {})[st.sent.pkg] || []) : [];
@@ -8957,14 +9171,17 @@ function phRender(){
       <p class="ph-hint">複製好後切到 Teams，整段貼給 Hermes、送出。Hermes 回覆最後寫「MORE」時，在 Teams 說 <b>next fae</b> 拿下一段。</p>
       <button type="button" class="ph-big" data-ph="paste"><span class="n">2</span><span><b>貼上 Hermes 的回覆</b><small>長按 Hermes 的回覆 → 拷貝 → 回來按這裡</small></span></button>
       <textarea id="phIn" rows="2" placeholder="按上面的按鈕不行時：在這裡長按 → 貼上"></textarea>
+      <p class="ph-hint">也可以貼 Claude 給的修改指令（完成｜…、日期｜…、進度｜…），一樣按 ②。</p>
     </div>
     ${prog ? `<div class="ph-prog">${prog}</div>` : ''}
     ${r ? `<div class="ph-res${r.conflicts.length ? ' warn' : ''}"><b>✓ 已同步（${esc(phWhen(r.at))}）</b>${r.acked ? `<br>你在手機的 ${r.acked} 項修改電腦已套用。` : ''}${r.pending ? `<br>你送出的 ${r.pending} 項修改電腦還沒收到（電腦沒開？），下次同步會再送。` : ''}${r.local ? `<br>手機上之後的 ${r.local} 項修改保留著，下次送回。` : ''}${r.conflicts.map(c => `<br><small>・衝突（以電腦為準）：${esc(c)}</small>`).join('')}</div>` : ''}
-    ${PH.msgs.length ? `<div class="ph-msgs">${PH.msgs.slice(-6).map(m => `<div>${esc(m)}</div>`).join('')}</div>` : ''}
+    ${PH.msgs.length ? `<div class="ph-msgs">${PH.msgs.slice(-12).map(m => `<div>${esc(m)}</div>`).join('')}</div>` : ''}
     <div class="om-btns"><button type="button" class="om-link" data-ph="sop">SOP</button>${groups.length ? '<button type="button" class="om-link" data-ph="clear">清掉沒收齊的段落</button>' : ''}<span class="sp"></span><button type="button" class="om-b pri" data-ph="close">關閉</button></div>`;
 }
 function phOpen(){ $('#phsBack').hidden = false; phRender(); }
-async function phPasteText(t){ if (!t || !t.trim()) return; const r = await phTake(t); if (!r.found && !PH.msgs.length) PH.msgs.push('剛剛貼的內容裡沒有同步文字：請複製 Hermes 回覆裡 FAESYNC1 開頭、:END 結尾的那一整段。'); else if (r.bad) PH.msgs.push(`有 ${r.bad} 段錯字太多、自動修不回來：請 Hermes 再印一次那一段，複製貼上（兩次會互相補）。`); phRender(); }
+async function phPasteText(t){ if (!t || !t.trim()) return;
+  if (cmdHas(t) && !/FAESYNC\d+ [FD] /.test(t)){ const c = cmdRun(t); PH.msgs = c.out.slice(0, 20); PH.res = null; phRender(); btToast(c.n ? `已照指令改了 ${c.n} 筆；下次同步會送回電腦` : '指令沒有可以改的'); if (c.n && typeof renderQuick === 'function') renderQuick(); return; }
+  const r = await phTake(t); if (!r.found && !PH.msgs.length) PH.msgs.push('剛剛貼的內容裡沒有同步文字：請複製 Hermes 回覆裡 FAESYNC1 開頭、:END 結尾的那一整段。'); else if (r.bad) PH.msgs.push(`有 ${r.bad} 段錯字太多、自動修不回來：請 Hermes 再印一次那一段，複製貼上（兩次會互相補）。`); phRender(); }
 $('#phsBack').addEventListener('click', async e => {
   if (e.target === $('#phsBack')){ $('#phsBack').hidden = true; return; }
   const b = e.target.closest('[data-ph]'); if (!b) return; const a = b.dataset.ph;
@@ -8990,7 +9207,7 @@ async function phBoot(){
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   PH.st = await hdbGet(PH_K.st) || null; PH.buf = await hdbGet(PH_K.buf) || {};
   const txt = await hdbGet(PH_K.db);
-  if (txt){ await openJsonText(txt, 'FAE Loading'); MODE = 'phone'; DIRTY = false; updateFileMeta(); phBadge(); }
+  if (txt){ await openJsonText(txt, 'FAE Loading'); MODE = 'phone'; DIRTY = false; updateFileMeta(); phBadge(); setTimeout(() => switchTab('quick'), 0); }
   else {
     $('#dropzone').innerHTML = `<h2>FAE Loading</h2>
       <p class="ph-dz">第一次使用：把電腦的資料同步過來。<br>① 按下面「開始同步」→「複製給 Hermes」→ 到 Teams 貼給 Hermes。<br>② Hermes 會回約 11 段，每段複製 → 回來按「貼上」。</p>
