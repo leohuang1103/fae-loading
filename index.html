@@ -8902,7 +8902,7 @@ async function phTake(text){                              // ② 貼上 Hermes �
     }
     if (!g.parts[c.i]) added++; g.parts[c.i] = c.part; delete g.pend[c.i];
   }
-  for (const m of String(text).matchAll(/FAESYNC\d+ (APPLIED|WAIT|STALE|ERROR|DUP|BAD|PARTIAL|SAVED|NOTE|PLAN)[^\r\n]*/g)) if (!PH.msgs.includes(m[0])) PH.msgs.push(m[0]);
+  for (const m of String(text).matchAll(/FAESYNC\d+ (APPLIED|WAIT|STALE|ERROR|DUP|BAD|PARTIAL|SAVED|NOTE|PLAN|MORE|DONE)[^\r\n]*/g)) if (!PH.msgs.includes(m[0])) PH.msgs.push(m[0]);
   await phSaveSt();
   const done = await phApplyReady();
   return { bad, added, done, found: chunks.filter(c => c.kind !== 'P').length };
@@ -8954,7 +8954,7 @@ function phRender(){
     <div class="ph-steps">
       <button type="button" class="ph-big" data-ph="copy"><span class="n">1</span><span><b>複製給 Hermes</b><small>${o && o.count ? `手機有 <b>${o.count}</b> 項修改會一起送回電腦` : st && st.synced ? '手機沒有修改，只拿電腦最新資料' : '第一次：拿電腦的完整資料（約 11 段）'}</small></span></button>
       <label class="ph-full"><input type="checkbox" id="phFull"> 完整同步（sync fae full）</label>
-      <p class="ph-hint">複製好後切到 Teams，整段貼給 Hermes、送出。</p>
+      <p class="ph-hint">複製好後切到 Teams，整段貼給 Hermes、送出。Hermes 回覆最後寫「MORE」時，在 Teams 說 <b>next fae</b> 拿下一段。</p>
       <button type="button" class="ph-big" data-ph="paste"><span class="n">2</span><span><b>貼上 Hermes 的回覆</b><small>長按 Hermes 的回覆 → 拷貝 → 回來按這裡</small></span></button>
       <textarea id="phIn" rows="2" placeholder="按上面的按鈕不行時：在這裡長按 → 貼上"></textarea>
     </div>
