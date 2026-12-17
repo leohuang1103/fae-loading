@@ -804,6 +804,58 @@ body.ro #btnOutlook,body.ro #btnSync{display:none!important}
   .sop-cols{grid-template-columns:1fr}
   .sop-bd{padding:4px 14px 16px}
 }
+/* ═══ v9.8：會議頁（本次｜上次 雙欄＋比對漏掉的項目） ═══ */
+#dash[data-tab="mtg"] section.tabsec[data-tab="mtg"]:not([hidden]){display:block}
+#mtgSec{padding:16px 18px}
+.mg-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.mg-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:5px 12px;font:600 12.5px var(--sans);cursor:pointer}
+.mg-chip.on{background:var(--grad);color:var(--on-grad);border-color:transparent}
+.mg-wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.mg-list{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 220px);overflow:auto}
+.mg-grp{font:600 11.5px var(--sans);color:var(--muted);margin:8px 4px 2px;letter-spacing:.3px}
+.mg-it{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;font:13px var(--sans)}
+.mg-it b{display:block;font-size:13.5px;line-height:1.3}
+.mg-it small{color:var(--muted);font-size:11.5px}
+.mg-it.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft,rgba(184,115,51,.25))}
+.mg-it .today{color:var(--accent);font-weight:700}
+.mg-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.mg-hd h3{margin:0;font-size:17px} .mg-hd span{color:var(--muted);font-size:12.5px}
+.mg-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mg-col{border:1px solid var(--line);border-radius:12px;background:var(--surface);display:flex;flex-direction:column;min-width:0}
+.mg-col.now{border-color:var(--accent)}
+.mg-ch{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);font:600 13px var(--sans)}
+.mg-ch .lab{flex:1;min-width:0}
+.mg-ch select{border:1px solid var(--line);background:var(--input);color:var(--ink);border-radius:8px;padding:3px 6px;font:12.5px var(--sans);max-width:150px}
+.mg-ch button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:8px;padding:3px 9px;font:13px var(--sans);cursor:pointer}
+#mgNow{flex:1;min-height:340px;border:none;background:transparent;color:var(--ink);font:13.5px/1.6 var(--sans);padding:10px 12px;resize:vertical;outline:none}
+.mg-prev{padding:10px 12px;font:13.5px/1.6 var(--sans);white-space:pre-wrap;min-height:340px;max-height:60vh;overflow:auto;color:var(--ink)}
+.mg-prev .miss{background:rgba(229,72,77,.14);border-radius:4px}
+.mg-empty{color:var(--muted);font-size:13px;padding:14px 12px}
+.mg-cmp{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px}
+.mg-cmp h4{margin:0 0 6px;font-size:13.5px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mg-cmp h4 small{color:var(--muted);font-weight:500}
+.mg-row{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line-soft,var(--line));font-size:13px;line-height:1.5}
+.mg-row:first-of-type{border-top:none}
+.mg-row[hidden]{display:none}
+.mg-row .who{flex:0 0 auto;font:600 11.5px var(--sans);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-top:2px}
+.mg-row .tx{flex:1;min-width:0}
+.mg-row button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:8px;padding:2px 9px;font:12.5px var(--sans);cursor:pointer}
+.mg-ok{color:var(--ok,#30a46c);font-size:12.5px}
+.mg-tag{display:inline-block;font:600 11.5px var(--sans);border-radius:6px;padding:0 6px;margin-right:4px}
+.mg-tag.w{background:rgba(229,72,77,.14);color:var(--danger,#d93a3f)} .mg-tag.n{background:rgba(48,164,108,.14);color:var(--ok,#2a8f5d)}
+.mg-save{font-size:11.5px;color:var(--muted);font-weight:500}
+@media (max-width:760px){
+  #mtgSec{padding:10px}
+  .mg-wrap{grid-template-columns:1fr}
+  .mg-list{flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:4px;scrollbar-width:none}
+  .mg-list::-webkit-scrollbar{display:none}
+  .mg-grp{display:none}
+  .mg-it{flex:0 0 auto;max-width:200px}
+  .mg-cols{grid-template-columns:1fr}
+  #mgNow{min-height:180px;font-size:15px}
+  .mg-prev{min-height:0;max-height:none;font-size:14px}
+  .mg-col.prev{order:2} .mg-col.now{order:1}
+}
 /* ═══ 手機版 ═══ */
 html.phone #btnOpenFolder,html.phone #btnReopenFolder,html.phone #btnImportXlsx,html.phone #btnNewDb,html.phone #btnOpenFile,
 html.phone #btnOutlook,html.phone #btnSync,html.phone #btnPhone,html.phone #btnOpen,html.phone #btnSaveAs,html.phone #btnSave,html.phone #btnRemind,
@@ -902,14 +954,15 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <body>
 
 <aside class="side" id="side" aria-label="主選單">
-  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v9.7 手機</small></div></div>
-  <div class="side-ver" title="FAE Loading Dashboard 版本">v9.7 手機</div>
+  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v9.8 手機</small></div></div>
+  <div class="side-ver" title="FAE Loading Dashboard 版本">v9.8 手機</div>
   <div class="side-label">主選單</div>
   <nav class="side-nav" id="tabBar" role="tablist" aria-label="區塊分頁">
     <button type="button" role="tab" data-go="quick" title="快速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span class="lbl">快速</span><span class="tb-n" id="tbnQuick"></span></button>
     <button type="button" role="tab" data-go="plan" title="調度（Alt+1）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lbl">調度</span></button>
     <button type="button" role="tab" data-go="detail" title="案件明細（Alt+2）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span class="lbl">案件明細</span><span class="tb-n" id="tbnDetail"></span></button>
     <button type="button" role="tab" data-go="cal" title="行事曆（Alt+3）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">行事曆</span></button>
+    <button type="button" role="tab" data-go="mtg" title="會議：本次和上次的記錄並排、比對漏掉的項目"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M17 9h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-4-3h-3"/></svg><span class="lbl">會議</span></button>
     <button type="button" role="tab" data-go="pool" title="待分配／交接（Alt+4）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg><span class="lbl">待分配／交接</span><span class="tb-n warn" id="tbnPool"></span></button>
     <button type="button" role="tab" data-go="ana" title="分析（Alt+5）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg><span class="lbl">分析</span></button>
     <button type="button" role="tab" data-go="wk" title="週報比對（Alt+6）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg><span class="lbl">週報比對</span><span class="tb-n amb" id="tbnWk"></span></button>
@@ -925,7 +978,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 </aside>
 <header>
   <div class="hd-in">
-    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v9.7</small></div>
+    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v9.8</small></div>
     <div class="hd-page"><h1 id="pageTitle">調度</h1><div class="hd-file" id="fileMeta"></div></div>
     <div class="hd-spacer"></div>
     <button class="btn ghost" id="btnUndo" hidden title="上一步（Ctrl+Z）：復原上一個動作">↶ 上一步</button>
@@ -1132,6 +1185,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
       <div class="tbl-wrap"><table><thead><tr id="snapHeadRow"></tr></thead><tbody id="snapBody"></tbody></table></div>
     </section>
 
+    <section class="card tabsec" data-tab="mtg" id="mtgSec"></section>
     <section class="card tabsec" data-tab="cal" id="calCard">
       <div class="card-hd">
         <h2>行事曆</h2>
@@ -1588,7 +1642,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 </div>
 
 <footer>
-  <span class="imp">FAE Loading Dashboard v9.7 · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
+  <span class="imp">FAE Loading Dashboard v9.8 · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
   <span>計算規則與 Excel v8 公式對齊：Loading = High 3（可逐案改分） / Medium 2 / Low 1，僅 Not started / In progress / Waiting 計入</span>
   <span>所有資料僅於本機瀏覽器處理</span>
 </footer>
@@ -8711,7 +8765,15 @@ function syApplyDelta(A, D){
 }
 /* ── 手機 → 電腦：N0（上次同步到的樣子）到 N1（手機現在）改了什麼 ── */
 const SY_SKIP = { attachments: 1 };                       // 截圖只在電腦上管理
-function syFieldOps(a, b){ const o = {}; for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) if (!SY_SKIP[k] && syJ(a[k]) !== syJ(b[k])) o[k] = [a[k] === undefined ? null : a[k], b[k] === undefined ? null : b[k]]; return o; }
+function syFieldOps(a, b){ const o = {};
+  for (const k of new Set(Object.keys(a).concat(Object.keys(b)))){
+    if (SY_SKIP[k] || syJ(a[k]) === syJ(b[k])) continue;
+    if (k === 'notes'){ const x = a.notes || {}, y = b.notes || {};      // 會議記錄：一場一場比，兩邊改不同場次不會互相蓋掉
+      for (const d of new Set(Object.keys(x).concat(Object.keys(y)))) if (syJ(x[d]) !== syJ(y[d])) o['notes.' + d] = [x[d] === undefined ? null : x[d], y[d] === undefined ? null : y[d]];
+      continue; }
+    o[k] = [a[k] === undefined ? null : a[k], b[k] === undefined ? null : b[k]];
+  }
+  return o; }
 function syOps(N0, N1){
   const O = { t: {}, add: {}, del: {}, p: {}, padd: {}, pdel: {}, sec: {} };
   for (const id of Object.keys(N1.tasks)){ const a = N0.tasks[id], b = N1.tasks[id]; if (!a){ O.add[id] = b; continue; } const f = syFieldOps(a, b); if (Object.keys(f).length) O.t[id] = f; }
@@ -8729,6 +8791,11 @@ const syShort = v => { const s = v === null || v === undefined || v === '' ? '�
 function syApplyOps(N, O){                                // N＝電腦現在的資料（會被改）；回傳套用了幾項、哪些衝突
   const res = { applied: 0, already: 0, conflicts: [] }, names = () => new Set(N.emps.map(e => e.name));
   const fields = (cur, f, label) => { for (const [k, [old, nw]] of Object.entries(f)){
+    if (k.startsWith('notes.')){ const d = k.slice(6), cv = cur.notes && cur.notes[d] !== undefined ? cur.notes[d] : null;
+      if (syJ(cv) === syJ(old)){ if (nw === null){ if (cur.notes){ delete cur.notes[d]; if (!Object.keys(cur.notes).length) delete cur.notes; } } else { cur.notes = Object.assign({}, cur.notes || {}); cur.notes[d] = nw; } res.applied++; }
+      else if (syJ(cv) === syJ(nw)) res.already++;
+      else res.conflicts.push(`${label} 的會議記錄 ${d.slice(5).replace('-', '/')}：電腦和手機都改過，以電腦為準`);
+      continue; }
     if (k === 'owner' && !names().has(nw)){ res.conflicts.push(`${label}：手機改成負責人「${nw}」，電腦上沒有這個人`); continue; }
     if (syJ(cur[k] === undefined ? null : cur[k]) === syJ(old)){ if (nw === null) delete cur[k]; else cur[k] = nw; res.applied++; }
     else if (syJ(cur[k] === undefined ? null : cur[k]) === syJ(nw)) res.already++;
@@ -8901,6 +8968,161 @@ $('#sopBtn').addEventListener('click', sopOpen);
 $('#sopBack').addEventListener('click', e => { if (e.target === $('#sopBack') || e.target.closest('[data-sop="close"]')) $('#sopBack').hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sopBack').hidden) $('#sopBack').hidden = true; });
 
+/* ═══════════════ v9.8：會議頁 ═══════════════
+   選一個會議、一個場次：左邊寫本次記錄，右邊是上一次的記錄；下面比對「上次有、這次沒提到」的項目，一鍵帶到本次。 */
+TABS.splice(TABS.indexOf('cal') + 1, 0, 'mtg'); TAB_NAME.mtg = '會議';
+var MG = { who: null, key: null, date: null, prev: null, saveT: 0, saved: '', all: false };
+const mgD = d => `${d.getMonth() + 1}/${d.getDate()}（${WD_CH[d.getDay()]}）`;
+function mgMe(){ const d = prefs().calDefault || 'KL'; return DATA.employees.some(e => e.name === d) ? d : DATA.employees[0].name; }
+function mgFamilies(who){                                 // 同一人、同 Project+Topic 的會議算同一個（含改期拆出的單次）
+  const emp = DATA.employees.find(e => e.name === who); if (!emp) return [];
+  const map = new Map();
+  for (const t of emp.tasks){ if (!isMeeting(t)) continue; const mg = parseMeeting(t.description); if (!mg) continue;
+    const k = (t.project || '') + '\u0001' + t.topic; if (!map.has(k)) map.set(k, { key: k, topic: t.topic, tasks: [], mgs: [] }); const f = map.get(k); f.tasks.push(t); f.mgs.push(mg); }
+  const out = [...map.values()];
+  for (const f of out){
+    f.main = f.tasks.find((t, i) => f.mgs[i].freq !== 'once') || f.tasks[0]; f.mg = f.mgs[f.tasks.indexOf(f.main)];
+    f.notes = {}; for (const t of f.tasks) Object.assign(f.notes, t.notes || {});
+    f.recurring = f.mgs.some(m => m.freq !== 'once');
+    f.ended = f.main.status === 'Done' || (f.mg.until && f.mg.until < P.today) || (!f.recurring && f.mg.start && f.mg.start < new Date(P.today.getTime() - 14 * dayMs));
+    f.today = f.mgs.some(m => mtgOccurs(m, P.today));
+    f.last = mgOccs(f, P.today, -1, 1)[0] || null; f.next = mgOccs(f, new Date(P.today.getTime() + dayMs), 1, 1)[0] || null;
+  }
+  return out.sort((a, b) => (a.ended - b.ended) || (b.today - a.today) || ((a.next ? a.next.getTime() : 9e15) - (b.next ? b.next.getTime() : 9e15)) || a.topic.localeCompare(b.topic));
+}
+function mgOccs(f, from, dir, n, span){                   // 從 from 往前(-1)或往後(+1)找 n 場
+  const out = [], days = span || 400;
+  for (let i = 0, d = new Date(from); i < days && out.length < n; i++, d = new Date(d.getTime() + dir * dayMs)) if (f.mgs.some(m => mtgOccurs(m, d))) out.push(new Date(d));
+  return out;
+}
+function mgDates(f){                                      // 下拉選單：有記錄的日子＋最近的場次
+  const s = new Set(Object.keys(f.notes));
+  for (const d of mgOccs(f, P.today, -1, 10)) s.add(fmtD(d));
+  for (const d of mgOccs(f, new Date(P.today.getTime() + dayMs), 1, 2)) s.add(fmtD(d));
+  return [...s].sort().reverse();
+}
+/* 拆項目：編號或一般的一行是一項；「=>」或縮排開頭的行接在上一項後面（同一件事的結論）；
+   「人名 -」「人名:」開頭的是那個人的段落；分號也拆開。 */
+function mgItems(text){
+  const out = []; let who = '';
+  for (let raw of String(text || '').split(/\r?\n/)){
+    if (!raw.trim()) continue;
+    const cont = /^\s+\S/.test(raw) || /^\s*(=>|→|->|＝>)/.test(raw);
+    let line = raw.replace(/^\s*[*＊]+\s*/, '').trim();
+    if (cont && out.length){ out[out.length - 1].text += '　' + line.replace(/^(=>|→|->|＝>)\s*/, '⇒ '); continue; }
+    const h = /^([A-Za-z][A-Za-z0-9.]{0,11}|[一-龥]{2,3})\s*[-–—:：]\s*(.*)$/.exec(line);
+    const isWho = h && !/^\d/.test(h[1]) && (/^[A-Z]{2,8}$/.test(h[1]) || /^[一-龥]{2,3}$/.test(h[1]) || (typeof DATA !== 'undefined' && DATA && DATA.employees.some(e => e.name.toLowerCase() === h[1].toLowerCase())));
+    if (isWho){ who = h[1].toUpperCase(); line = h[2].trim(); if (!line) continue; }
+    for (let part of line.split(/[;；]/)){
+      part = part.replace(/^\s*(\d{1,2}[.、)）]|[-•‧・])\s*/, '').trim();
+      if (part.replace(/[\s?？.。]/g, '').length < 2) continue;
+      out.push({ who, text: part });
+    }
+  }
+  return out;
+}
+function mgTok(s){
+  const t = new Set(), u = String(s).toUpperCase();
+  for (const w of u.match(/[A-Z0-9][A-Z0-9_.]{1,}/g) || []) if (!/^\d{1,2}$/.test(w)) t.add(w);
+  for (const run of String(s).match(/[一-龥]{2,}/g) || []) for (let i = 0; i < run.length - 1; i++) t.add(run.slice(i, i + 2));
+  return t;
+}
+function mgCompare(prevText, nowText){
+  const P0 = mgItems(prevText), N0 = mgItems(nowText), nt = N0.map(x => mgTok(x.text)), used = new Set();
+  const rows = P0.map(p => { const pt = mgTok(p.text); let best = -1, bs = 0;
+    nt.forEach((t, j) => { let inter = 0; for (const w of pt) if (t.has(w)) inter++;
+      const sc = inter / Math.max(1, Math.min(pt.size, t.size)); if (inter >= 2 && sc > bs){ bs = sc; best = j; } });
+    const hit = best >= 0 && bs >= 0.3; if (hit) used.add(best); return { ...p, hit, match: hit ? N0[best] : null }; });
+  const fresh = N0.filter((x, j) => !used.has(j));
+  const pw = [...new Set(P0.map(x => x.who).filter(Boolean))], nw = new Set(N0.map(x => x.who).filter(Boolean));
+  return { rows, fresh, goneWho: pw.filter(w => !nw.has(w)), total: P0.length };
+}
+function mgFam(){ return mgFamilies(MG.who).find(f => f.key === MG.key) || null; }
+function mgPick(f){                                       // 預設場次：今天的，否則最近一場
+  MG.key = f ? f.key : null; MG.prev = null; MG.all = false;
+  MG.date = f ? (f.today ? fmtD(P.today) : f.last ? fmtD(f.last) : f.next ? fmtD(f.next) : (Object.keys(f.notes).sort().pop() || fmtD(P.today))) : null;
+}
+function mgPrevDate(f, key){                              // 上一場；那場沒記錄就找更早有記錄的
+  const d = toDate(key), prev = mgOccs(f, new Date(d.getTime() - dayMs), -1, 1, 120)[0];
+  const withNotes = Object.keys(f.notes).filter(k => k < key && f.notes[k]).sort().pop() || null;
+  if (prev && f.notes[fmtD(prev)]) return { key: fmtD(prev), sched: fmtD(prev) };
+  return { key: withNotes || (prev ? fmtD(prev) : null), sched: prev ? fmtD(prev) : null };
+}
+function renderMtg(){
+  const sec = $('#mtgSec'); if (!sec || !DATA) return;
+  if (!MG.who || !DATA.employees.some(e => e.name === MG.who)) MG.who = mgMe();
+  const fams = mgFamilies(MG.who); let f = fams.find(x => x.key === MG.key);
+  if (!f){ f = fams.find(x => !x.ended && x.today) || fams.find(x => !x.ended) || fams[0] || null; mgPick(f); }
+  const people = DATA.employees.filter(e => e.tasks.some(isMeeting)).map(e => e.name); const me = mgMe();
+  people.sort((a, b) => (b === me) - (a === me));
+  const it = x => `<button type="button" class="mg-it${x.key === MG.key ? ' on' : ''}" data-mg="pick" data-v="${esc(x.key)}"><b>${esc(x.topic)}</b><small>${x.today ? '<span class="today">今天</span>　' : ''}${esc(mtgLabel(x.mg))}${Object.keys(x.notes).length ? `　📝${Object.keys(x.notes).length}` : ''}</small></button>`;
+  const live = fams.filter(x => !x.ended), old = fams.filter(x => x.ended);
+  let right = '<div class="mg-empty">這個人還沒有會議。在「行事曆」新增會議後，這裡就會出現。</div>';
+  if (f){
+    const dates = mgDates(f); if (!dates.includes(MG.date)) dates.unshift(MG.date); dates.sort().reverse();
+    const pv = mgPrevDate(f, MG.date), prevKey = MG.prev && MG.prev < MG.date ? MG.prev : pv.key;
+    const prevOpts = Object.keys(f.notes).filter(k => k < MG.date).sort().reverse(); if (prevKey && !prevOpts.includes(prevKey)) prevOpts.unshift(prevKey);
+    const nowText = f.notes[MG.date] || '', prevText = prevKey ? (f.notes[prevKey] || '') : '';
+    const cmp = mgCompare(prevText, nowText), miss = cmp.rows.filter(r => !r.hit);
+    const prevHtml = prevText ? esc(prevText) : '';
+    right = `<div class="mg-hd"><h3>${esc(f.topic)}</h3><span>${esc(mtgLabel(f.mg))}</span>${f.main.project && f.main.project !== 'Meeting' ? `<span>${esc(f.main.project)}</span>` : ''}</div>
+      <div class="mg-cols">
+        <div class="mg-col now"><div class="mg-ch"><button type="button" data-mg="step" data-v="-1" aria-label="前一場">◀</button><span class="lab">本次</span>
+          <select id="mgDate">${dates.map(k => `<option value="${k}"${k === MG.date ? ' selected' : ''}>${mgD(toDate(k))}${f.notes[k] ? ' 📝' : ''}${k === fmtD(P.today) ? ' 今天' : ''}</option>`).join('')}</select>
+          <button type="button" data-mg="step" data-v="1" aria-label="下一場">▶</button><span class="mg-save" id="mgSaved">${esc(MG.saved)}</span></div>
+          <textarea id="mgNow" placeholder="這一場的記錄…（一行一項；「Amy -」「Bob:」開頭可分人；「=>」接在上一項後面）">${esc(nowText)}</textarea></div>
+        <div class="mg-col prev"><div class="mg-ch"><span class="lab">上次${pv.sched && prevKey !== pv.sched ? `<small style="font-weight:400;color:var(--muted)">（${mgD(toDate(pv.sched))} 沒記錄）</small>` : ''}</span>
+          ${prevOpts.length ? `<select id="mgPrev">${prevOpts.map(k => `<option value="${k}"${k === prevKey ? ' selected' : ''}>${mgD(toDate(k))}${f.notes[k] ? '' : '（無記錄）'}</option>`).join('')}</select>` : ''}</div>
+          ${prevText ? `<div class="mg-prev">${prevHtml}</div>` : '<div class="mg-empty">上一場沒有記錄。</div>'}</div>
+      </div>
+      <div class="mg-cmp" id="mgCmp">${mgCmpHtml(cmp, prevKey)}</div>`;
+  }
+  sec.innerHTML = `<div class="mg-top">${people.map(n => `<button type="button" class="mg-chip${n === MG.who ? ' on' : ''}" data-mg="who" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+    <div class="mg-wrap"><div class="mg-list">${live.length ? '<div class="mg-grp">進行中的會議</div>' + live.map(it).join('') : ''}${old.length ? '<div class="mg-grp">單次／已結束</div>' + old.map(it).join('') : ''}</div><div>${right}</div></div>`;
+}
+function mgCmpHtml(cmp, prevKey){
+  if (!prevKey || !cmp.total) return '<h4>比對 <small>上一場沒有記錄，沒有可以比的</small></h4>';
+  const miss = cmp.rows.filter(r => !r.hit);
+  return `<h4>比對上次（${mgD(toDate(prevKey))}） <small>${cmp.total} 項：${cmp.total - miss.length} 項這次有提到、<b style="color:var(--danger,#d93a3f)">${miss.length} 項這次沒提到</b>${cmp.fresh.length ? `、這次新增 ${cmp.fresh.length} 項` : ''}</small></h4>
+    ${cmp.goneWho.length ? `<div class="mg-row"><span class="mg-tag w">沒發言</span><div class="tx">上次有、這次沒有：${cmp.goneWho.map(esc).join('、')}</div></div>` : ''}
+    ${miss.map((r, i) => `<div class="mg-row"${i >= 8 && !MG.all ? ' hidden' : ''}><span class="mg-tag w">沒提到</span>${r.who ? `<span class="who">${esc(r.who)}</span>` : ''}<div class="tx">${esc(r.text)}</div><button type="button" data-mg="carry" data-i="${i}">帶到本次</button></div>`).join('') || '<div class="mg-row"><span class="mg-ok">✓ 上次的項目這次都有提到</span></div>'}
+    ${miss.length > 8 && !MG.all ? `<div class="mg-row"><button type="button" data-mg="all">再顯示 ${miss.length - 8} 項</button></div>` : ''}`;
+}
+function mgSave(text){                                    // 寫進同一會議的每一筆（含改期拆出的）
+  const f = mgFam(); if (!f) return;
+  for (const t of f.tasks) setMtgNote(t, MG.date, text.trim() ? text : '');
+  MG.saved = '已存 ' + new Date().toTimeString().slice(0, 5); refresh();
+}
+function mgRefreshCmp(){
+  const f = mgFam(); if (!f || !$('#mgCmp')) return; const pv = mgPrevDate(f, MG.date), prevKey = MG.prev && MG.prev < MG.date ? MG.prev : pv.key;
+  $('#mgCmp').innerHTML = mgCmpHtml(mgCompare(prevKey ? (f.notes[prevKey] || '') : '', $('#mgNow').value), prevKey);
+  if ($('#mgSaved')) $('#mgSaved').textContent = MG.saved;
+}
+$('#mtgSec').addEventListener('click', e => {
+  const b = e.target.closest('[data-mg]'); if (!b) return; const a = b.dataset.mg;
+  if (a === 'who'){ MG.who = b.dataset.v; MG.key = null; renderMtg(); }
+  else if (a === 'pick'){ mgFlush(); const f = mgFamilies(MG.who).find(x => x.key === b.dataset.v); mgPick(f); renderMtg(); }
+  else if (a === 'step'){ mgFlush(); const f = mgFam(); if (!f) return; const d = toDate(MG.date), dir = Number(b.dataset.v);
+    const n = mgOccs(f, new Date(d.getTime() + dir * dayMs), dir, 1, 120)[0]; if (n){ MG.date = fmtD(n); MG.prev = null; renderMtg(); } }
+  else if (a === 'all'){ MG.all = true; mgRefreshCmp(); }
+  else if (a === 'carry'){ const f = mgFam(); if (!f) return; const pv = mgPrevDate(f, MG.date), prevKey = MG.prev && MG.prev < MG.date ? MG.prev : pv.key;
+    const miss = mgCompare(f.notes[prevKey] || '', $('#mgNow').value).rows.filter(r => !r.hit), r = miss[Number(b.dataset.i)]; if (!r) return;
+    const ta = $('#mgNow'), line = `${r.who ? r.who + ' - ' : ''}（續 ${toDate(prevKey).getMonth() + 1}/${toDate(prevKey).getDate()}）${r.text}`;
+    ta.value = (ta.value.replace(/\s+$/, '') + (ta.value.trim() ? '\n' : '') + line); clearTimeout(MG.saveT); mgSave(ta.value); }
+});
+$('#mtgSec').addEventListener('change', e => {
+  if (e.target.id === 'mgDate'){ mgFlush(); MG.date = e.target.value; MG.prev = null; renderMtg(); }
+  else if (e.target.id === 'mgPrev'){ MG.prev = e.target.value; renderMtg(); }
+});
+$('#mtgSec').addEventListener('input', e => {
+  if (e.target.id !== 'mgNow') return; MG.saved = '輸入中…'; mgRefreshCmp();
+  clearTimeout(MG.saveT); MG.saveT = setTimeout(() => { MG.saveT = 0; mgSave(e.target.value); }, 900);
+});
+function mgFlush(){ if (MG.saveT){ clearTimeout(MG.saveT); MG.saveT = 0; const ta = $('#mgNow'); if (ta) mgSave(ta.value); } }
+{ const _sw = switchTab; switchTab = function(t){ if (CUR_TAB === 'mtg' && t !== 'mtg') mgFlush(); _sw(t); if (t === 'mtg') renderMtg(); };
+  const _rf = refresh; refresh = function(){ const r = _rf.apply(this, arguments);
+    if (CUR_TAB === 'mtg'){ if (document.activeElement && document.activeElement.id === 'mgNow') mgRefreshCmp(); else renderMtg(); } return r; }; }
+
 /* ═══════════════ 手機：快速頁（打開 App 的第一頁） ═══════════════
    看某人（預設 KL）未完成的案件，逾期和 High 排前面；一點完成、改日期、加一句進度；最上面一行快速新增（預設給自己）。 */
 TABS.unshift('quick'); TAB_NAME.quick = '快速';
@@ -9005,7 +9227,7 @@ $('#quickSec').addEventListener('submit', e => {
 { const _sw = switchTab; switchTab = function(t){ _sw(t); if (t === 'quick') renderQuick(); };
   const _rf = refresh; refresh = function(){ const r = _rf.apply(this, arguments); if (CUR_TAB === 'quick') renderQuick(); else { const nb = $('#tbnQuick'); if (nb && DATA) nb.textContent = qkCounts(qkMe()).late || ''; } return r; }; }
 /* 手機底部分頁列：短名字 */
-{ const SH = { quick: '快速', plan: '調度', detail: '明細', cal: '行事曆', pool: '待分配', ana: '分析', wk: '週報', bonus: '加減分', office: '辦公室' };
+{ const SH = { quick: '快速', plan: '調度', detail: '明細', cal: '行事曆', mtg: '會議', pool: '待分配', ana: '分析', wk: '週報', bonus: '加減分', office: '辦公室' };
   $('#tabBar').querySelectorAll('[data-go]').forEach(b => { const l = b.querySelector('.lbl'); if (l && SH[b.dataset.go]) l.textContent = SH[b.dataset.go]; }); }
 
 /* ═══ 手機：文字指令（Claude 或自己打，貼到「② 貼上」）═══
