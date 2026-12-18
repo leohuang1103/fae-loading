@@ -944,6 +944,43 @@ html.phone .side-hint,html.phone #mAtts .att-hint,html.phone #sideBtn,html.phone
 .qk-note button{flex:0 0 auto;border:none;border-radius:10px;padding:0 14px;background:var(--grad);color:var(--on-grad);font:700 14px var(--sans)}
 .qk-empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:14px}
 .qk-sec{margin:14px 2px 6px;font:600 12px var(--sans);color:var(--muted);letter-spacing:.3px}
+/* ═══ 手機：一句話記 ═══ */
+.say{margin:0 0 12px}
+.say textarea{width:100%;min-height:80px;border:2px solid var(--accent);background:var(--input);color:var(--ink);border-radius:14px;padding:10px 12px;font:16px/1.45 var(--sans);resize:vertical;display:block}
+.say-bar{display:flex;gap:10px;align-items:center;margin-top:8px}
+.say-bar .qk-hint{flex:1;margin:0}
+.say-bar button{flex:0 0 auto;border:none;border-radius:12px;padding:0 20px;height:42px;background:var(--grad);color:var(--on-grad);font:700 15px var(--sans)}
+#sayItems{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+#sayItems:empty{display:none}
+.say-it{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:10px 12px}
+.say-it.bad{border-left-color:var(--danger,#e5484d)}
+.say-act{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.say-act button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:16px;padding:6px 10px;font:600 13px var(--sans)}
+.say-act button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.say-act button.x{margin-left:auto;background:none;border-color:transparent;color:var(--muted);font-size:15px;padding:4px 8px}
+.say-f{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+.say-f input,.say-f select{display:block;width:100%;margin-top:3px;border:1px solid var(--line);background:var(--input);color:var(--ink);border-radius:10px;padding:9px 10px;font:16px var(--sans);min-width:0}
+.say-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px}
+.say-out{margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--ink);background:var(--surface-2);border-radius:8px;padding:6px 8px;overflow-wrap:anywhere}
+.say-warn{margin-top:5px;font-size:12.5px;color:var(--danger,#e5484d)}
+.say-apply{display:flex;gap:8px}
+.say-apply button{flex:1;height:44px;border:none;border-radius:12px;background:var(--grad);color:var(--on-grad);font:700 15px var(--sans)}
+.say-apply button.ghost{flex:0 0 auto;padding:0 16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.say-apply button:disabled{opacity:.45}
+.say-note{font-size:12px;color:var(--muted);text-align:center}
+.say-wk{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.say-wk-h{width:100%;display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--ink);padding:12px;font:600 14px var(--sans);text-align:left}
+.say-wk-h span{margin-left:auto;font-weight:500;font-size:12.5px;color:var(--muted)} .say-wk-h b{color:var(--ink);font-size:15px}
+.say-wk-h i{font-style:normal;color:var(--muted)}
+.say-wk-b{border-top:1px solid var(--line);padding:10px 12px 12px}
+.say-wk-r{font-size:12px;color:var(--muted);align-self:center;margin-left:4px}
+.say-day h5{margin:12px 0 4px;font:600 12px var(--sans);color:var(--muted)}
+.say-row{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4}
+.say-row small{display:block;color:var(--muted);font-size:12.5px}
+.say-row .ic{flex:0 0 24px;height:24px;border-radius:12px;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--surface-2)}
+.say-row .ic.done{background:var(--ok,#30a46c);color:#fff}
+.say-copy{margin-top:12px;width:100%;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);font:600 14px var(--sans)}
+.say-copy:disabled{opacity:.45}
 /* ═══ 手機：Face ID 鎖、匯出 JSON ═══ */
 #phLock{position:fixed;inset:0;z-index:9999;background:var(--bg,#1c1c1e);display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top))}
 #phLock[hidden]{display:none}
@@ -9193,10 +9230,13 @@ function renderQuick(){
           <div class="qk-note" style="margin-top:6px"><textarea rows="2" data-q="note" placeholder="寫一句進度…"></textarea><button type="button" data-q="addnote">加上</button></div></div>
       </div>` : ''}</div>`; };
   sec.innerHTML = `<div class="qk-who">${names.map(n => { const k = qkCounts(n); return `<button type="button" data-q="who" data-v="${esc(n)}" class="${n === QK.who ? 'on' : ''}">${esc(n)}<i>${k.open}</i>${k.late ? `<i class="late">!${k.late}</i>` : ''}</button>`; }).join('')}</div>
-    <form class="qk-add" id="qkAddForm"><input id="qkAdd" type="text" enterkeyhint="done" autocomplete="off" placeholder="＋ 新增給 ${esc(me)}…"><button type="submit">新增</button></form>
-    <div class="qk-hint">可加：#專案　12/20　高／中／低　進行中。打組員名字就指派給他（例：Amy 量 power 12/20 高）。</div>
+    <div class="say"><textarea id="sayIn" rows="2" autocomplete="off" placeholder="做了什麼？要做什麼？&#10;例：power 量完都過。另外 Amy 週五前整理報告">${esc(SAY.text)}</textarea>
+      <div class="say-bar"><span class="qk-hint">鍵盤 🎤 可以用講的；一件事一句，或說「另外」分開</span><button type="button" data-s="go">轉成</button></div>
+      <div id="sayItems"></div></div>
     <div class="qk-sum"><span><b>${c.open}</b> 件未完成</span>${c.late ? `<span class="late"><b>${c.late}</b> 逾期</span>` : ''}${c.hi ? `<span><b>${c.hi}</b> High</span>` : ''}<span style="margin-left:auto">${esc(QK.who)}</span></div>
-    <div class="qk-list">${ts.length ? ts.map(row).join('') : '<div class="qk-empty">✓ 沒有未完成的案件</div>'}</div>`;
+    <div class="qk-list">${ts.length ? ts.map(row).join('') : '<div class="qk-empty">✓ 沒有未完成的案件</div>'}</div>
+    ${typeof sayWeekHTML === 'function' ? sayWeekHTML() : ''}`;
+  if (typeof sayRender === 'function') sayRender();
   const nb = $('#tbnQuick'); if (nb){ const m = qkCounts(me); nb.textContent = m.late || ''; }
 }
 function qkChange(fn){ fn(); refresh(); }
@@ -9229,21 +9269,9 @@ $('#quickSec').addEventListener('change', e => {
   const el = e.target.closest('[data-q="dlpick"]'); if (!el) return; const t = qkFind(el.closest('.qk-row').dataset.id); if (!t) return;
   const d = el.value ? toDate(el.value) : null; qkChange(() => { t.deadline = d; }); renderQuick(); if (d) btToast(`Deadline → ${qkMD(d)}（${qkWk[d.getDay()]}）`);
 });
-$('#quickSec').addEventListener('paste', e => {          // 在新增框貼上多行指令 → 直接照做
-  if (e.target.id !== 'qkAdd') return; const t = (e.clipboardData || window.clipboardData).getData('text');
+$('#quickSec').addEventListener('paste', e => {          // 在輸入框貼上指令（完成｜…）→ 直接照做
+  if (e.target.id !== 'sayIn') return; const t = (e.clipboardData || window.clipboardData).getData('text');
   if (typeof cmdHas === 'function' && cmdHas(t)){ e.preventDefault(); const c = cmdRun(t); renderQuick(); btToast(c.n ? `已照指令改了 ${c.n} 筆` : '指令沒有可以改的'); if (c.out.some(x => x.startsWith('✗'))) setTimeout(() => window.alert(c.out.join('\n')), 50); }
-});
-$('#quickSec').addEventListener('submit', e => {
-  if (e.target.id !== 'qkAddForm') return; e.preventDefault();
-  const inp = $('#qkAdd'), raw = (inp.value || '').trim(); if (!raw) return;
-  const projects = [...new Set(DATA.employees.flatMap(x => x.tasks.map(t => t.project)).filter(Boolean))].sort((a, b) => b.length - a.length);
-  const r = tpParseLine('＋ ' + raw, ['＋'], tpNames(), projects); if (!r || !r.topic){ btToast('請寫一下要做什麼'); return; }
-  const owners = r.emps.length ? r.emps : [qkMe()];
-  qkChange(() => { for (const o of owners){ const emp = DATA.employees.find(x => x.name === o); if (!emp) continue;
-    emp.tasks.push({ id: newId(), owner: o, project: (r.project || 'Other').trim(), topic: r.topic.trim(), status: r.status, priority: r.pri, points: null,
-      deadline: r.deadline, requester: o === qkMe() ? '' : qkMe(), startDate: r.start || P.today, doneDate: r.status === 'Done' ? P.today : null, description: '', latestStatus: '', jira: '' }); } });
-  inp.value = ''; QK.who = owners[0]; renderQuick();
-  btToast(`已新增給 ${owners.join('、')}：${r.topic}${r.deadline ? `（${qkMD(r.deadline)}）` : ''}${r.pri !== 'Medium' ? ` ${r.pri}` : ''}`);
 });
 { const _sw = switchTab; switchTab = function(t){ _sw(t); if (t === 'quick') renderQuick(); };
   const _rf = refresh; refresh = function(){ const r = _rf.apply(this, arguments); if (CUR_TAB === 'quick') renderQuick(); else { const nb = $('#tbnQuick'); if (nb && DATA) nb.textContent = qkCounts(qkMe()).late || ''; } return r; }; }
@@ -9314,6 +9342,282 @@ function cmdRun(text){
   if (todo.length) qkChange(() => todo.forEach(fn => fn()));    // 一次改完＝一步復原
   return { n: todo.length, out };
 }
+
+/* ═══ 手機：一句話記（快速頁最上面；原「一句話記 Loading」併進來）═══
+   講或打一段話 → 拆成幾張卡（做完了／加進度／結案／待辦）→ 看一下、按「套用」就改進資料。
+   規則式轉換，全部在手機裡做，不連網。案件直接對到資料裡真的那一筆。 */
+var SAY = { text: '', items: [], wk: 'this', wkOpen: false };
+const SAY_ACT = { done: '✔ 做完了', progress: '✎ 加進度', complete: '✓ 結案', todo: '＋ 待辦' };
+const SAY_PRI = { High: '高', Medium: '中', Low: '低' };
+const sayUid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ── 斷句、判斷動作 ── */
+const SAY_FILL = /^\s*(?:今天|今日|剛剛|剛才|早上|上午|中午|下午|晚上|稍早|我們|我|已經|已|有|把|幫我|記一下|記錄一下|記錄|紀錄|然後|嗯+|呃|那個|就是|另外|也|再|[，,、:：])\s*/;
+const SAY_TODO_FILL = /^\s*(?:記得|提醒我|之後要?|待辦|預計要?|準備要?|需要|要做|要|todo)\s*[:：]?\s*/i;
+function sayAction(s){
+  if (/(結案|標完成|標成完成|關掉|close)/i.test(s)) return 'complete';
+  if (/(進度|還在|持續|進行中|卡在|卡住|等.{0,8}(回覆|回|確認)|跟進|追蹤|做到|一半|部分|初步|更新)/i.test(s)) return 'progress';
+  if (/(要做|待辦|記得|之後要|明天要|後天要|下[週周].{0,3}要|要在|提醒我|預計|準備要|todo|^\s*要)/i.test(s)) return 'todo';
+  if (/(完成|[\u4e00-\u9fff]完(?!整|全)|搞定|做好|弄好|好了|done|結束|都過|過了|pass)/i.test(s)) return 'done';
+  return 'todo';                                         // 沒說做完 → 當待辦（和以前的快速新增一樣）
+}
+const sayTidy = s => s.replace(/[｜|]/g, '/').replace(/(^|\s)的(?=\s|$)/g, ' ').replace(/了(?=[\s，,。！!]|$)/g, '').replace(/[\s，,、。！!？?：:；;]+/g, ' ').replace(/^\s*的\s*|\s*的\s*$/g, '').trim();
+function sayClean(s){
+  let p; do { p = s; s = s.replace(SAY_FILL, ''); } while (s !== p);
+  s = s.replace(/(量|測|做|弄|跑|改|寫|看|整理|寄|回|處理|修|畫|查|驗|開|釐清|確認|討論|review|debug|test)\s*(完成|完了|完|好了|好)/gi, '$1');
+  return s.replace(/(已經|已)?\s*(完成了?|搞定了?|做好了?|弄好了?|結案了?|done|ok了?)/gi, ' ');
+}
+
+/* ── 對到資料裡的案件 ── */
+function sayTok(x){
+  const t = new Set((String(x).toLowerCase().match(/[a-z0-9]{2,}/g) || []));
+  const cj = String(x).replace(/[\x00-\x7f]/g, ' ');
+  for (let i = 0; i < cj.length - 1; i++) if (cj[i] !== ' ' && cj[i + 1] !== ' ') t.add(cj.slice(i, i + 2));
+  return t;
+}
+function sayAll(){ return DATA.employees.flatMap(e => e.tasks.filter(t => !qkMeeting(t)).map(t => ({ e, t }))); }
+function sayCands(raw, owner){                           // → [{id, sc, n}] 分數高的在前
+  const q = raw.match(/[「『"“]([^」』"”]{2,40})[」』"”]/), a = sayTok(raw), me = qkMe(), out = [];
+  for (const { e, t } of sayAll()){
+    let n = 0, sc = 0;
+    if (q && cmdN(t.topic).includes(cmdN(q[1]))){ n = 9; sc = 1; }
+    else { const b = sayTok(t.topic); b.forEach(x => { if (a.has(x)) n++; }); sc = b.size ? n / b.size : 0; }
+    if (!n) continue;
+    sc += (t.status !== 'Done' ? 0.15 : -0.2) + (e.name === (owner || me) ? 0.05 : 0);
+    out.push({ id: t.id, sc, n });
+  }
+  return out.sort((x, y) => y.sc - x.sc || y.n - x.n).slice(0, 6);
+}
+const sayStrong = c => c && c.n >= 2 && c.sc >= 0.45;
+
+/* ── 一句話 → 一張卡 ── */
+function sayProjects(){ return [...new Set(DATA.employees.flatMap(x => x.tasks.map(t => t.project)).filter(p => p && p !== 'Other' && p.length >= 2))].sort((a, b) => b.length - a.length); }
+function sayOne(raw){
+  let s = ' ' + raw.trim() + ' ';
+  const me = qkMe(), it = { id: sayUid(), a: sayAction(s), o: me, k: '', tid: '', cands: [], p: '', n: '', w: '', r: 'Medium' };
+  let m = s.match(/#\s*([^\s，,。、]+)/);                 // 專案
+  if (m){ it.p = m[1]; s = s.replace(m[0], ' '); }
+  else for (const p of sayProjects()){ const re = /^[\x20-\x7e]+$/.test(p) ? new RegExp(`(^|[^A-Za-z0-9])${tpEsc(p)}(?![A-Za-z0-9])`, 'i') : new RegExp(`()${tpEsc(p)}`); if (re.test(s)){ it.p = p; break; } }
+  if (it.a === 'todo'){                                   // 交辦：「給 Amy」「請 Amy」或一開頭就是組員名字
+    for (const nm of tpNames()){
+      const mm = s.match(nm.re); if (!mm) continue;
+      const before = s.slice(0, mm.index + mm[1].length);
+      if (/(交給|指派給|指派|派給|給|請|叫)\s*$/.test(before) || !before.trim()){ it.o = nm.emp; s = before.replace(/(交給|指派給|指派|派給|給|請|叫)\s*$/, ' ') + ' ' + s.slice(mm.index + mm[0].length); break; }
+    }
+  }
+  const hi = s.match(/(緊急|很急|急件|高優先|優先度?高|很重要|\bhigh\b|(?<=[\s，,])高(?=[\s，,。]))/i), lo = s.match(/(不急|低優先|優先度?低|\blow\b|(?<=[\s，,])低(?=[\s，,。]))/i);
+  if (hi){ it.r = 'High'; s = s.replace(hi[0], ' '); } else if (lo){ it.r = 'Low'; s = s.replace(lo[0], ' '); }
+  const d = tpDate(s);
+  if (d && it.a === 'todo'){ it.w = d.m.replace(/(之?前|到期)$/, ''); s = s.replace(new RegExp(tpEsc(d.m) + '(之?前|到期)?'), ' '); }
+  else if (d && /^今天/.test(d.m)) s = s.replace(d.m, ' ');
+  s = s.replace(/昨天|前天/g, ' ');
+  if (it.a === 'done' || it.a === 'progress' || it.a === 'complete'){
+    it.cands = sayCands(raw, null).map(c => c.id);
+    const top = sayCands(raw, null)[0];
+    if (it.a !== 'done' || (sayStrong(top) && qkFind(top.id).status !== 'Done')){
+      if (it.a === 'done') it.a = 'complete';             // 「量完 X」而 X 本來就在清單上 → 把它結案
+      if (top && (sayStrong(top) || top.n >= 2)) it.tid = top.id;
+      const t = it.tid && qkFind(it.tid);
+      let note = sayTidy(sayClean(s.replace(/^\s*(?:進度|更新)\s*[:：]?/, ' ').replace(/(量|測|做|弄|跑|改|寫|看|整理|寄|回|處理|修|畫|查|驗|釐清|確認|討論|review|debug|test)\s*(完成了?|完了|完|好了)/gi, ' ')));
+      if (t){ const k = sayTidy(t.topic); if (k && note.toLowerCase().includes(k.toLowerCase())) note = sayTidy(note.slice(0, note.toLowerCase().indexOf(k.toLowerCase())) + ' ' + note.slice(note.toLowerCase().indexOf(k.toLowerCase()) + k.length)) || note; }
+      note = note.replace(/^(進度|更新)\s*/, '');
+      note = note.replace(/^(量|測|做|弄|跑|改|寫|看|整理|寄|回|處理|修|畫|查|驗|開|確認|討論)\s+/, '');
+      if (it.a === 'complete' && t){                     // 結案：只留和案件名稱不一樣的那句（例：三顆都過）
+        const tk = sayTok(t.topic), rest = note.replace(/[A-Za-z0-9_.\-]+/g, w => tk.has(w.toLowerCase()) ? '' : w).replace(new RegExp(`[${tpEsc(t.topic.replace(/[\x00-\x7f]/g, ''))}]`, 'g'), '').replace(/\s+/g, '');
+        if (rest.length < 2) note = '';
+      }
+      it.n = note;
+      return it;
+    }
+  }
+  s = sayClean(s);
+  if (it.a === 'todo'){ let p; do { p = s; s = s.replace(SAY_TODO_FILL, '').replace(SAY_FILL, ''); } while (s !== p); }
+  it.k = sayTidy(s);
+  return it;
+}
+function sayParse(text){
+  return text.split(/\n|。|；|;|，?\s*(?:另外|再來|還有一件)\s*[，,]?/).map(x => x && x.trim()).filter(x => x && x.replace(/[\s，,。]/g, '').length >= 2).map(sayOne);
+}
+
+/* ── 檢查、預覽 ── */
+function sayDue(it){ if (!it.w) return { d: null }; return cmdDate(it.w); }
+function sayCheck(it){
+  if (it.a === 'progress' || it.a === 'complete'){
+    if (!it.tid || !qkFind(it.tid)) return '請選是哪一個案件';
+    if (it.a === 'progress' && !it.n.trim()) return '請寫進度內容';
+    if (it.a === 'complete' && qkFind(it.tid).status === 'Done') return '這個案件本來就完成了';
+    return '';
+  }
+  if (!it.k.trim()) return '請寫案件名稱';
+  if (!DATA.employees.some(e => e.name === it.o)) return `找不到人「${it.o}」`;
+  if (it.a === 'todo' && sayDue(it).err) return sayDue(it).err;
+  const emp = DATA.employees.find(e => e.name === it.o);
+  if (emp.tasks.some(t => cmdN(t.topic) === cmdN(it.k) && t.status !== 'Done')) return `${it.o} 已經有這個案件了`;
+  return '';
+}
+function sayLine(it){                                    // 卡片下方「會發生什麼」
+  const t = it.tid && qkFind(it.tid);
+  if (it.a === 'progress') return t ? `${t.owner || ''}｜${t.topic} 最上面加：${qkMD(P.today)} ${it.n}` : '';
+  if (it.a === 'complete') return t ? `${t.owner || ''}｜${t.topic} → Done${it.n ? `，並加進度：${it.n}` : ''}` : '';
+  const d = it.a === 'todo' ? sayDue(it).d : null;
+  return `新增給 ${it.o}：${it.k}${it.a === 'done' ? '（已完成）' : ''}${d ? `，Deadline ${qkMD(d)}（${qkWk[d.getDay()]}）` : ''}${it.r !== 'Medium' ? `，${it.r}` : ''}${it.p ? `，#${it.p}` : ''}`;
+}
+
+/* ── 畫卡片 ── */
+function sayCaseOpts(it){
+  const seen = new Set(), opt = (t, e) => { seen.add(t.id); return `<option value="${esc(t.id)}"${t.id === it.tid ? ' selected' : ''}>${esc(e.name)}｜${esc(t.topic)}${t.status === 'Done' ? '（已完成）' : ''}</option>`; };
+  const all = sayAll(), byId = new Map(all.map(x => [x.t.id, x]));
+  let h = `<option value="">— 選案件 —</option>`;
+  const c = it.cands.map(id => byId.get(id)).filter(Boolean);
+  if (c.length) h += `<optgroup label="可能是">${c.map(x => opt(x.t, x.e)).join('')}</optgroup>`;
+  const me = qkMe(), emps = [DATA.employees.find(e => e.name === me)].concat(DATA.employees.filter(e => e.name !== me)).filter(Boolean);
+  for (const e of emps){
+    const ts = e.tasks.filter(t => !qkMeeting(t) && (t.status !== 'Done' || t.id === it.tid) && !seen.has(t.id));
+    if (ts.length) h += `<optgroup label="${esc(e.name)} 未完成">${ts.map(t => opt(t, e)).join('')}</optgroup>`;
+  }
+  return h;
+}
+function sayCard(it, i){
+  const err = sayCheck(it), exist = it.a === 'progress' || it.a === 'complete';
+  const names = [qkMe()].concat(DATA.employees.map(e => e.name).filter(n => n !== qkMe()));
+  return `<div class="say-it${err ? ' bad' : ''}" data-i="${i}">
+    <div class="say-act">${Object.keys(SAY_ACT).map(a => `<button type="button" data-s="act" data-v="${a}" class="${a === it.a ? 'on' : ''}">${SAY_ACT[a]}</button>`).join('')}<button type="button" class="x" data-s="del" aria-label="刪掉這張">✕</button></div>
+    ${exist ? `<label class="say-f">案件<select data-f="tid">${sayCaseOpts(it)}</select></label>
+      <label class="say-f">${it.a === 'complete' ? '順便加一句進度（可空白）' : '進度內容'}<input data-f="n" value="${esc(it.n)}" autocomplete="off"></label>`
+    : `<label class="say-f">案件名稱<input data-f="k" value="${esc(it.k)}" autocomplete="off"></label>
+      <div class="say-g">
+        <label class="say-f">人<select data-f="o">${names.map(n => `<option${n === it.o ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+        <label class="say-f">優先<select data-f="r">${['High', 'Medium', 'Low'].map(r => `<option value="${r}"${r === it.r ? ' selected' : ''}>${SAY_PRI[r]}</option>`).join('')}</select></label>
+        <label class="say-f">專案<input data-f="p" value="${esc(it.p)}" list="sayProj" placeholder="可空白" autocomplete="off"></label>
+        ${it.a === 'todo' ? `<label class="say-f">Deadline<input data-f="w" value="${esc(it.w)}" placeholder="明天、12/22、下週五" autocomplete="off"></label>` : ''}
+      </div>`}
+    <div class="say-out">${esc(sayLine(it))}</div>
+    <div class="say-warn"${err ? '' : ' hidden'}>${esc(err)}</div>
+  </div>`;
+}
+function sayRender(){
+  const box = $('#sayItems'); if (!box) return;
+  const ok = SAY.items.filter(it => !sayCheck(it)).length;
+  box.innerHTML = SAY.items.length ? SAY.items.map(sayCard).join('') +
+    `<datalist id="sayProj">${sayProjects().map(p => `<option value="${esc(p)}">`).join('')}</datalist>
+     <div class="say-apply"><button type="button" data-s="apply"${ok ? '' : ' disabled'}>${ok ? `套用 ${ok} 筆` : '還沒有可以套用的'}</button><button type="button" class="ghost" data-s="clear">取消</button></div>
+     ${ok < SAY.items.length && ok ? `<div class="say-note">${SAY.items.length - ok} 張還不完整，套用時會跳過</div>` : ''}` : '';
+}
+function sayFix(i){                                      // 改欄位時只更新那張卡的預覽，不重畫（不會跳掉鍵盤）
+  const it = SAY.items[i], card = $(`#sayItems .say-it[data-i="${i}"]`); if (!card) return;
+  const err = sayCheck(it); card.classList.toggle('bad', !!err);
+  card.querySelector('.say-out').textContent = sayLine(it);
+  const w = card.querySelector('.say-warn'); w.textContent = err; w.hidden = !err;
+  const ok = SAY.items.filter(x => !sayCheck(x)).length, b = $('#sayItems [data-s="apply"]');
+  if (b){ b.disabled = !ok; b.textContent = ok ? `套用 ${ok} 筆` : '還沒有可以套用的'; }
+}
+
+/* ── 套用（一次改完＝一步復原）── */
+function sayApply(){
+  const good = SAY.items.filter(it => !sayCheck(it)); if (!good.length) return;
+  const me = qkMe(), out = [];
+  qkChange(() => { for (const it of good){
+    if (it.a === 'progress' || it.a === 'complete'){
+      const t = qkFind(it.tid);
+      if (it.n.trim()) t.latestStatus = `${qkMD(P.today)} ${it.n.trim()}` + (t.latestStatus ? '\n' + t.latestStatus : '');
+      if (it.a === 'complete'){ t.status = 'Done'; t.doneDate = P.today; out.push(`✓ ${t.topic}`); } else out.push(`✎ ${t.topic}`);
+    } else {
+      const emp = DATA.employees.find(e => e.name === it.o), done = it.a === 'done';
+      emp.tasks.push({ id: newId(), owner: emp.name, project: (it.p || 'Other').trim(), topic: it.k.trim(), status: done ? 'Done' : 'Not started', priority: it.r, points: null,
+        deadline: done ? null : sayDue(it).d, requester: emp.name === me ? '' : me, startDate: P.today, doneDate: done ? P.today : null, description: '', latestStatus: '', jira: '' });
+      out.push(`${done ? '✔' : '＋'} ${emp.name === me ? '' : emp.name + '｜'}${it.k.trim()}`);
+    }
+  } });
+  const skipped = SAY.items.length - good.length;
+  SAY.items = []; SAY.text = ''; renderQuick();
+  btToast(`已套用 ${good.length} 筆${skipped ? `，跳過 ${skipped} 筆` : ''}：${out.slice(0, 2).join('、')}${out.length > 2 ? '…' : ''}`);
+}
+
+/* ── 本週／上週做了什麼（用真的資料）── */
+function sayRange(which){
+  const mon = mondayOf(P.today), a = new Date(mon), b = new Date(mon);
+  if (which === 'last'){ a.setDate(a.getDate() - 7); b.setDate(b.getDate() - 1); } else b.setDate(b.getDate() + 6);
+  return [a, b];
+}
+function sayWeek(who, which){
+  const [a, b] = sayRange(which), emp = DATA.employees.find(e => e.name === who), out = [];
+  if (!emp) return { a, b, xs: out };
+  const inR = d => d && d >= a && d <= b;
+  for (const t of emp.tasks){
+    if (qkMeeting(t)) continue;
+    if (t.status === 'Done' && inR(t.doneDate)) out.push({ d: t.doneDate, k: 'done', t });
+    for (const ln of String(t.latestStatus || '').split(/\r?\n/)){
+      const m = /^\s*(\d{1,2})\/(\d{1,2})\s+(.+)$/.exec(ln); if (!m) continue;
+      let d = new Date(b.getFullYear(), +m[1] - 1, +m[2]); if (d.getTime() > b.getTime() + 40 * dayMs) d = new Date(b.getFullYear() - 1, +m[1] - 1, +m[2]);
+      if (inR(d)) out.push({ d, k: 'prog', t, n: m[3].trim() });
+    }
+  }
+  out.sort((x, y) => x.d - y.d || (x.k === 'done') - (y.k === 'done'));
+  return { a, b, xs: out };
+}
+const sayMDW = d => `${qkMD(d)}（${qkWk[d.getDay()]}）`;
+function sayWeekHTML(){
+  const who = QK.who || qkMe(), w = sayWeek(who, SAY.wk), nd = w.xs.filter(x => x.k === 'done').length, np = w.xs.length - nd;
+  const days = new Map(); w.xs.forEach(x => { const k = fmtD(x.d); if (!days.has(k)) days.set(k, []); days.get(k).push(x); });
+  return `<div class="say-wk${SAY.wkOpen ? ' open' : ''}">
+    <button type="button" class="say-wk-h" data-s="wk">📋 ${esc(who)} ${SAY.wk === 'last' ? '上週' : '本週'}做了什麼<span><b>${nd}</b> 完成　<b>${np}</b> 進度</span><i>${SAY.wkOpen ? '▴' : '▾'}</i></button>
+    ${SAY.wkOpen ? `<div class="say-wk-b">
+      <div class="qk-chips"><button type="button" data-s="rng" data-v="this" class="${SAY.wk === 'this' ? 'on' : ''}">本週</button><button type="button" data-s="rng" data-v="last" class="${SAY.wk === 'last' ? 'on' : ''}">上週</button>
+        <span class="say-wk-r">${sayMDW(w.a)}～${sayMDW(w.b)}</span></div>
+      ${w.xs.length ? [...days].map(([, xs]) => `<div class="say-day"><h5>${sayMDW(xs[0].d)}</h5>${xs.map(x => `<div class="say-row"><span class="ic ${x.k}">${x.k === 'done' ? '✔' : '✎'}</span><div>${esc(x.t.topic)}${x.n ? `<small>${esc(x.n)}</small>` : ''}</div></div>`).join('')}</div>`).join('')
+        : '<div class="qk-empty" style="padding:14px">這段時間還沒有完成或進度</div>'}
+      <button type="button" class="say-copy" data-s="copy"${w.xs.length ? '' : ' disabled'}>複製週報清單</button>
+    </div>` : ''}</div>`;
+}
+function sayWeekText(){
+  const who = QK.who || qkMe(), w = sayWeek(who, SAY.wk), L = [`工作紀錄 ${who} ${sayMDW(w.a)}～${sayMDW(w.b)}`], days = new Map();
+  w.xs.forEach(x => { const k = fmtD(x.d); if (!days.has(k)) days.set(k, []); days.get(k).push(x); });
+  for (const [, xs] of days){ L.push('', sayMDW(xs[0].d)); xs.forEach(x => L.push(`・${x.k === 'done' ? '✔' : '✎'} ${x.t.topic}${x.n ? '：' + x.n : ''}${x.t.project && x.t.project !== 'Other' ? `〔${x.t.project}〕` : ''}`)); }
+  return L.join('\n');
+}
+async function sayCopy(text){
+  try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+  const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+  ta.remove(); return ok;
+}
+
+/* ── 事件 ── */
+$('#quickSec').addEventListener('click', async e => {
+  const b = e.target.closest('[data-s]'); if (!b) return; const s = b.dataset.s;
+  if (s === 'go'){
+    const t = ($('#sayIn').value || '').trim(); SAY.text = $('#sayIn').value;
+    if (!t){ $('#sayIn').focus(); return; }
+    if (cmdHas(t)){ const c = cmdRun(t); SAY.text = ''; renderQuick(); btToast(c.n ? `已照指令改了 ${c.n} 筆` : '指令沒有可以改的'); if (c.out.some(x => x.startsWith('✗'))) setTimeout(() => window.alert(c.out.join('\n')), 50); return; }
+    SAY.items = sayParse(t); sayRender();
+    if (!SAY.items.length) btToast('沒有讀到內容');
+    else { $('#sayIn').blur(); $('#sayItems').scrollIntoView({ block: 'nearest' }); }
+    return;
+  }
+  if (s === 'clear'){ SAY.items = []; sayRender(); return; }
+  if (s === 'apply'){ sayApply(); return; }
+  if (s === 'wk'){ SAY.wkOpen = !SAY.wkOpen; renderQuick(); return; }
+  if (s === 'rng'){ SAY.wk = b.dataset.v; renderQuick(); return; }
+  if (s === 'copy'){ const ok = await sayCopy(sayWeekText()); btToast(ok ? '已複製週報清單' : '這個瀏覽器不讓我複製'); return; }
+  const card = b.closest('.say-it'); if (!card) return; const i = +card.dataset.i, it = SAY.items[i];
+  if (s === 'del'){ SAY.items.splice(i, 1); sayRender(); return; }
+  if (s === 'act' && b.dataset.v !== it.a){
+    const was = it.a, nowEx = b.dataset.v === 'progress' || b.dataset.v === 'complete', wasEx = was === 'progress' || was === 'complete';
+    it.a = b.dataset.v;
+    if (nowEx && !wasEx){ if (!it.cands.length) it.cands = sayCands(it.k, it.o).map(c => c.id); const top = sayCands(it.k, it.o)[0]; if (!it.tid && top && top.n >= 2) it.tid = top.id; if (it.a === 'progress' && !it.n) it.n = it.k; }
+    if (!nowEx && wasEx){ const t = it.tid && qkFind(it.tid); if (!it.k) it.k = it.n || (t ? t.topic : ''); if (t && it.k === t.topic && it.n) it.k = it.n; }
+    sayRender();
+  }
+});
+$('#quickSec').addEventListener('input', e => {
+  if (e.target.id === 'sayIn'){ SAY.text = e.target.value; return; }
+  const f = e.target.dataset.f, card = e.target.closest('.say-it'); if (!f || !card) return;
+  SAY.items[+card.dataset.i][f] = e.target.value; sayFix(+card.dataset.i);
+});
+$('#quickSec').addEventListener('change', e => {
+  const f = e.target.dataset.f, card = e.target.closest('.say-it'); if (!f || !card) return;
+  SAY.items[+card.dataset.i][f] = e.target.value; sayFix(+card.dataset.i);
+});
 
 /* ═══ 手機：Face ID 鎖 ═══
    用 iPhone 的通行密鑰（WebAuthn，只在這支手機上驗證，沒有伺服器）。每次打開、每次從別的 App 回來都要驗證。
