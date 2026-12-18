@@ -944,6 +944,17 @@ html.phone .side-hint,html.phone #mAtts .att-hint,html.phone #sideBtn,html.phone
 .qk-note button{flex:0 0 auto;border:none;border-radius:10px;padding:0 14px;background:var(--grad);color:var(--on-grad);font:700 14px var(--sans)}
 .qk-empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:14px}
 .qk-sec{margin:14px 2px 6px;font:600 12px var(--sans);color:var(--muted);letter-spacing:.3px}
+/* ═══ 手機：Face ID 鎖、匯出 JSON ═══ */
+#phLock{position:fixed;inset:0;z-index:9999;background:var(--bg,#1c1c1e);display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top))}
+#phLock[hidden]{display:none}
+.lk-box{width:100%;max-width:340px;text-align:center;color:var(--ink)}
+.lk-ic{width:84px;height:84px;margin:0 auto 18px;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.lk-ic img{width:100%;height:100%;display:block}
+.lk-box h2{margin:0 0 6px;font-size:22px}
+.lk-box p{margin:0 0 20px;font-size:14px;line-height:1.6;color:var(--muted)}
+.lk-btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font:700 17px var(--sans);background:var(--grad);color:var(--on-grad);cursor:pointer}
+.lk-link{display:inline-block;margin-top:14px;border:none;background:none;color:var(--muted);font:14px var(--sans);text-decoration:underline;cursor:pointer}
+.lk-err{min-height:20px;margin-top:12px;font-size:13px;color:var(--danger,#e5484d)}
 </style>
 <script>
 try{ var t = localStorage.getItem('fae_theme'); document.documentElement.dataset.theme = (t === 'dark' ? 'dark' : 'light');
@@ -991,6 +1002,8 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
     <button class="btn ghost" id="btnSync" hidden title="手機同步：給手機的同步文字、手機送回的修改紀錄。">📱 手機</button>
     <button class="btn" id="btnPhSync" title="和公司電腦同步（兩步）">🔄 同步<span class="ph-n" hidden></span></button>
     <button class="btn ghost" id="phSopHd" onclick="sopOpen()">SOP</button>
+    <button class="btn ghost" id="phExport" onclick="phExport()" title="匯出整份資料成 json，存到「檔案」App">匯出 JSON</button>
+    <button class="btn ghost" id="phLockBtn" onclick="phLockNow()" title="現在上鎖（Face ID）" aria-label="上鎖">🔒</button>
     <button class="btn ghost" id="phParams" hidden onclick="document.documentElement.classList.toggle('ph-params')" title="拖延天數、Loading 上限、比較期間、顯示設定">期間／設定</button>
     <button class="btn ghost" id="phTheme" onclick="document.getElementById('themeBtn').click()" title="深色／淺色">🌓</button>
     <button class="btn ghost" id="btnReport" hidden>匯出唯讀報表</button>
@@ -1614,6 +1627,14 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
     </div>
   </div>
   <div class="om-btns"><span class="sp"></span><button type="button" class="om-b pri" data-sop="close">知道了</button></div>
+</div></div>
+<div id="phLock" role="dialog" aria-modal="true" aria-label="FAE Loading 已上鎖"><div class="lk-box">
+  <div class="lk-ic"><img src="icon-180.png" alt=""></div>
+  <h2>FAE Loading</h2>
+  <p id="lkMsg">已上鎖</p>
+  <button type="button" class="lk-btn" id="lkGo">用 Face ID 解鎖</button>
+  <div class="lk-err" id="lkErr"></div>
+  <button type="button" class="lk-link" id="lkAlt" hidden></button>
 </div></div>
 <div class="modal-back" id="phsBack" hidden><div class="om" id="phsBox" role="dialog" aria-modal="true" aria-label="同步"></div></div>
 <div id="btToast" hidden></div>
@@ -9292,6 +9313,79 @@ function cmdRun(text){
   }
   if (todo.length) qkChange(() => todo.forEach(fn => fn()));    // 一次改完＝一步復原
   return { n: todo.length, out };
+}
+
+/* ═══ 手機：Face ID 鎖 ═══
+   用 iPhone 的通行密鑰（WebAuthn，只在這支手機上驗證，沒有伺服器）。每次打開、每次從別的 App 回來都要驗證。
+   這是「打開要驗證」的鎖，資料本身由 iPhone 的系統加密保護。 */
+const LK_KEY = 'fae_lock';
+const lkCfg = () => { try { return JSON.parse(localStorage.getItem(LK_KEY) || 'null'); } catch (_) { return null; } };
+const lkSet = v => { try { localStorage.setItem(LK_KEY, JSON.stringify(v)); } catch (_) {} };
+const lkB64 = buf => { let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s); };
+const lkBuf = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+const lkRand = n => crypto.getRandomValues(new Uint8Array(n));
+let LK_BUSY = false;
+function lkShow(){
+  const c = lkCfg(); if (c && c.off) return;
+  const el = $('#phLock'); el.hidden = false; $('#lkErr').textContent = '';
+  if (c && c.id){ $('#lkMsg').textContent = '已上鎖'; $('#lkGo').textContent = '用 Face ID 解鎖'; $('#lkAlt').hidden = true; }
+  else { $('#lkMsg').innerHTML = '第一次使用：建立一把只在這支手機上的 Face ID 鎖。<br>之後每次打開、每次從別的 App 回來，都要 Face ID 才看得到內容。';
+    $('#lkGo').textContent = '建立 Face ID 鎖'; $('#lkAlt').textContent = '先不要上鎖'; $('#lkAlt').hidden = false; }
+}
+function lkHide(){ $('#phLock').hidden = true; }
+async function lkSupported(){
+  try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (_) { return false; }
+}
+function lkUV(authData){ const f = new Uint8Array(authData)[32]; return (f & 0x04) !== 0; }      // 有沒有真的做了 Face ID／密碼驗證
+async function lkCreate(){
+  const cred = await navigator.credentials.create({ publicKey: {
+    rp: { name: 'FAE Loading', id: location.hostname }, user: { id: lkRand(16), name: 'FAE Loading', displayName: 'FAE Loading' },
+    challenge: lkRand(32), pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' }, timeout: 60000, attestation: 'none' } });
+  lkSet({ id: lkB64(cred.rawId), at: new Date().toISOString() });
+}
+async function lkVerify(){
+  const c = lkCfg();
+  const a = await navigator.credentials.get({ publicKey: { challenge: lkRand(32), rpId: location.hostname, userVerification: 'required', timeout: 60000,
+    allowCredentials: [{ type: 'public-key', id: lkBuf(c.id), transports: ['internal'] }] } });
+  if (!a || !a.response || !lkUV(a.response.authenticatorData)) throw new Error('沒有完成 Face ID 驗證');
+}
+$('#lkGo').addEventListener('click', async () => {
+  if (LK_BUSY) return; LK_BUSY = true; $('#lkErr').textContent = '';
+  try {
+    if (!(await lkSupported())){ $('#lkErr').textContent = '這個瀏覽器不支援 Face ID 鎖（要從主畫面的 FAE Loading 打開）。'; $('#lkAlt').textContent = '先不要上鎖'; $('#lkAlt').hidden = false; return; }
+    const c = lkCfg();
+    if (c && c.id) await lkVerify(); else await lkCreate();
+    lkHide();
+  } catch (e){
+    $('#lkErr').textContent = e && e.name === 'NotAllowedError' ? '沒有通過或取消了。再按一次試試。' : ('沒有成功：' + (e && e.message || e));
+    const c = lkCfg(); if (c && c.id){ $('#lkAlt').textContent = '在「密碼」App 刪掉了通行密鑰？重新建立'; $('#lkAlt').hidden = false; }
+  } finally { LK_BUSY = false; }
+});
+$('#lkAlt').addEventListener('click', async () => {
+  const c = lkCfg();
+  if (c && c.id){                                         // 重新建立：建立時 iPhone 也會要求 Face ID／手機密碼
+    if (LK_BUSY) return; LK_BUSY = true; $('#lkErr').textContent = '';
+    try { await lkCreate(); lkHide(); } catch (e){ $('#lkErr').textContent = '沒有成功，再試一次。'; } finally { LK_BUSY = false; } return;
+  }
+  lkSet({ off: true }); lkHide(); btToast('沒有上鎖。之後可以按上面的「🔒」開啟 Face ID 鎖。');
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') lkShow(); });   // 每次離開就鎖，回來要 Face ID
+window.addEventListener('pagehide', lkShow);
+window.addEventListener('pageshow', e => { if (e.persisted) lkShow(); });
+function phLockNow(){ const c = lkCfg(); if (c && c.off){ lkSet(null); } lkShow(); }
+(() => { const c = lkCfg(); if (c && c.off) lkHide(); else lkShow(); })();
+
+/* ═══ 手機：匯出 JSON（存到「檔案」App） ═══ */
+async function phExport(){
+  if (!DATA){ btToast('還沒有資料'); return; }
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const name = `FAE_Loading_手機_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`;
+  const text = JSON.stringify(serializeDb(), null, 1), file = new File([text], name, { type: 'application/json' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: name }); return; }
+  } catch (e){ if (e && e.name === 'AbortError') return; }
+  downloadBlob(text, name, 'application/json');
 }
 
 /* ═══════════════ 手機版（FAE Loading App） ═══════════════
