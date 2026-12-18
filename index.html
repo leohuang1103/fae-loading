@@ -9370,11 +9370,42 @@ $('#lkAlt').addEventListener('click', async () => {
   }
   lkSet({ off: true }); lkHide(); btToast('沒有上鎖。之後可以按上面的「🔒」開啟 Face ID 鎖。');
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') lkShow(); });   // 每次離開就鎖，回來要 Face ID
-window.addEventListener('pagehide', lkShow);
-window.addEventListener('pageshow', e => { if (e.persisted) lkShow(); });
+/* 自動叫 Face ID：iPhone 每次載入頁面只給一次「不用點」的機會，所以從別的 App 回來時重新載入一次，
+   載入前記下停在哪（分頁、同步畫面、選的人、會議），載回來還原。叫不出來就留著按鈕。 */
+const LK_UI = 'fae_lock_ui';
+function lkLocked(){ const c = lkCfg(); return !!(c && c.id); }
+function lkSaveUi(){
+  try {
+    if (typeof mgFlush === 'function') mgFlush();
+    if (typeof DATA !== 'undefined' && DATA && DIRTY && typeof phSave === 'function') phSave();
+    const ui = { tab: typeof CUR_TAB !== 'undefined' ? CUR_TAB : null, phs: !!($('#phsBack') && !$('#phsBack').hidden),
+      qk: typeof QK !== 'undefined' ? QK.who : null, mg: typeof MG !== 'undefined' ? { who: MG.who, key: MG.key, date: MG.date } : null, y: window.scrollY };
+    sessionStorage.setItem(LK_UI, JSON.stringify(ui));
+  } catch (_) {}
+}
+function lkRestore(){
+  let ui = null; try { ui = JSON.parse(sessionStorage.getItem(LK_UI) || 'null'); sessionStorage.removeItem(LK_UI); } catch (_) {}
+  if (!ui || !DATA) return;
+  if (ui.qk && typeof QK !== 'undefined') QK.who = ui.qk;
+  if (ui.mg && ui.mg.key && typeof MG !== 'undefined') Object.assign(MG, ui.mg);
+  if (ui.tab && TABS.includes(ui.tab)) switchTab(ui.tab);
+  if (ui.phs && typeof phOpen === 'function') phOpen();
+  setTimeout(() => window.scrollTo(0, ui.y || 0), 50);
+}
+async function lkAuto(){                                  // 打開就自動叫 Face ID（不用點）
+  if (!lkLocked() || LK_BUSY || $('#phLock').hidden) return;
+  LK_BUSY = true;
+  try { if (await lkSupported()){ await lkVerify(); lkHide(); } } catch (_) { /* 叫不出來或取消：留著按鈕 */ } finally { LK_BUSY = false; }
+}
+let LK_AWAY = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden'){ lkShow(); if (lkLocked()){ LK_AWAY = true; lkSaveUi(); } }
+  else if (LK_AWAY && lkLocked()){ LK_AWAY = false; location.reload(); }      // 回來：重新載入，拿到新的「不用點」機會
+});
+window.addEventListener('pagehide', () => { lkShow(); if (lkLocked()) lkSaveUi(); });
+window.addEventListener('pageshow', e => { if (e.persisted){ lkShow(); if (lkLocked()) location.reload(); } });
 function phLockNow(){ const c = lkCfg(); if (c && c.off){ lkSet(null); } lkShow(); }
-(() => { const c = lkCfg(); if (c && c.off) lkHide(); else lkShow(); })();
+(() => { const c = lkCfg(); if (c && c.off) lkHide(); else { lkShow(); lkAuto(); } })();
 
 /* ═══ 手機：匯出 JSON（存到「檔案」App） ═══ */
 async function phExport(){
@@ -9523,7 +9554,7 @@ async function phBoot(){
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   PH.st = await hdbGet(PH_K.st) || null; PH.buf = await hdbGet(PH_K.buf) || {};
   const txt = await hdbGet(PH_K.db);
-  if (txt){ await openJsonText(txt, 'FAE Loading'); MODE = 'phone'; DIRTY = false; updateFileMeta(); phBadge(); setTimeout(() => switchTab('quick'), 0); }
+  if (txt){ await openJsonText(txt, 'FAE Loading'); MODE = 'phone'; DIRTY = false; updateFileMeta(); phBadge(); setTimeout(() => { switchTab('quick'); if (typeof lkRestore === 'function') lkRestore(); }, 0); }
   else {
     $('#dropzone').innerHTML = `<h2>FAE Loading</h2>
       <p class="ph-dz">第一次使用：把電腦的資料同步過來。<br>① 按下面「開始同步」→「複製給 Hermes」→ 到 Teams 貼給 Hermes。<br>② Hermes 會回約 11 段，每段複製 → 回來按「貼上」。</p>
