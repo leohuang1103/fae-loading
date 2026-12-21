@@ -10459,7 +10459,9 @@ async function phSave(){ if (!DATA) return; ensureIds(); await hdbSet(PH_K.db, J
 function phSaveSoon(){ clearTimeout(PH.saveT); PH.saveT = setTimeout(() => { phSave(); }, 500); }
 async function phSaveSt(){ await hdbSet(PH_K.st, PH.st); await hdbSet(PH_K.buf, PH.buf); }
 function phLocalOps(){ if (!DATA || !PH.st || !PH.st.synced) return null; return syOps(PH.st.synced.N, syNow(false)); }
-function phBadge(){ const b = $('#btnPhSync'); if (!b) return; const o = DATA && phLocalOps(); const n = o ? o.count : 0; b.querySelector('.ph-n').textContent = n ? n : ''; b.querySelector('.ph-n').hidden = !n; }
+function phNewOps(){                                    // 還沒複製出去的修改：複製給 Hermes 之後就不算了（電腦沒收到的話，下次同步會自動再送，不會掉）
+  if (!DATA || !PH.st || !PH.st.synced) return null; const s = PH.st.sent; return syOps(s && s.snap && !s.miss ? s.snap : PH.st.synced.N, syNow(false)); }
+function phBadge(){ const b = $('#btnPhSync'); if (!b) return; const o = DATA && phNewOps(); const n = o ? o.count : 0; b.querySelector('.ph-n').textContent = n ? n : ''; b.querySelector('.ph-n').hidden = !n; }
 const phWhen = d => { const x = new Date(d); return isNaN(x) ? '' : `${x.getMonth() + 1}/${x.getDate()} ${String(x.getHours()).padStart(2, '0')}:${String(x.getMinutes()).padStart(2, '0')}`; };
 
 async function phCopy(text){
@@ -10473,7 +10475,7 @@ async function phRequest(full){                           // ① 給 Hermes 的�
   if (o && o.count){
     const snap = syNow(false), pl = await syPack(syJ({ v: SY_VER, ops: o })), pkg = (await sySha(pl)).slice(0, 6);
     for (const c of await syChunks('P', pkg, pl, SY_CHUNK_IN)) lines.push(c);
-    PH.st.sent = { pkg, snap, at: new Date().toISOString(), count: o.count }; await phSaveSt();
+    PH.st.sent = { pkg, snap, at: new Date().toISOString(), count: o.count }; await phSaveSt(); phBadge();
   }
   return lines.join('\n');
 }
@@ -10524,7 +10526,7 @@ async function phApply(base, synced, got, conf){
     const from = acked ? st.sent.snap : st.synced.N, ops = syOps(from, syNow(false));
     if (ops.count) res = syApplyOps(N, ops);
   }
-  PH.st = { base: { sid: base.sid, N: base.N }, synced: { sid: synced.sid, N: synced.N }, sent: acked ? null : st.sent, at: new Date().toISOString() };
+  PH.st = { base: { sid: base.sid, N: base.N }, synced: { sid: synced.sid, N: synced.N }, sent: acked ? null : (st.sent ? Object.assign({}, st.sent, { miss: true }) : null), at: new Date().toISOString() };   // 貼回來才發現電腦沒收到 → 數字重新算進去
   const db = syDenorm(N);
   if (first){ await openJsonText(JSON.stringify(db), 'FAE Loading'); MODE = 'phone'; setTimeout(() => switchTab('quick'), 0); }
   else syLoadDb(db);
@@ -10536,14 +10538,14 @@ async function phApply(base, synced, got, conf){
 
 function phRender(){
   const box = $('#phsBox'); if (!box) return;
-  const st = PH.st, o = phLocalOps(), groups = Object.values(PH.buf);
+  const st = PH.st, o = phLocalOps(), nw = phNewOps(), out = st && st.sent && !st.sent.miss ? st.sent : null, groups = Object.values(PH.buf);
   const prog = groups.map(g => { const have = Object.keys(g.parts).length, miss = []; for (let i = 1; i <= g.n; i++) if (!g.parts[i]) miss.push(i);
     const redo = Object.keys(g.pend || {}).map(Number).filter(i => !g.parts[i]).sort((a, b) => a - b);
     return `<div class="ph-g"><b>${g.kind === 'F' ? '完整同步' : '變動'}</b> 收到 ${have}/${g.n}${miss.length ? `<small>　還缺第 ${miss.slice(0, 12).join('、')}${miss.length > 12 ? '…' : ''} 段</small>` : ''}${redo.length ? `<br><small>第 ${redo.join('、')} 段錯字太多修不回來：請 Hermes 再印一次那一段（FAE_Sync.bat ${g.kind === 'F' ? 'full' : 'delta'} ${redo[0]}），複製貼上</small>` : ''}</div>`; }).join('');
   const r = PH.res;
   box.innerHTML = `<div class="om-hd"><h3>🔄 同步</h3><span class="sub">${st && st.synced ? `上次同步 ${esc(phWhen(st.at))}` : '還沒同步過'}</span><button type="button" class="om-x" data-ph="close" aria-label="關閉">×</button></div>
     <div class="ph-steps">
-      <button type="button" class="ph-big" data-ph="copy"><span class="n">1</span><span><b>複製給 Hermes</b><small>${o && o.count ? `手機有 <b>${o.count}</b> 項修改會一起送回電腦` : st && st.synced ? '手機沒有修改，只拿電腦最新資料' : '第一次：拿電腦的完整資料（約 11 段）'}</small></span></button>
+      <button type="button" class="ph-big" data-ph="copy"><span class="n">1</span><span><b>複製給 Hermes</b><small>${o && o.count ? (out ? (nw && nw.count ? `手機有 <b>${nw.count}</b> 項新的修改；` : '') + `${phWhen(out.at)} 複製過的 ${out.count} 項也會一起再送（電腦收過就不會重複）` : `手機有 <b>${o.count}</b> 項修改會一起送回電腦`) : st && st.synced ? '手機沒有修改，只拿電腦最新資料' : '第一次：拿電腦的完整資料（約 11 段）'}</small></span></button>
       <label class="ph-full"><input type="checkbox" id="phFull"> 完整同步（sync fae full）</label>
       <p class="ph-hint">複製好後切到 Teams，整段貼給 Hermes、送出。Hermes 回覆最後寫「MORE」時，在 Teams 說 <b>next fae</b> 拿下一段。</p>
       <button type="button" class="ph-big" data-ph="paste"><span class="n">2</span><span><b>貼上 Hermes 的回覆</b><small>長按 Hermes 的回覆 → 拷貝 → 回來按這裡</small></span></button>
