@@ -981,6 +981,34 @@ html.phone .side-hint,html.phone #mAtts .att-hint,html.phone #sideBtn,html.phone
 .say-row .ic.done{background:var(--ok,#30a46c);color:#fff}
 .say-copy{margin-top:12px;width:100%;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);font:600 14px var(--sans)}
 .say-copy:disabled{opacity:.45}
+/* ═══ Work List 週報 PPTX ═══ */
+#wlBack{z-index:60}
+#wlBack .om{background:var(--surface);border-radius:14px;width:900px;max-width:100%;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(22,38,58,.35);font-size:13px;color:var(--ink);position:relative}
+.wl-top{margin-top:2px} .wl-top select{font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:var(--input);color:var(--ink)}
+.wl-rng{color:var(--muted);font-size:12.5px}
+.wl-line{margin:4px 20px 8px} .wl-line label{display:block;font-size:12px;color:var(--muted)}
+.wl-line input{display:block;width:100%;margin-top:3px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--ink);padding:7px 10px;font:14px var(--sans)}
+.wl-line small{display:block;margin-top:3px;font-size:11.5px;color:var(--muted)}
+.wl-tpl .wl-pick{cursor:pointer}
+.wl-list{margin:10px 20px 0;border:1px solid var(--line);border-radius:10px;overflow-y:auto;flex:1 1 auto;min-height:120px}
+.wl-row{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-top:1px solid var(--line-soft)}
+.wl-row:first-child{border-top:none} .wl-row.off{opacity:.5}
+.wl-row>input{width:16px;height:16px;margin:5px 0 0;accent-color:var(--accent);flex:0 0 auto;cursor:pointer}
+.wl-main{flex:1;min-width:0}
+.wl-hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wl-hd input{border:1px solid var(--line);border-radius:6px;background:var(--input);color:var(--ink);padding:3px 7px;font:600 12.5px var(--mono);width:104px}
+.wl-hd input[data-wl="type"]{width:96px}
+.wl-ttl{font-size:13px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.wl-ttl b{font-weight:600} .wl-ttl b.og{color:#e5484d}
+.wl-ttl i{font-style:normal;font-size:11px;font-weight:700;color:var(--ok,#30a46c);border:1px solid currentColor;border-radius:999px;padding:0 7px;margin-left:6px;white-space:nowrap}
+.wl-sub{margin-top:3px;font-size:12px;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wl-empty{padding:16px;color:var(--muted);text-align:center}
+.wl-ft{flex:0 0 auto} .wl-sum{font-size:12.5px;color:var(--muted)} .wl-sum b{color:var(--ink);font-size:14px}
+.wl-ft .btn[disabled]{opacity:.5;cursor:default}
+html.phone #wlBack{padding:0;align-items:flex-end}
+html.phone #wlBack .om{width:100%;max-height:94vh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+html.phone .wl-hd input{font-size:16px;width:112px} html.phone .wl-line input,html.phone .wl-top select{font-size:16px}
+html.phone .wl-list{margin:8px 12px 0} html.phone .wl-line,html.phone .wl-top{margin-left:12px;margin-right:12px}
 /* ═══ 手機：Face ID 鎖、匯出 JSON ═══ */
 #phLock{position:fixed;inset:0;z-index:9999;background:var(--bg,#1c1c1e);display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top))}
 #phLock[hidden]{display:none}
@@ -1300,6 +1328,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
         <h2>週報比對</h2>
         <button class="btn ghost2" id="wkPick" style="padding:4px 10px;font-size:12px" title="選擇部門週報 html 或原始 pptx（可一次選多個）；也可以直接把檔案拖進頁面">選擇週報檔…</button>
         <input type="file" id="wkFile" accept=".html,.htm,.pptx" multiple hidden>
+        <button class="btn ghost2" data-wlopen="" style="padding:4px 10px;font-size:12px">📑 產生 Work List PPTX…</button>
         <span class="hint" id="wkMeta"></span>
       </div>
       <div class="wk-empty" id="wkEmpty">
@@ -1673,6 +1702,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
   <div class="lk-err" id="lkErr"></div>
   <button type="button" class="lk-link" id="lkAlt" hidden></button>
 </div></div>
+<div class="modal-back" id="wlBack" hidden><div class="om" id="wlBox" role="dialog" aria-modal="true" aria-label="Work List 週報 PPTX"></div></div>
 <div class="modal-back" id="phsBack" hidden><div class="om" id="phsBox" role="dialog" aria-modal="true" aria-label="同步"></div></div>
 <div id="btToast" hidden></div>
 
@@ -4417,7 +4447,8 @@ function pptxItems(slides, src){
   const arr = []; let owner = '';
   for (const s of slides){
     if (s.title.replace(/\s+/g, '').toLowerCase() !== 'worklist') continue;
-    for (const l of s.body){ const m = /^\s*([^,，\s@]+)\s*[,，]\s*\S+@/.exec(l); if (m){ owner = m[1]; break; } }
+    let got = false; for (const l of s.body){ const m = /^\s*([^,，\s@]+)\s*[,，]\s*\S+@/.exec(l); if (m){ owner = m[1]; got = true; break; } }
+    if (!got){ const l = (s.body.find(x => x.trim()) || '').trim(); if (l && l.length <= 40 && !/[\[\]:：@]/.test(l)) owner = l.split(/[,，]/)[0].trim(); }
     for (const box of s.boxes){
       let cur = null, last = null, hold = null;
       const flush = () => { if (hold !== null && cur && last) cur[last] = (cur[last] ? cur[last] + '\n' : '') + hold.trim(); hold = null; };
@@ -9567,6 +9598,7 @@ function sayWeekHTML(){
       ${w.xs.length ? [...days].map(([, xs]) => `<div class="say-day"><h5>${sayMDW(xs[0].d)}</h5>${xs.map(x => `<div class="say-row"><span class="ic ${x.k}">${x.k === 'done' ? '✔' : '✎'}</span><div>${esc(x.t.topic)}${x.n ? `<small>${esc(x.n)}</small>` : ''}</div></div>`).join('')}</div>`).join('')
         : '<div class="qk-empty" style="padding:14px">這段時間還沒有完成或進度</div>'}
       <button type="button" class="say-copy" data-s="copy"${w.xs.length ? '' : ' disabled'}>複製週報清單</button>
+      ${typeof wlOpen === 'function' ? `<button type="button" class="say-copy" data-wlopen="${esc(who)}">📑 產生 Work List PPTX…</button>` : ''}
     </div>` : ''}</div>`;
 }
 function sayWeekText(){
@@ -9618,6 +9650,405 @@ $('#quickSec').addEventListener('change', e => {
   const f = e.target.dataset.f, card = e.target.closest('.say-it'); if (!f || !card) return;
   SAY.items[+card.dataset.i][f] = e.target.value; sayFix(+card.dataset.i);
 });
+
+/* 內建簡易版面（沒有公司範本時用）：通用的空白 16:9 骨架，一個「Title, Subtitle, Content」版面。由 mk_builtin.py 產生。 */
+const WL_BASE = {"_rels/.rels": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"ppt/presentation.xml\"/></Relationships>", "ppt/presentation.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<p:presentation xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" saveSubsetFonts=\"1\" autoCompressPictures=\"0\"><p:sldMasterIdLst><p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/></p:sldMasterIdLst><!--SLDIDLST--><p:sldSz cx=\"12192000\" cy=\"6858000\"/><p:notesSz cx=\"6858000\" cy=\"9144000\"/><p:defaultTextStyle><a:defPPr><a:defRPr lang=\"en-US\"/></a:defPPr><a:lvl1pPr marL=\"0\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"457200\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"914400\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl9pPr></p:defaultTextStyle></p:presentation>", "ppt/presProps.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<p:presentationPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:extLst><p:ext uri=\"{E76CE94A-603C-4142-B9EB-6D1370010A27}\"><p14:discardImageEditData xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"0\"/></p:ext><p:ext uri=\"{D31A062A-798A-4329-ABDD-BBA856620510}\"><p14:defaultImageDpi xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"0\"/></p:ext></p:extLst></p:presentationPr>", "ppt/viewProps.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<p:viewPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" lastView=\"sldThumbnailView\"><p:normalViewPr><p:restoredLeft sz=\"15620\"/><p:restoredTop sz=\"94660\"/></p:normalViewPr><p:slideViewPr><p:cSldViewPr snapToGrid=\"0\" snapToObjects=\"1\"><p:cViewPr varScale=\"1\"><p:scale><a:sx n=\"124\" d=\"100\"/><a:sy n=\"124\" d=\"100\"/></p:scale><p:origin x=\"-1512\" y=\"-112\"/></p:cViewPr><p:guideLst><p:guide orient=\"horz\" pos=\"2160\"/><p:guide pos=\"2880\"/></p:guideLst></p:cSldViewPr></p:slideViewPr><p:notesTextViewPr><p:cViewPr><p:scale><a:sx n=\"100\" d=\"100\"/><a:sy n=\"100\" d=\"100\"/></p:scale><p:origin x=\"0\" y=\"0\"/></p:cViewPr></p:notesTextViewPr><p:gridSpacing cx=\"76200\" cy=\"76200\"/></p:viewPr>", "ppt/tableStyles.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<a:tblStyleLst xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" def=\"{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}\"/>", "ppt/theme/theme1.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Office Theme\"><a:themeElements><a:clrScheme name=\"Office\"><a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\"/></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\"/></a:lt1><a:dk2><a:srgbClr val=\"1F497D\"/></a:dk2><a:lt2><a:srgbClr val=\"EEECE1\"/></a:lt2><a:accent1><a:srgbClr val=\"4F81BD\"/></a:accent1><a:accent2><a:srgbClr val=\"C0504D\"/></a:accent2><a:accent3><a:srgbClr val=\"9BBB59\"/></a:accent3><a:accent4><a:srgbClr val=\"8064A2\"/></a:accent4><a:accent5><a:srgbClr val=\"4BACC6\"/></a:accent5><a:accent6><a:srgbClr val=\"F79646\"/></a:accent6><a:hlink><a:srgbClr val=\"0000FF\"/></a:hlink><a:folHlink><a:srgbClr val=\"800080\"/></a:folHlink></a:clrScheme><a:fontScheme name=\"Office\"><a:majorFont><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"ＭＳ Ｐゴシック\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/><a:font script=\"Hans\" typeface=\"宋体\"/><a:font script=\"Hant\" typeface=\"新細明體\"/><a:font script=\"Arab\" typeface=\"Times New Roman\"/><a:font script=\"Hebr\" typeface=\"Times New Roman\"/><a:font script=\"Thai\" typeface=\"Angsana New\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"MoolBoran\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Times New Roman\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/></a:majorFont><a:minorFont><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"ＭＳ Ｐゴシック\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/><a:font script=\"Hans\" typeface=\"宋体\"/><a:font script=\"Hant\" typeface=\"新細明體\"/><a:font script=\"Arab\" typeface=\"Arial\"/><a:font script=\"Hebr\" typeface=\"Arial\"/><a:font script=\"Thai\" typeface=\"Cordia New\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"DaunPenh\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Arial\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/></a:minorFont></a:fontScheme><a:fmtScheme name=\"Office\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"50000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"35000\"><a:schemeClr val=\"phClr\"><a:tint val=\"37000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"15000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"16200000\" scaled=\"1\"/></a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"100000\"/><a:shade val=\"100000\"/><a:satMod val=\"130000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"50000\"/><a:shade val=\"100000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"16200000\" scaled=\"0\"/></a:gradFill></a:fillStyleLst><a:lnStyleLst><a:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"><a:shade val=\"95000\"/><a:satMod val=\"105000\"/></a:schemeClr></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"38100\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"20000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"38000\"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"35000\"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"35000\"/></a:srgbClr></a:outerShdw></a:effectLst><a:scene3d><a:camera prst=\"orthographicFront\"><a:rot lat=\"0\" lon=\"0\" rev=\"0\"/></a:camera><a:lightRig rig=\"threePt\" dir=\"t\"><a:rot lat=\"0\" lon=\"0\" rev=\"1200000\"/></a:lightRig></a:scene3d><a:sp3d><a:bevelT w=\"63500\" h=\"25400\"/></a:sp3d></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"40000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs><a:gs pos=\"40000\"><a:schemeClr val=\"phClr\"><a:tint val=\"45000\"/><a:shade val=\"99000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"20000\"/><a:satMod val=\"255000\"/></a:schemeClr></a:gs></a:gsLst><a:path path=\"circle\"><a:fillToRect l=\"50000\" t=\"-80000\" r=\"50000\" b=\"180000\"/></a:path></a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"80000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"30000\"/><a:satMod val=\"200000\"/></a:schemeClr></a:gs></a:gsLst><a:path path=\"circle\"><a:fillToRect l=\"50000\" t=\"50000\" r=\"50000\" b=\"50000\"/></a:path></a:gradFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults><a:spDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:lnRef><a:fillRef idx=\"3\"><a:schemeClr val=\"accent1\"/></a:fillRef><a:effectRef idx=\"2\"><a:schemeClr val=\"accent1\"/></a:effectRef><a:fontRef idx=\"minor\"><a:schemeClr val=\"lt1\"/></a:fontRef></a:style></a:spDef><a:lnDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx=\"2\"><a:schemeClr val=\"accent1\"/></a:lnRef><a:fillRef idx=\"0\"><a:schemeClr val=\"accent1\"/></a:fillRef><a:effectRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:effectRef><a:fontRef idx=\"minor\"><a:schemeClr val=\"tx1\"/></a:fontRef></a:style></a:lnDef></a:objectDefaults><a:extraClrSchemeLst/></a:theme>", "ppt/slideMasters/slideMaster1.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<p:sldMaster xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:cSld><p:bg><p:bgRef idx=\"1001\"><a:schemeClr val=\"bg1\"/></p:bgRef></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title Placeholder 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"206433\" y=\"198872\"/><a:ext cx=\"11779134\" cy=\"632402\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Text Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"206433\" y=\"944475\"/><a:ext cx=\"11780520\" cy=\"5198629\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fifth level</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Date Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"2\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"206433\" y=\"6356350\"/><a:ext cx=\"2743200\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"l\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t></a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Footer Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"3\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"4038600\" y=\"6356350\"/><a:ext cx=\"4114800\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"ctr\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Slide Number Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"4\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"9242367\" y=\"6356350\"/><a:ext cx=\"2743200\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"r\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>‹#›</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"2209977519\"/></p:ext></p:extLst></p:cSld><p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/><p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle><a:lvl1pPr algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc><a:spcBef><a:spcPct val=\"0\"/></a:spcBef><a:buNone/><a:defRPr sz=\"2400\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr marL=\"228600\" indent=\"-228600\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc><a:spcBef><a:spcPts val=\"1000\"/></a:spcBef><a:buFont typeface=\"Arial\" panose=\"020B0604020202020204\" pitchFamily=\"34\" charset=\"0\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"685800\" indent=\"-228600\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc><a:spcBef><a:spcPts val=\"500\"/></a:spcBef><a:buFont typeface=\"Arial\" panose=\"020B0604020202020204\" pitchFamily=\"34\" charset=\"0\"/><a:buChar char=\"•\"/><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"1143000\" indent=\"-228600\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc><a:spcBef><a:spcPts val=\"500\"/></a:spcBef><a:buFont typeface=\"Arial\" panose=\"020B0604020202020204\" pitchFamily=\"34\" charset=\"0\"/><a:buChar char=\"•\"/><a:defRPr sz=\"1600\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1600200\" indent=\"-228600\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc><a:spcBef><a:spcPts val=\"500\"/></a:spcBef><a:buFont typeface=\"Arial\" panose=\"020B0604020202020204\" pitchFamily=\"34\" charset=\"0\"/><a:buChar char=\"•\"/><a:defRPr sz=\"1400\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"2057400\" indent=\"-228600\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:lnSpc><a:spcPct val=\"90000\"/></a:lnSpc><a:spcBef><a:spcPts val=\"500\"/></a:spcBef><a:buFont typeface=\"Arial\" panose=\"020B0604020202020204\" pitchFamily=\"34\" charset=\"0\"/><a:buChar char=\"•\"/><a:defRPr sz=\"1400\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl5pPr></p:bodyStyle><p:otherStyle><a:defPPr><a:defRPr lang=\"en-US\"/></a:defPPr><a:lvl1pPr marL=\"0\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"457200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"914400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl9pPr></p:otherStyle></p:txStyles></p:sldMaster>", "ppt/slideMasters/_rels/slideMaster1.xml.rels": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout1.xml\"/><Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Target=\"../theme/theme1.xml\"/></Relationships>", "ppt/slideLayouts/slideLayout1.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" preserve=\"1\" userDrawn=\"1\"><p:cSld name=\"Title, Subtitle, Content\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Content Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"206433\" y=\"1168400\"/><a:ext cx=\"11780520\" cy=\"5187949\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr><a:normAutofit/></a:bodyPr><a:lstStyle><a:lvl1pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc><a:defRPr sz=\"1600\"><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"標楷體\" panose=\"03000509000000000000\" pitchFamily=\"65\" charset=\"-120\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc><a:defRPr sz=\"1600\"><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"標楷體\" panose=\"03000509000000000000\" pitchFamily=\"65\" charset=\"-120\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc><a:defRPr sz=\"1600\"><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"標楷體\" panose=\"03000509000000000000\" pitchFamily=\"65\" charset=\"-120\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc><a:defRPr sz=\"1600\"><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"標楷體\" panose=\"03000509000000000000\" pitchFamily=\"65\" charset=\"-120\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc><a:defRPr sz=\"1600\"><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"標楷體\" panose=\"03000509000000000000\" pitchFamily=\"65\" charset=\"-120\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl5pPr></a:lstStyle><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\"/><a:t>Edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\"/><a:t>Fifth level</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Date Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{35EAA740-96E1-4C02-9252-6F461367600F}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\"/><a:t></a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Footer Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Slide Number Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{4F3B9AF4-7615-4E3C-BB44-0A0CC50B6D39}\" type=\"slidenum\"><a:rPr lang=\"en-US\"/><a:t>‹#›</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"9\" name=\"Title 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"206433\" y=\"124441\"/><a:ext cx=\"11779134\" cy=\"632402\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\"/><a:t>Click to edit Master title style</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"11\" name=\"Text Placeholder 10\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" sz=\"quarter\" idx=\"13\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"203199\" y=\"754063\"/><a:ext cx=\"11782425\" cy=\"396875\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr><a:normAutofit/></a:bodyPr><a:lstStyle><a:lvl1pPr marL=\"0\" indent=\"0\"><a:lnSpc><a:spcPct val=\"100000\"/></a:lnSpc><a:spcBef><a:spcPts val=\"0\"/></a:spcBef><a:buNone/><a:defRPr sz=\"1400\" baseline=\"0\"><a:solidFill><a:srgbClr val=\"BF6019\"/></a:solidFill><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:r><a:rPr lang=\"en-US\"/><a:t>Click to edit Master title style</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>", "ppt/slideLayouts/_rels/slideLayout1.xml.rels": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>"};
+const WL_BOX_LST = "<a:lstStyle><a:lvl1pPr marL=\"228600\" indent=\"-228600\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc><a:spcBef><a:spcPts val=\"1000\"/></a:spcBef><a:buFont typeface=\"Arial\" panose=\"020B0604020202020204\" pitchFamily=\"34\" charset=\"0\"/><a:buChar char=\"•\"/><a:defRPr sz=\"1600\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"標楷體\" panose=\"03000509000000000000\" pitchFamily=\"65\" charset=\"-120\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"685800\" indent=\"-228600\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc><a:spcBef><a:spcPts val=\"500\"/></a:spcBef><a:buFont typeface=\"Arial\" panose=\"020B0604020202020204\" pitchFamily=\"34\" charset=\"0\"/><a:buChar char=\"•\"/><a:defRPr sz=\"1600\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"標楷體\" panose=\"03000509000000000000\" pitchFamily=\"65\" charset=\"-120\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"1143000\" indent=\"-228600\" algn=\"l\" defTabSz=\"914400\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:lnSpc><a:spcPct val=\"150000\"/></a:lnSpc><a:spcBef><a:spcPts val=\"500\"/></a:spcBef><a:buFont typeface=\"Arial\" panose=\"020B0604020202020204\" pitchFamily=\"34\" charset=\"0\"/><a:buChar char=\"•\"/><a:defRPr sz=\"1600\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/><a:ea typeface=\"標楷體\" panose=\"03000509000000000000\" pitchFamily=\"65\" charset=\"-120\"/><a:cs typeface=\"Calibri\" panose=\"020F0502020204030204\" pitchFamily=\"34\" charset=\"0\"/></a:defRPr></a:lvl3pPr></a:lstStyle>";
+/* ═══════════════ Work List 週報 PPTX（電腦版、手機版共用）═══════════════
+   選一個人（或全組）＋一週 → 照「Work List」固定格式產生 pptx：
+     標題 Work List／「中文姓名, email」／每頁左右兩欄、每欄最多 2 項／每項：
+       IC#
+         [Interface type][JIRA#][Issue 重點描述][Status]
+         Description: …  Fail rate: …  Start~End date: …  Deadline: …  JIRA: …  Action (or conclusions): …
+   全部在瀏覽器裡做（pptx 就是 zip＋xml），不連網。
+   版面：工作資料夾裡有「WorkList_範本.pptx」（公司範本）就拿它當底、只換投影片；沒有就用內建的空白版面。
+   列哪些案件：這個人還沒完成的全部＋那一週完成的＋那一週有寫進度的。 */
+var WL = { who: null, wk: 'last', off: {}, tpl: undefined, err: '', busy: false };
+const WL_TYPES = ['PCIe_SSD', 'SATA_SSD', 'USB_SSD', 'USB_PD', 'Bridge IC', 'Retimer', 'Redriver', 'AI'];
+const WL_TPL_NAME = 'WorkList_範本.pptx';
+const WL_LEFT = [206433, 1168400, 5444559, 5187949], WL_RIGHT = [6146985, 1168400, 5444559, 5187949];   // 和範本的左右兩欄同位置（EMU）
+const WL_STEPS = [[1, 0], [.925, .1], [.85, .2], [.775, .2], [.7, .2], [.625, .2], [.55, .2], [.475, .2], [.4, .2]];   // PowerPoint 自動縮小文字的級距
+
+/* ── 設定（存在資料庫 weekly.wl，會跟著同步到手機）── */
+function wlStore(){ const w = DATA.weekly = DATA.weekly || {}; const s = w.wl = w.wl || {}; s.who = s.who || {}; s.map = s.map || {}; return s; }
+{ const _ws = wkSer; wkSer = function(){ let o = _ws(); const s = DATA && DATA.weekly && DATA.weekly.wl;
+    if (s && (Object.keys(s.who || {}).length || Object.keys(s.map || {}).length || s.jira)){ o = o || {}; o.wl = s; } return o; }; }
+function wlMe(){ const d = prefs().calDefault || 'KL'; return DATA.employees.some(e => e.name === d) ? d : (DATA.employees.find(e => e.name === 'KL') || DATA.employees[0]).name; }
+function wlNameLine(emp){                                // 標題下面那一行：存過的 → 週報對應表的中文名 → 看板上的名字
+  const s = wlStore().who[emp]; if (s) return s;
+  const om = (DATA.weekly && DATA.weekly.ownerMap) || {};
+  for (const [cn, e] of Object.entries(om)) if (e && String(e).toLowerCase() === emp.toLowerCase()) return cn;
+  return emp;
+}
+
+/* ── 日期 ── */
+function wlRange(which){
+  const mon = mondayOf(P.today), a = new Date(mon), b = new Date(mon);
+  if (which === 'last'){ a.setDate(a.getDate() - 7); b.setDate(b.getDate() - 1); } else b.setDate(b.getDate() + 6);
+  return [a, b];
+}
+const wlMD = d => (d.getFullYear() !== P.today.getFullYear() ? d.getFullYear() + '/' : '') + (d.getMonth() + 1) + '/' + d.getDate();
+function wlEntries(t, b){                                // Latest status → [{d, text}]；開頭有日期的行開一段，後面沒日期的行接在同一段
+  const out = []; let cur = null;
+  for (const raw of String(t.latestStatus || '').split(/\r?\n/)){
+    const ln = raw.trim(); if (!ln) continue;
+    const m = /^(?:(\d{4})[\/.\-])?(\d{1,2})[\/.](\d{1,2})(?!\d)[\s:：,，、)）\-]*(.*)$/.exec(ln);
+    if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31){
+      let d = new Date(m[1] ? +m[1] : b.getFullYear(), +m[2] - 1, +m[3]);
+      if (!m[1] && d.getTime() > b.getTime() + 40 * dayMs) d = new Date(b.getFullYear() - 1, +m[2] - 1, +m[3]);
+      cur = { d, text: m[4].trim() }; out.push(cur);
+    } else if (cur) cur.text += (cur.text ? '；' : '') + ln;
+    else { cur = { d: null, text: ln }; out.push(cur); }
+  }
+  return out;
+}
+
+/* ── 欄位怎麼來 ── */
+function wlAlias(){                                      // 看板上別的 Project 同時寫了 PS 編號和短代號（例：PS1234_A1 → A1 = PS1234）
+  const cnt = {};
+  for (const e of DATA.employees) for (const t of e.tasks){
+    const p = String(t.project || ''), m = /PS\d{4}/i.exec(p); if (!m) continue;
+    for (const tok of p.split(/[\s_\-\/]+/)) if (/^[A-Za-z]\d{1,2}[A-Za-z]?$/.test(tok)){ const k = tok.toUpperCase(); (cnt[k] = cnt[k] || {})[m[0].toUpperCase()] = (cnt[k][m[0].toUpperCase()] || 0) + 1; }
+  }
+  const out = {}; for (const [k, v] of Object.entries(cnt)) out[k] = Object.entries(v).sort((a, b) => b[1] - a[1])[0][0];
+  return out;
+}
+function wlIc(t, alias){
+  const s = wlStore().map[t.project]; if (s && typeof s.ic === 'string') return s.ic;
+  const p = String(t.project || '').trim();
+  let m = /PS\d{4}(?:-\d{2})?/i.exec(p); if (m) return m[0].toUpperCase();
+  m = /^([ESU])(\d{2})(?!\d)/i.exec(p); if (m) return 'PS' + ({ E: '50', S: '31', U: '23' })[m[1].toUpperCase()] + m[2];
+  const head = p.split(/[\s_\-\/]+/)[0].toUpperCase(); if (alias[head]) return alias[head];
+  m = /PS\d{4}(?:-\d{2})?/i.exec(String(t.topic || '')); if (m) return m[0].toUpperCase();
+  return p && p !== 'Other' ? p : '';
+}
+function wlType(t, ic){                                  // 只有把握的才填，其他留空白
+  const s = wlStore().map[t.project]; if (s && typeof s.type === 'string') return s.type;
+  if (/^AI$/i.test(String(t.project || '').trim())) return 'AI';
+  if (/^PS5[0-3]\d\d/.test(ic)) return 'PCIe_SSD';
+  if (/^PS31\d\d/.test(ic)) return 'SATA_SSD';
+  if (/^PS23\d\d/.test(ic)) return 'USB_SSD';
+  return '';
+}
+function wlJiraInfo(){                                   // JIRA 網址開頭、單號字首：設定 → 程式內建（電腦版）→ 從資料裡找
+  let base = wlStore().jira || (typeof WL_JIRA_BASE === 'string' ? WL_JIRA_BASE : ''); const pre = {};
+  for (const e of DATA.employees) for (const t of e.tasks){
+    const j = String(t.jira || ''); if (!j) continue;
+    if (!base){ const m = /https?:\/\/[^\s]+?\/browse\//i.exec(j); if (m) base = m[0]; }
+    for (const k of jiraKeys(j)){ const p = k.replace(/-\d+$/, ''); pre[p] = (pre[p] || 0) + 1; }
+  }
+  const top = Object.entries(pre).sort((a, b) => b[1] - a[1])[0];
+  return { base, prefix: top ? top[0] : '' };
+}
+const wlOne = s => String(s || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).join('；');
+function wlItem(e, t, a, b, ctx){
+  const inR = d => d && d >= a && d <= b;
+  const ents = wlEntries(t, b), hit = ents.filter(x => inR(x.d)), doneIn = t.status === 'Done' && inR(t.doneDate);
+  if (isMeeting(t) || (t.status === 'Done' && !doneIn && !hit.length)) return null;
+  const ic = wlIc(t, ctx.alias), jr = String(t.jira || ''), keys = /https?:\/\//i.test(jr) && !/\/browse\//i.test(jr) ? [] : jiraKeys(jr);   // 別的網址（例如 Confluence 頁）不算 JIRA 單號
+  const status = t.status === 'Done' ? 'Done' : (t.status === 'Waiting' || t.status === 'Pending') ? 'Pending' : 'On-going';
+  const act = hit.length ? hit.map(x => x.text).filter(Boolean).join('；') : (ents[0] ? ents[0].text : '');
+  return { id: t.id, emp: e.name, project: t.project || '', ic, type: wlType(t, ic), key: keys[0] || (ctx.prefix ? ctx.prefix + '-XXXX' : ''),
+    title: wlOne(t.topic).replace(/[\[\]]/g, m => m === '[' ? '(' : ')'), status,
+    desc: wlOne(t.description) || wlOne(t.topic),
+    se: t.startDate ? wlMD(t.startDate) + '~' + (t.status === 'Done' && t.doneDate ? wlMD(t.doneDate) : '') : (t.status === 'Done' && t.doneDate ? '~' + wlMD(t.doneDate) : 'NA'),
+    dl: t.deadline ? wlMD(t.deadline) : 'NA',
+    links: keys.map(k => ctx.base ? ctx.base + k : k), linked: !!ctx.base,
+    action: act || (status === 'Done' ? 'Done' : 'NA'), touched: doneIn || hit.length > 0, _t: t };
+}
+function wlItems(emp, which){
+  const [a, b] = wlRange(which), e = DATA.employees.find(x => x.name === emp); if (!e) return [];
+  const ctx = Object.assign({ alias: wlAlias() }, wlJiraInfo()), out = [];
+  for (const t of e.tasks){ const it = wlItem(e, t, a, b, ctx); if (it) out.push(it); }
+  const late = t => t.deadline && t.deadline < P.today ? 0 : 1, pr = { High: 0, Medium: 1, Low: 2 };
+  const g = it => it.touched ? (it.status === 'Done' ? 1 : 0) : 2;
+  return out.sort((x, y) => g(x) - g(y) || late(x._t) - late(y._t) || (pr[x._t.priority] ?? 1) - (pr[y._t.priority] ?? 1) || (x._t.deadline ? x._t.deadline.getTime() : 9e15) - (y._t.deadline ? y._t.deadline.getTime() : 9e15));
+}
+function wlPeople(){ return WL.who === '*' ? DATA.employees.map(e => e.name) : [WL.who]; }
+function wlPicked(){ return wlPeople().map(emp => ({ emp, line: wlNameLine(emp), items: wlItems(emp, WL.wk).filter(it => !WL.off[it.id]) })).filter(p => p.items.length); }
+function wlParas(it){                                    // 一項 = 8 段（第 1 段是 IC#，其餘縮一層）
+  const hd = `[${it.type}][${it.key}][${it.title}]`;
+  return [{ lvl: 0, text: it.ic }, { lvl: 1, text: hd + `[${it.status}]`, head: hd, status: it.status },
+    { lvl: 1, text: 'Description: ' + it.desc }, { lvl: 1, text: 'Fail rate: NA' }, { lvl: 1, text: 'Start~End date: ' + it.se }, { lvl: 1, text: 'Deadline: ' + it.dl },
+    { lvl: 1, text: 'JIRA: ' + (it.links.length ? it.links.join(', ') : 'NA'), links: it.linked ? it.links : null }, { lvl: 1, text: 'Action (or conclusions): ' + it.action }];
+}
+function wlText(){                                       // 備用：純文字（Tab 縮排），可貼進 PowerPoint 文字方塊或大綱
+  const L = [];
+  for (const p of wlPicked()){ if (L.length) L.push(''); L.push('Work List', p.line);
+    for (const it of p.items) for (const q of wlParas(it)) if (q.text || q.lvl) L.push((q.lvl ? '\t' : '') + q.text); }
+  return L.join('\n');
+}
+
+/* ── 版面：估行數，決定每欄放幾項、字縮多少（PowerPoint 開檔不會自己重算，所以先算好寫進去）── */
+function wlEm(s){ let w = 0; for (const c of String(s)){ const k = c.codePointAt(0); w += k > 0x2e7f ? 1 : c === ' ' ? .25 : /[A-Z0-9@#%&_~]/.test(c) ? .57 : /[ilj.,:;'|!\[\]()\/]/.test(c) ? .3 : .5; } return w; }
+function wlHeight(items, f, r){                          // 這幾項在一欄裡的估計高度（pt）
+  const font = 16 * f, lineH = font * 1.22 * (1.5 - r); let h = 0;
+  for (const it of items) for (const p of wlParas(it)){
+    const avail = p.lvl ? 360 : 396, n = Math.max(1, Math.ceil(wlEm(p.text) * font * 1.05 / avail));
+    h += n * lineH + (p.lvl ? 5 : 10) * (1 - r);
+  }
+  return h;
+}
+function wlFit(items){ for (let i = 0; i < WL_STEPS.length; i++) if (wlHeight(items, WL_STEPS[i][0], WL_STEPS[i][1]) <= 396) return i; return WL_STEPS.length - 1; }
+function wlSlides(people){                               // → [{line, cols:[[items],[items]], step}]
+  const out = [];
+  for (const p of people){
+    const cols = []; let i = 0;
+    while (i < p.items.length){
+      const two = p.items.slice(i, i + 2);
+      if (two.length === 2 && WL_STEPS[wlFit(two)][0] >= .625){ cols.push(two); i += 2; } else { cols.push([p.items[i]]); i += 1; }
+    }
+    for (let k = 0; k < cols.length; k += 2){ const cs = cols.slice(k, k + 2); out.push({ line: p.line, cols: cs, step: Math.max(...cs.map(wlFit)) }); }
+  }
+  return out;
+}
+
+/* ── 投影片 xml ── */
+const wlX = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const WL_NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+const WL_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', WL_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const WL_KAI = '<a:ea typeface="標楷體" panose="03000509000000000000" pitchFamily="65" charset="-120"/>';
+const wlRun = (t, inner) => `<a:r><a:rPr lang="zh-TW" altLang="en-US" dirty="0"${inner ? '>' + inner + '</a:rPr>' : '/>'}<a:t>${wlX(t)}</a:t></a:r>`;
+function wlParaXml(p, rels){
+  const pp = p.lvl ? `<a:pPr lvl="${p.lvl}"/>` : '';
+  if (!p.text) return `<a:p>${pp}<a:endParaRPr lang="zh-TW" altLang="en-US" dirty="0"/></a:p>`;
+  if (p.head) return `<a:p>${pp}${wlRun(p.head + '[')}${wlRun(p.status, p.status === 'On-going' ? '<a:solidFill><a:srgbClr val="FF0000"/></a:solidFill>' : '')}${wlRun(']')}</a:p>`;
+  if (p.links && p.links.length){
+    let x = wlRun('JIRA: ');
+    p.links.forEach((u, i) => { const id = 'rId' + (rels.length + 2); rels.push(u); x += (i ? wlRun(', ') : '') + wlRun(u, `<a:hlinkClick r:id="${id}"/>`); });
+    return `<a:p>${pp}${x}</a:p>`;
+  }
+  return `<a:p>${pp}${wlRun(p.text)}</a:p>`;
+}
+function wlSlideXml(s, layoutTarget){                    // → { xml, rels }
+  const links = [], st = WL_STEPS[s.step], fit = st[0] === 1 ? '<a:normAutofit/>' : `<a:normAutofit fontScale="${Math.round(st[0] * 100000)}"${st[1] ? ` lnSpcReduction="${Math.round(st[1] * 100000)}"` : ''}/>`;
+  const body = items => items.map(it => wlParas(it).map(p => wlParaXml(p, links)).join('')).join('');
+  const xf = b => `<a:xfrm><a:off x="${b[0]}" y="${b[1]}"/><a:ext cx="${b[2]}" cy="${b[3]}"/></a:xfrm>`;
+  let x = WL_XML + `<p:sld ${WL_NS}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>`;
+  x += `<p:sp><p:nvSpPr><p:cNvPr id="2" name="內容版面配置區 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph idx="1"/></p:nvPr></p:nvSpPr><p:spPr>${xf(WL_LEFT)}</p:spPr><p:txBody><a:bodyPr>${fit}</a:bodyPr><a:lstStyle/>${body(s.cols[0])}</p:txBody></p:sp>`;
+  x += `<p:sp><p:nvSpPr><p:cNvPr id="3" name="標題 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>Work List</a:t></a:r><a:endParaRPr lang="en-US" dirty="0"/></a:p></p:txBody></p:sp>`;
+  x += `<p:sp><p:nvSpPr><p:cNvPr id="4" name="文字版面配置區 3"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" sz="quarter" idx="13"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p>${wlRun(s.line, WL_KAI)}<a:endParaRPr lang="en-US" dirty="0"/></a:p></p:txBody></p:sp>`;
+  if (s.cols[1]) x += `<p:sp><p:nvSpPr><p:cNvPr id="5" name="內容版面配置區 4"/><p:cNvSpPr txBox="1"><a:spLocks/></p:cNvSpPr><p:nvPr/></p:nvSpPr><p:spPr>${xf(WL_RIGHT)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert="horz" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0">${fit}</a:bodyPr>${WL_BOX_LST}${body(s.cols[1])}</p:txBody></p:sp>`;
+  x += `</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+  const rels = WL_XML + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${WL_REL}/slideLayout" Target="${layoutTarget}"/>` +
+    links.map((u, i) => `<Relationship Id="rId${i + 2}" Type="${WL_REL}/hyperlink" Target="${wlX(u)}" TargetMode="External"/>`).join('') + '</Relationships>';
+  return { xml: x, rels };
+}
+
+/* ── zip：讀（公司範本）＋寫 ── */
+const WL_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function wlCrc(u8){ let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = WL_CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function wlPipe(u8, stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
+function wlZipRead(buf){                                 // → Map(name → {name, method, flags, crc, csize, usize, time, date, data(壓縮後的原始位元組)})
+  const dv = new DataView(buf), n = buf.byteLength; let p = -1;
+  for (let i = n - 22; i >= Math.max(0, n - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50){ p = i; break; }
+  if (p < 0) throw new Error('不是有效的 pptx（找不到 zip 結尾）');
+  const cnt = dv.getUint16(p + 10, true); let o = dv.getUint32(p + 16, true); const dec = new TextDecoder(), out = new Map();
+  if (o === 0xFFFFFFFF || cnt === 0xFFFF) throw new Error('範本檔太大（ZIP64），請用比較小的範本');
+  for (let i = 0; i < cnt; i++){
+    if (dv.getUint32(o, true) !== 0x02014b50) throw new Error('pptx 目錄讀不到');
+    const nl = dv.getUint16(o + 28, true), el = dv.getUint16(o + 30, true), cl = dv.getUint16(o + 32, true), lho = dv.getUint32(o + 42, true);
+    const e = { name: dec.decode(new Uint8Array(buf, o + 46, nl)), flags: dv.getUint16(o + 8, true), method: dv.getUint16(o + 10, true), time: dv.getUint16(o + 12, true), date: dv.getUint16(o + 14, true),
+      crc: dv.getUint32(o + 16, true), csize: dv.getUint32(o + 20, true), usize: dv.getUint32(o + 24, true) };
+    const off = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    e.data = new Uint8Array(buf, off, e.csize); out.set(e.name, e); o += 46 + nl + el + cl;
+  }
+  return out;
+}
+async function wlZipText(e){ const raw = e.method === 8 ? await wlPipe(e.data, new DecompressionStream('deflate-raw')) : e.data; return new TextDecoder().decode(raw); }
+async function wlZipNew(name, text){                     // 新的文字檔 → zip 項目（能壓就壓）
+  const raw = new TextEncoder().encode(text), e = { name, flags: 0x800, method: 0, crc: wlCrc(raw), usize: raw.length, data: raw, time: 0, date: 0x21 };
+  if (typeof CompressionStream === 'function'){ try { const z = await wlPipe(raw, new CompressionStream('deflate-raw')); if (z.length < raw.length){ e.data = z; e.method = 8; } } catch (_){ } }
+  e.csize = e.data.length; return e;
+}
+function wlZipWrite(list){                               // → Blob
+  const enc = new TextEncoder(), parts = [], cd = []; let off = 0;
+  const now = new Date(), dt = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate(), tm = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  for (const e of list){
+    const nm = enc.encode(e.name), fl = (e.flags & ~8) | 0x800, time = e.time || tm, date = e.time || e.date > 0x21 ? e.date : dt;
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, fl, true); h.setUint16(8, e.method, true); h.setUint16(10, time, true); h.setUint16(12, date, true);
+    h.setUint32(14, e.crc, true); h.setUint32(18, e.csize, true); h.setUint32(22, e.usize, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, nm, e.data);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, fl, true); c.setUint16(10, e.method, true); c.setUint16(12, time, true); c.setUint16(14, date, true);
+    c.setUint32(16, e.crc, true); c.setUint32(20, e.csize, true); c.setUint32(24, e.usize, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    cd.push(c.buffer, nm); off += 30 + nm.length + e.data.length;
+  }
+  const cdLen = cd.reduce((a, x) => a + x.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, list.length, true); end.setUint16(10, list.length, true); end.setUint32(12, cdLen, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cd, end.buffer], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+}
+const WL_CT_SLIDE = 'application/vnd.openxmlformats-officedocument.presentationml.slide+xml';
+const wlDir = p => p.slice(0, p.lastIndexOf('/') + 1), wlRelsOf = p => wlDir(p) + '_rels/' + p.slice(p.lastIndexOf('/') + 1) + '.rels';
+function wlResolve(from, target){                        // 關聯檔裡的相對路徑 → 套件內的完整路徑
+  if (target.startsWith('/')) return target.slice(1);
+  const seg = wlDir(from).split('/').filter(Boolean);
+  for (const s of target.split('/')){ if (s === '..') seg.pop(); else if (s !== '.') seg.push(s); }
+  return seg.join('/');
+}
+function wlRels(xml){ const out = []; String(xml).replace(/<Relationship\b[^>]*>/g, m => { const g = k => (new RegExp(`\\b${k}="([^"]*)"`).exec(m) || [])[1] || ''; out.push({ id: g('Id'), type: g('Type'), target: g('Target'), ext: g('TargetMode') === 'External', raw: m }); return m; }); return out; }
+
+/* ── 公司範本：找出 Work List 那一頁用的版面 ── */
+async function wlTplScan(buf){                           // → { ents, layout, slides:[路徑], drop:Set }；不合用就丟錯
+  const ents = wlZipRead(buf), P0 = 'ppt/presentation.xml', R0 = 'ppt/_rels/presentation.xml.rels';
+  if (!ents.has(P0) || !ents.has(R0)) throw new Error('這不是 PowerPoint 檔');
+  const prels = wlRels(await wlZipText(ents.get(R0))), slides = prels.filter(r => /\/slide$/.test(r.type)).map(r => wlResolve(P0, r.target));
+  let layout = '';
+  for (const sp of slides){
+    const e = ents.get(sp); if (!e) continue; const x = await wlZipText(e);
+    const ttl = (/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<p:ph type="(?:title|ctrTitle)"[^>]*\/>[\s\S]*?<\/p:sp>/.exec(x) || [''])[0].replace(/<[^>]+>/g, '').replace(/\s+/g, '').toLowerCase();
+    if (ttl !== 'worklist' || !/<p:ph[^>]*\bidx="1"[^>]*\/>/.test(x) || !/<p:ph[^>]*\bidx="13"[^>]*\/>/.test(x)) continue;
+    const re = ents.get(wlRelsOf(sp)); if (!re) continue;
+    const l = wlRels(await wlZipText(re)).find(r => /\/slideLayout$/.test(r.type)); if (l){ layout = wlResolve(sp, l.target); break; }
+  }
+  if (!layout || !ents.has(layout)) throw new Error('範本裡找不到「Work List」那一頁（標題要是 Work List，並且有姓名那一行）');
+  // 要拿掉的：原本的投影片，和只有它們在用的附件（備忘稿、內嵌物件、圖）
+  const drop = new Set(), cand = new Set();
+  const walk = async part => { const re = ents.get(wlRelsOf(part)); if (!re) return; drop.add(re.name);
+    for (const r of wlRels(await wlZipText(re))){ if (r.ext || /\/(slideLayout|slideMaster|notesMaster|theme)$/.test(r.type)) continue; const t = wlResolve(part, r.target); if (ents.has(t) && !cand.has(t) && !slides.includes(t)){ cand.add(t); await walk(t); } } };
+  for (const sp of slides){ drop.add(sp); await walk(sp); }
+  const used = new Set();
+  for (const e of ents.values()) if (/\.rels$/.test(e.name) && !drop.has(e.name)){
+    const owner = e.name === '_rels/.rels' ? '' : e.name.replace(/_rels\/([^\/]+)\.rels$/, '$1'); for (const r of wlRels(await wlZipText(e))) if (!r.ext) used.add(wlResolve(owner, r.target));
+  }
+  for (const c of cand) if (!used.has(c)) drop.add(c); else drop.delete(wlRelsOf(c));
+  return { ents, layout, slides, drop };
+}
+async function wlTplLoad(){                              // 工作資料夾裡的 WorkList_範本.pptx → 這台裝置記住的範本 → 沒有（用內建版面）
+  if (WL.tpl !== undefined) return WL.tpl;
+  let src = null;
+  try { if (typeof DIR_HANDLE !== 'undefined' && DIR_HANDLE){ const f = await (await DIR_HANDLE.getFileHandle(WL_TPL_NAME)).getFile(); src = { buf: await f.arrayBuffer(), name: f.name, from: '工作資料夾' }; } } catch (_){ }
+  if (!src){ try { const s = await hdbGet('wlTpl'); if (s && s.buf) src = { buf: s.buf, name: s.name, from: '這台裝置' }; } catch (_){ } }
+  WL.tpl = null; WL.err = '';
+  if (src){ try { src.scan = await wlTplScan(src.buf); WL.tpl = src; } catch (err){ WL.err = `${src.name}：${err.message}，改用內建版面`; } }
+  return WL.tpl;
+}
+async function wlTplPick(file){
+  const buf = await file.arrayBuffer();
+  try { const scan = await wlTplScan(buf); WL.tpl = { buf, name: file.name, from: '這台裝置', scan }; WL.err = ''; await hdbSet('wlTpl', { buf, name: file.name }); btToast('已記住公司範本：' + file.name); }
+  catch (err){ WL.err = `${file.name}：${err.message}`; }
+  wlRender();
+}
+
+/* ── 組成 pptx ── */
+async function wlBuild(slides, tpl){
+  const out = [], ov = slides.map((_, i) => `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="${WL_CT_SLIDE}"/>`).join('');
+  if (tpl){
+    const { ents, layout, drop } = tpl.scan, P0 = 'ppt/presentation.xml', R0 = 'ppt/_rels/presentation.xml.rels', CT = '[Content_Types].xml';
+    let ct = await wlZipText(ents.get(CT)), pres = await wlZipText(ents.get(P0)), prels = await wlZipText(ents.get(R0));
+    for (const d of drop) ct = ct.replace(new RegExp(`<Override PartName="/${d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*/>`), '');
+    ct = ct.replace('</Types>', ov + '</Types>');
+    let maxId = 0; for (const r of wlRels(prels)){ const m = /^rId(\d+)$/.exec(r.id); if (m) maxId = Math.max(maxId, +m[1]); if (/\/slide$/.test(r.type)) prels = prels.replace(r.raw.endsWith('/>') ? r.raw : r.raw + '</Relationship>', ''); }
+    prels = prels.replace('</Relationships>', slides.map((_, i) => `<Relationship Id="rId${maxId + 1 + i}" Type="${WL_REL}/slide" Target="slides/slide${i + 1}.xml"/>`).join('') + '</Relationships>');
+    const lst = '<p:sldIdLst>' + slides.map((_, i) => `<p:sldId id="${3000 + i}" r:id="rId${maxId + 1 + i}"/>`).join('') + '</p:sldIdLst>';
+    if (!/<p:sldIdLst>[\s\S]*?<\/p:sldIdLst>/.test(pres)) throw new Error('範本的投影片清單讀不到');
+    pres = pres.replace(/<p:sldIdLst>[\s\S]*?<\/p:sldIdLst>/, lst).replace(/<p:custShowLst>[\s\S]*?<\/p:custShowLst>/, '').replace(/<p:ext uri="\{521415D9-36F7-43E2-AB2F-B90AF26B5E84\}">[\s\S]*?<\/p:ext>/, '');
+    out.push(await wlZipNew(CT, ct));
+    for (const e of ents.values()) if (e.name !== CT && e.name !== P0 && e.name !== R0 && !drop.has(e.name) && !e.name.endsWith('/')) out.push(e);
+    out.push(await wlZipNew(P0, pres), await wlZipNew(R0, prels));
+    const lt = '../slideLayouts/' + layout.slice(layout.lastIndexOf('/') + 1);
+    for (let i = 0; i < slides.length; i++){ const s = wlSlideXml(slides[i], lt); out.push(await wlZipNew(`ppt/slides/slide${i + 1}.xml`, s.xml), await wlZipNew(`ppt/slides/_rels/slide${i + 1}.xml.rels`, s.rels)); }
+  } else {
+    const T = 'application/vnd.openxmlformats-officedocument.', ovr = (p, t) => `<Override PartName="/${p}" ContentType="${T}${t}+xml"/>`;
+    out.push(await wlZipNew('[Content_Types].xml', WL_XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      ovr('ppt/presentation.xml', 'presentationml.presentation.main') + ovr('ppt/slideMasters/slideMaster1.xml', 'presentationml.slideMaster') + ovr('ppt/slideLayouts/slideLayout1.xml', 'presentationml.slideLayout') +
+      ovr('ppt/theme/theme1.xml', 'theme') + ovr('ppt/presProps.xml', 'presentationml.presProps') + ovr('ppt/viewProps.xml', 'presentationml.viewProps') + ovr('ppt/tableStyles.xml', 'presentationml.tableStyles') + ov + '</Types>'));
+    for (const [p, x] of Object.entries(WL_BASE)) if (p !== 'ppt/presentation.xml') out.push(await wlZipNew(p, x));
+    out.push(await wlZipNew('ppt/presentation.xml', WL_BASE['ppt/presentation.xml'].replace('<!--SLDIDLST-->', '<p:sldIdLst>' + slides.map((_, i) => `<p:sldId id="${256 + i}" r:id="rId${100 + i}"/>`).join('') + '</p:sldIdLst>')));
+    const rel = (id, t, g) => `<Relationship Id="${id}" Type="${WL_REL}/${t}" Target="${g}"/>`;
+    out.push(await wlZipNew('ppt/_rels/presentation.xml.rels', WL_XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rel('rId1', 'slideMaster', 'slideMasters/slideMaster1.xml') + rel('rId2', 'presProps', 'presProps.xml') +
+      rel('rId3', 'viewProps', 'viewProps.xml') + rel('rId4', 'theme', 'theme/theme1.xml') + rel('rId5', 'tableStyles', 'tableStyles.xml') + slides.map((_, i) => rel('rId' + (100 + i), 'slide', `slides/slide${i + 1}.xml`)).join('') + '</Relationships>'));
+    for (let i = 0; i < slides.length; i++){ const s = wlSlideXml(slides[i], '../slideLayouts/slideLayout1.xml'); out.push(await wlZipNew(`ppt/slides/slide${i + 1}.xml`, s.xml), await wlZipNew(`ppt/slides/_rels/slide${i + 1}.xml.rels`, s.rels)); }
+  }
+  return wlZipWrite(out);
+}
+function wlFileName(){
+  const [a, b] = wlRange(WL.wk), z = n => String(n).padStart(2, '0'), d = x => z(x.getMonth() + 1) + z(x.getDate());
+  return `WorkList_${WL.who === '*' ? 'Team' : WL.who}_${a.getFullYear()}${d(a)}-${d(b)}.pptx`;
+}
+async function wlMake(){                                 // → { blob, name, slides, items } 或 null
+  const people = wlPicked(); if (!people.length) return null;
+  const slides = wlSlides(people), tpl = await wlTplLoad();
+  let blob; try { blob = await wlBuild(slides, tpl); } catch (err){ if (!tpl) throw err; WL.err = `${tpl.name}：${err.message}，這次改用內建版面`; blob = await wlBuild(slides, null); }
+  return { blob, name: wlFileName(), slides: slides.length, items: people.reduce((n, p) => n + p.items.length, 0) };
+}
+
+/* ── 畫面 ── */
+function wlOpen(who){
+  if (!DATA) return; ensureIds();
+  if (who) WL.who = who; if (WL.who !== '*' && !DATA.employees.some(e => e.name === WL.who)) WL.who = wlMe();
+  $('#wlBack').hidden = false; wlRender(); wlTplLoad().then(() => { if (!$('#wlBack').hidden) wlRender(); });
+}
+function wlClose(){ $('#wlBack').hidden = true; }
+function wlRender(){
+  const box = $('#wlBox'), [a, b] = wlRange(WL.wk), me = wlMe(), wk = ['日', '一', '二', '三', '四', '五', '六'], dd = d => `${d.getMonth() + 1}/${d.getDate()}（${wk[d.getDay()]}）`;
+  const names = [me].concat(DATA.employees.map(e => e.name).filter(n => n !== me)), people = wlPeople().map(emp => ({ emp, items: wlItems(emp, WL.wk) }));
+  const on = people.reduce((n, p) => n + p.items.filter(it => !WL.off[it.id]).length, 0), pages = wlSlides(wlPicked()).length, one = WL.who !== '*';
+  let h = `<div class="om-hd"><h3>📑 Work List 週報 PPTX</h3><span class="sub">照固定格式產生上週進度，下載後可以直接用</span><button type="button" class="om-x" data-wl="close" aria-label="關閉">×</button></div>`;
+  h += `<div class="om-flt wl-top"><label>人 <select data-wl="who">${names.map(n => `<option value="${esc(n)}"${n === WL.who ? ' selected' : ''}>${esc(n)}</option>`).join('')}<option value="*"${one ? '' : ' selected'}>全組（一人接一人）</option></select></label>
+    <button type="button" class="om-chip${WL.wk === 'last' ? ' on' : ''}" data-wl="wk" data-v="last">上週</button><button type="button" class="om-chip${WL.wk === 'this' ? ' on' : ''}" data-wl="wk" data-v="this">本週</button>
+    <span class="wl-rng">${dd(a)}～${dd(b)}</span></div>`;
+  if (one) h += `<div class="wl-line"><label>標題下面那一行（中文姓名, email）<input type="text" data-wl="line" value="${esc(wlNameLine(WL.who))}" autocomplete="off" spellcheck="false"></label><small>改一次就會記住。沒寫 email 也能產生，只是那一行只有名字。</small></div>`;
+  h += `<div class="om-info wl-tpl"><span>版面：${WL.tpl === undefined ? '讀取中…' : WL.tpl ? `<b>公司範本</b> ${esc(WL.tpl.name)}（${esc(WL.tpl.from)}）` : '<b>內建空白版面</b>（沒有公司的底圖和標誌）'}</span>
+    <label class="om-btn-s wl-pick">${WL.tpl ? '換範本…' : '選公司範本 pptx…'}<input type="file" data-wl="tpl" accept=".pptx" hidden></label>${WL.err ? `<span class="om-err">${esc(WL.err)}</span>` : ''}</div>`;
+  h += `<div class="wl-list">`;
+  for (const p of people){
+    if (!one) h += `<div class="om-grp">${esc(p.emp)}　<span style="font-weight:500">${esc(wlNameLine(p.emp))}　${p.items.length} 項</span></div>`;
+    if (!p.items.length){ h += `<div class="wl-empty">${esc(p.emp)} 這一週沒有可以列的案件</div>`; continue; }
+    for (const it of p.items){
+      const off = !!WL.off[it.id];
+      h += `<div class="wl-row${off ? ' off' : ''}" data-id="${esc(it.id)}"><input type="checkbox" data-wl="on"${off ? '' : ' checked'} aria-label="列入：${esc(it.title)}">
+        <div class="wl-main"><div class="wl-hd"><input type="text" data-wl="ic" value="${esc(it.ic)}" placeholder="IC#" title="IC#（同一個 Project 會一起改、會記住）" autocomplete="off" spellcheck="false"><input type="text" data-wl="type" list="wlTypes" value="${esc(it.type)}" placeholder="類型" title="Interface type（同一個 Project 會一起改、會記住）" autocomplete="off" spellcheck="false">
+          <span class="wl-ttl">[${esc(it.key)}][${esc(it.title)}]<b class="${it.status === 'On-going' ? 'og' : ''}">[${esc(it.status)}]</b>${it.touched ? '<i>這週有動</i>' : ''}</span></div>
+          <div class="wl-sub">${esc(it.se === 'NA' ? '' : it.se + '　')}Deadline ${esc(it.dl)}　｜　Action：${esc(it.action)}</div></div></div>`;
+    }
+  }
+  h += `</div><datalist id="wlTypes">${WL_TYPES.map(t => `<option value="${t}">`).join('')}</datalist>`;
+  h += `<div class="om-btns wl-ft"><span class="wl-sum">${on ? `列 <b>${on}</b> 項，共 <b>${pages}</b> 頁` : '沒有勾選任何案件'}</span><span class="sp"></span>
+    <button type="button" class="btn ghost" data-wl="copy"${on ? '' : ' disabled'} title="備用：照同樣格式的純文字（Tab 縮排），貼進 PowerPoint 的文字方塊">複製文字</button>
+    <button type="button" class="btn" data-wl="make"${on && !WL.busy ? '' : ' disabled'}>${WL.busy ? '產生中…' : '下載 PPTX'}</button></div>`;
+  const sc = box.querySelector('.wl-list'), top = sc ? sc.scrollTop : 0; box.innerHTML = h; const s2 = box.querySelector('.wl-list'); if (s2) s2.scrollTop = top;
+}
+async function wlCopy(text){
+  try { await navigator.clipboard.writeText(text); return true; } catch (_){ }
+  const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length); let ok = false; try { ok = document.execCommand('copy'); } catch (_){ }
+  ta.remove(); return ok;
+}
+async function wlDownload(){
+  if (WL.busy) return; WL.busy = true; wlRender();
+  try {
+    const r = await wlMake(); if (!r){ btToast('沒有勾選任何案件'); return; }
+    const s = wlStore(), base = wlJiraInfo().base; if (!s.jira && base && typeof WL_JIRA_BASE === 'string'){ s.jira = base; refresh(); }   // 讓手機也知道 JIRA 網址開頭（跟著同步過去）
+    const file = typeof File === 'function' ? new File([r.blob], r.name, { type: r.blob.type }) : null;
+    if (MODE === 'phone' && file && navigator.canShare && navigator.canShare({ files: [file] })){ try { await navigator.share({ files: [file], title: r.name }); btToast(`已產生 ${r.name}（${r.slides} 頁）`); return; } catch (err){ if (err && err.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = r.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+    btToast(`已下載 ${r.name}（${r.items} 項、${r.slides} 頁${WL.tpl ? '，公司範本' : '，內建版面'}）`);
+  } catch (err){ WL.err = '產生失敗：' + (err && err.message || err); }
+  finally { WL.busy = false; if (!$('#wlBack').hidden) wlRender(); }
+}
+$('#wlBack').addEventListener('click', async e => {
+  if (e.target.id === 'wlBack'){ wlClose(); return; }
+  const b = e.target.closest('[data-wl]'); if (!b) return; const k = b.dataset.wl;
+  if (k === 'close') wlClose();
+  else if (k === 'wk'){ WL.wk = b.dataset.v; wlRender(); }
+  else if (k === 'make') wlDownload();
+  else if (k === 'copy'){ const ok = await wlCopy(wlText()); btToast(ok ? '已複製文字，貼進 PowerPoint 的文字方塊' : '這個瀏覽器不讓我複製'); }
+});
+$('#wlBack').addEventListener('change', e => {
+  const el = e.target, k = el.dataset.wl; if (!k) return;
+  if (k === 'who'){ WL.who = el.value; wlRender(); return; }
+  if (k === 'tpl'){ if (el.files[0]) wlTplPick(el.files[0]); return; }
+  if (k === 'line'){ const v = el.value.trim(), s = wlStore(); if (v && v !== wlNameLine(WL.who)){ s.who[WL.who] = v; refresh(); } else if (!v && s.who[WL.who]){ delete s.who[WL.who]; refresh(); wlRender(); } return; }
+  const row = el.closest('.wl-row'); if (!row) return; const id = row.dataset.id;
+  if (k === 'on'){ if (el.checked) delete WL.off[id]; else WL.off[id] = 1; wlRender(); return; }
+  if (k === 'ic' || k === 'type'){
+    const it = wlPeople().flatMap(emp => wlItems(emp, WL.wk)).find(x => x.id === id); if (!it) return;
+    const m = wlStore().map, cur = m[it.project] || {}; m[it.project] = { ic: k === 'ic' ? el.value.trim() : (typeof cur.ic === 'string' ? cur.ic : it.ic), type: k === 'type' ? el.value.trim() : (typeof cur.type === 'string' ? cur.type : it.type) };
+    refresh(); wlRender();
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#wlBack').hidden) wlClose(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-wlopen]'); if (b){ e.preventDefault(); wlOpen(b.dataset.wlopen || null); } });
 
 /* ═══ 手機：Face ID 鎖 ═══
    用 iPhone 的通行密鑰（WebAuthn，只在這支手機上驗證，沒有伺服器）。每次打開、每次從別的 App 回來都要驗證。
