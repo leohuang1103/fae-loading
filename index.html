@@ -1009,6 +1009,50 @@ html.phone #wlBack{padding:0;align-items:flex-end}
 html.phone #wlBack .om{width:100%;max-height:94vh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
 html.phone .wl-hd input{font-size:16px;width:112px} html.phone .wl-line input,html.phone .wl-top select{font-size:16px}
 html.phone .wl-list{margin:8px 12px 0} html.phone .wl-line,html.phone .wl-top{margin-left:12px;margin-right:12px}
+/* ═══ v10.1：案件視窗 上一個／下一個 ═══ */
+#mNav{position:sticky;top:-20px;z-index:3;display:flex;align-items:center;gap:10px;margin:-20px -22px 12px;padding:12px 22px 10px;background:var(--surface);border-bottom:1px solid var(--line-soft);border-radius:12px 12px 0 0}
+#mNav[hidden]{display:none}
+#mNav .nav-pos{flex:1;text-align:center;font-size:13px;color:var(--muted);min-width:0}
+#mNav .nav-pos b{color:var(--ink);font-size:15px} #mNav .nav-pos small{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mNav .btn{padding:5px 12px;font-size:12.5px;white-space:nowrap} #mNav .btn[disabled]{opacity:.4;cursor:default}
+.modal.has-nav{width:690px} .modal.has-nav .mbtns{flex-wrap:wrap} .modal.has-nav .mbtns .btn{white-space:nowrap}
+#mSaveNext[hidden]{display:none}
+/* ═══ v10.1：週進度 ═══ */
+#dash[data-tab="wd"] section.tabsec[data-tab="wd"]:not([hidden]){display:block}
+html.on-wd #kpis,html.on-wd #paramsBar{display:none!important}
+.wd-top{margin-bottom:14px}
+.wd-range{font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wd-range input{border:1px solid var(--line);border-radius:7px;background:var(--input);color:var(--ink);padding:3px 6px;font:12.5px var(--sans)}
+.wd-base{margin-left:auto} .wd-base b{color:var(--ink)} .wd-base select{font-size:12px;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:var(--ink);margin-left:4px}
+.wd-kpis{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:12px 18px}
+.wd-kpis>div{display:flex;align-items:baseline;gap:5px;font-size:12.5px;color:var(--muted)} .wd-kpis b{font-size:22px;color:var(--ink)} .wd-kpis .sp{flex:1}
+.wd-kpis .done b{color:var(--ok)} .wd-kpis .late b{color:var(--danger)} .wd-kpis .add b,.wd-kpis .prog b{color:var(--accent)}
+.wd-opt{font-size:12.5px;color:var(--muted);display:flex;gap:5px;align-items:center;cursor:pointer}
+.wd-grid{columns:3 330px;column-gap:14px}
+.wd-card{break-inside:avoid;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px 8px;margin-bottom:14px}
+.wd-card.idle{opacity:.62}
+.wd-hd{display:flex;align-items:center;gap:8px}
+.wd-hd i{width:28px;height:28px;border-radius:50%;background:var(--grad);color:var(--on-grad);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;flex:0 0 auto}
+.wd-hd b{font-size:15px} .wd-load{margin-left:auto;font-size:12px;color:var(--muted)} .wd-load em{font-style:normal;color:var(--danger);font-weight:700}
+.wd-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px} .wd-chips span{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 9px}
+.wd-chips .done{background:var(--ok-soft);color:var(--ok)} .wd-chips .prog,.wd-chips .add{background:var(--accent-soft);color:var(--accent)}
+.wd-chips .dl{background:var(--warn-soft);color:var(--om-warn,#b7791f)} .wd-chips .none{background:var(--hover);color:var(--muted);font-weight:500}
+.wd-row{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line-soft)} .wd-row[data-p]{cursor:pointer}
+.wd-row[data-p]:hover .tx{color:var(--accent)}
+.wd-row .ic{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--surface-2);color:var(--muted)}
+.wd-row.done .ic{background:var(--ok);color:#fff} .wd-row.add .ic,.wd-row.prog .ic{background:var(--accent-soft);color:var(--accent)}
+.wd-row.dl .ic,.wd-row.st .ic,.wd-row.pri .ic,.wd-row.mv .ic{background:var(--warn-soft);color:var(--om-warn,#b7791f)} .wd-row.del .ic{background:var(--danger-soft);color:var(--danger)}
+.wd-row .tx{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.wd-row .tx small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:1px}
+.wd-row.isdone .tx,.wd-row.del .tx{color:var(--muted)} .wd-row.del .tx{text-decoration:line-through}
+.wd-row.rest .tx{font-weight:500} .wd-row.rest .ic{background:none;border:1.5px solid var(--line)} .wd-row .hi{color:var(--danger)}
+.wd-ck{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:50%;width:26px;height:26px;color:var(--muted);font-size:12px;cursor:pointer}
+.wd-ck:hover{background:var(--ok);border-color:var(--ok);color:#fff}
+.wd-more{width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--line-soft);padding:7px 0 4px;font:600 12px var(--sans);color:var(--muted);cursor:pointer}
+.wd-none{padding:40px;text-align:center;color:var(--muted)}
+html.phone #mNav{top:0;margin:0 0 10px;padding:8px 0;border-radius:0} html.phone #wdSec .card-hd{padding:10px 12px} html.phone .wd-kpis{padding:10px 12px;gap:6px 14px}
+html.phone .wd-kpis b{font-size:18px} html.phone .wd-base{margin-left:0;flex-basis:100%} html.phone .wd-ck{width:34px;height:34px} html.phone .wd-range input{font-size:16px}
+html.phone .wd-grid{columns:1}
 /* ═══ 手機：Face ID 鎖、匯出 JSON ═══ */
 #phLock{position:fixed;inset:0;z-index:9999;background:var(--bg,#1c1c1e);display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top))}
 #phLock[hidden]{display:none}
@@ -1030,8 +1074,8 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <body>
 
 <aside class="side" id="side" aria-label="主選單">
-  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.0 手機（12/21）</small></div></div>
-  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.0 手機（12/21）</div>
+  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.1 手機（12/21）</small></div></div>
+  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.1 手機（12/21）</div>
   <div class="side-label">主選單</div>
   <nav class="side-nav" id="tabBar" role="tablist" aria-label="區塊分頁">
     <button type="button" role="tab" data-go="quick" title="快速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span class="lbl">快速</span><span class="tb-n" id="tbnQuick"></span></button>
@@ -1054,7 +1098,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 </aside>
 <header>
   <div class="hd-in">
-    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.0 手機（12/21）</small></div>
+    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.1 手機（12/21）</small></div>
     <div class="hd-page"><h1 id="pageTitle">調度</h1><div class="hd-file" id="fileMeta"></div></div>
     <div class="hd-spacer"></div>
     <button class="btn ghost" id="btnUndo" hidden title="上一步（Ctrl+Z）：復原上一個動作">↶ 上一步</button>
@@ -1730,7 +1774,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 </div>
 
 <footer>
-  <span class="imp">FAE Loading Dashboard v10.0 手機（12/21） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
+  <span class="imp">FAE Loading Dashboard v10.1 手機（12/21） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
   <span>計算規則與 Excel v8 公式對齊：Loading = High 3（可逐案改分） / Medium 2 / Low 1，僅 Not started / In progress / Waiting 計入</span>
   <span>所有資料僅於本機瀏覽器處理</span>
 </footer>
@@ -9696,9 +9740,9 @@ function wlEntries(t, b){                                // Latest status → [{
     if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31){
       let d = new Date(m[1] ? +m[1] : b.getFullYear(), +m[2] - 1, +m[3]);
       if (!m[1] && d.getTime() > b.getTime() + 40 * dayMs) d = new Date(b.getFullYear() - 1, +m[2] - 1, +m[3]);
-      cur = { d, text: m[4].trim() }; out.push(cur);
-    } else if (cur) cur.text += (cur.text ? '；' : '') + ln;
-    else { cur = { d: null, text: ln }; out.push(cur); }
+      cur = { d, text: m[4].trim(), parts: [m[4].trim()] }; out.push(cur);
+    } else if (cur){ cur.text += (cur.text ? '；' : '') + ln; cur.parts.push(ln); }
+    else { cur = { d: null, text: ln, parts: [ln] }; out.push(cur); }
   }
   return out;
 }
@@ -10048,7 +10092,258 @@ $('#wlBack').addEventListener('change', e => {
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#wlBack').hidden) wlClose(); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-wlopen]'); if (b){ e.preventDefault(); wlOpen(b.dataset.wlopen || null); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-wlopen]'); if (b){ e.preventDefault(); if (b.dataset.wlwk) WL.wk = b.dataset.wlwk; wlOpen(b.dataset.wlopen || null); } });
+
+/* ═══════════════ 案件視窗：上一個／下一個（電腦版、手機版共用）═══════════════
+   從一份清單（案件明細篩選好的那份、週進度某個人的那份）打開案件時，視窗上面多一列「‹ 上一個　3 / 27　下一個 ›」。
+   有改沒存就按下一個 → 先自動存再跳（Ctrl+Z 可復原）；欄位沒過（例如 Topic 空白）就留在這一筆。
+   鍵盤：Alt+← 上一個、Alt+→ 下一個。 */
+var NAV = { cur: null, next: null, snap: '', busy: false };
+function navForm(){                                      // 視窗裡所有欄位現在的值（用來判斷有沒有改）
+  const m = document.querySelector('#modalBack .modal'); if (!m) return '';
+  return [...m.querySelectorAll('input,select,textarea')].filter(el => el.type !== 'file' && !el.closest('#mNav'))
+    .map(el => el.type === 'checkbox' || el.type === 'radio' ? (el.checked ? '1' : '0') : el.value).join('\u0001') + '\u0002' + m.querySelectorAll('.on,[aria-pressed="true"]').length;
+}
+function navAlive(x){ return x && x.__pool ? DATA.pool.includes(x.__pool) : DATA.employees.some(e => e.tasks.includes(x)); }
+function navStep(c, d){ let j = c.i + d; while (j >= 0 && j < c.list.length && !navAlive(c.list[j])) j += d; return j >= 0 && j < c.list.length ? j : -1; }
+function navBar(){
+  const m = document.querySelector('#modalBack .modal'); if (!m) return;
+  let bar = document.getElementById('mNav');
+  if (!bar){ bar = document.createElement('div'); bar.id = 'mNav'; bar.hidden = true; m.insertBefore(bar, m.firstChild); }
+  let sn = document.getElementById('mSaveNext');
+  if (!sn){ sn = document.createElement('button'); sn.type = 'button'; sn.className = 'btn'; sn.id = 'mSaveNext'; sn.hidden = true; sn.dataset.nav = '1'; sn.title = '存檔後直接看下一筆（Alt+→）';
+    const sv = document.getElementById('mSave'); if (sv && sv.parentNode) sv.parentNode.appendChild(sn); }
+  const c = NAV.cur; bar.hidden = !c; m.classList.toggle('has-nav', !!c);
+  if (!c){ sn.hidden = true; return; }
+  const p = navStep(c, -1), n = navStep(c, 1);
+  bar.innerHTML = `<button type="button" class="btn ghost2" data-nav="-1"${p < 0 ? ' disabled' : ''} title="上一個（Alt+←）">‹ 上一個</button>
+    <span class="nav-pos"><b>${c.i + 1}</b> / ${c.list.length}<small>${esc(c.label || '')}</small></span>
+    <button type="button" class="btn ghost2" data-nav="1"${n < 0 ? ' disabled' : ''} title="下一個（Alt+→）；有改會先自動存">下一個 ›</button>`;
+  sn.hidden = n < 0 || READONLY; sn.textContent = '儲存並下一個 ›';
+}
+function navAttach(nx, obj){
+  const i = nx ? nx.list.findIndex(x => x === obj || (x && x.__pool === obj)) : -1;
+  NAV.cur = i >= 0 ? { list: nx.list, label: nx.label, i } : null;
+  navBar(); NAV.snap = navForm();
+  if (NAV.cur){ const m = document.querySelector('#modalBack .modal'); if (m){ m.scrollTop = 0; setTimeout(() => { if (NAV.cur) m.scrollTop = 0; }, 0); } }   // 換一筆就回到最上面
+}
+function navOpen(list, i, label){                        // 從清單打開第 i 筆
+  const x = list[i]; if (!x) return; NAV.next = { list, label };
+  if (x.__pool) openEditorPool(x.__pool); else openEditor(x);
+}
+async function navGo(d){
+  const c = NAV.cur; if (!c || NAV.busy || $('#modalBack').hidden) return;
+  if (navStep(c, d) < 0) return;
+  NAV.busy = true;
+  try {
+    if (!READONLY && navForm() !== NAV.snap){
+      const ok = await saveEditor();
+      if (ok !== true && !$('#modalBack').hidden) return;    // 沒存成（欄位沒過）：留在這一筆
+      btToast('已自動儲存，跳到' + (d > 0 ? '下一個' : '上一個'));
+    } else closeModal();
+    const j = navStep(c, d); if (j < 0){ NAV.cur = null; return; }   // 存檔後清單裡的東西可能不見了（例如被合併）
+    navOpen(c.list, j, c.label);
+  } finally { NAV.busy = false; }
+}
+{ const _oe = openEditor; openEditor = function(task){ const nx = NAV.next; NAV.next = null; const r = _oe.apply(this, arguments); navAttach(nx, task); return r; };
+  const _op = openEditorPool; openEditorPool = function(p){ const nx = NAV.next; NAV.next = null; const r = _op.apply(this, arguments); navAttach(nx, p); return r; };
+  const _cm = closeModal; closeModal = function(){ const r = _cm.apply(this, arguments); if (!NAV.busy) NAV.cur = null; return r; }; }
+$('#modalBack').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (b && !b.disabled){ e.preventDefault(); navGo(Number(b.dataset.nav)); } });
+document.addEventListener('keydown', e => {
+  if (!e.altKey || e.ctrlKey || e.metaKey || !NAV.cur || $('#modalBack').hidden) return;
+  if (e.key === 'ArrowRight'){ e.preventDefault(); navGo(1); } else if (e.key === 'ArrowLeft'){ e.preventDefault(); navGo(-1); }
+});
+/* 案件明細：雙擊某一列打開時，帶著目前篩選、排序好的整份清單 */
+$('#detailBody').addEventListener('dblclick', e => {
+  if (!e.target.closest('tr[data-d]') || e.target.closest('select')) return;
+  NAV.next = { list: DETAIL_TASKS.slice(), label: '案件明細（目前篩選的清單）' }; setTimeout(() => { NAV.next = null; }, 0);
+}, true);
+
+/* ═══════════════ 週進度（電腦版、手機版共用）═══════════════
+   指定一段日期（預設上週一～週五），每個人一張卡：這段期間有更動的案件＋改了什麼，下面收著其他進行中的。
+   「有更動」兩種來源：
+     1. 資料本身：完成日、開始日、Latest status 裡開頭有日期的行（手機、基本模式只有這種）
+     2. 和期間開始前存的那一版比（工作資料夾的 backups\）：改狀態、改期、改優先、換人、新增、刪除
+   點任何一筆 → 開案件視窗，可以用「上一個／下一個」看這個人的下一筆。 */
+TABS.push('wd'); TAB_NAME.wd = '週進度';
+var WD = { fresh: true, mode: 'last', a: null, b: null, cands: null, pick: undefined, base: null, baseKey: null, loading: false, open: {}, only: false, people: [] };
+const WD_K = { done: ['✔', '完成'], add: ['＋', '新增'], prog: ['✎', '進度'], st: ['↻', '狀態'], dl: ['📅', '改期'], pri: ['⚑', '優先'], mv: ['⇄', '換人'], del: ['✕', '刪除'] };
+const wdWk = ['日', '一', '二', '三', '四', '五', '六'], wdMD = d => `${d.getMonth() + 1}/${d.getDate()}`, wdMDW = d => `${wdMD(d)}（${wdWk[d.getDay()]}）`;
+function wdRange(){
+  if (WD.mode === 'custom' && WD.a && WD.b) return WD.a <= WD.b ? [WD.a, WD.b] : [WD.b, WD.a];
+  const a = new Date(mondayOf(P.today)); if (WD.mode === 'last') a.setDate(a.getDate() - 7);
+  const b = new Date(a); b.setDate(b.getDate() + 4); return [a, b];
+}
+
+/* ── 比較基準：工作資料夾 backups\ 裡、期間開始前最後存的那一版 ── */
+async function wdCands(){                                // → [{name, ts, h}] 舊到新
+  if (WD.cands) return WD.cands; const out = [];
+  try { if (typeof DIR_HANDLE !== 'undefined' && DIR_HANDLE){
+    const dir = await DIR_HANDLE.getDirectoryHandle('backups');
+    for await (const [nm, h] of dir.entries()){
+      if (h.kind !== 'file' || !/\.json$/i.test(nm)) continue;
+      const m = /_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})?\.json$/.exec(nm);
+      out.push({ name: nm, h, ts: m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) : new Date((await h.getFile()).lastModified) });
+    } } } catch (_){ }
+  out.sort((x, y) => x.ts - y.ts); WD.cands = out; return out;
+}
+function wdAuto(cands, a, b){                            // 自動挑：期間開始前最後一版；沒有就挑最早的（要在期間結束前）
+  const bEnd = new Date(b.getTime() + dayMs); let best = null;
+  for (const c of cands) if (c.ts <= a) best = c;
+  if (best) return { c: best, late: false };
+  return cands.length && cands[0].ts < bEnd ? { c: cands[0], late: true } : null;
+}
+const wdN = s => String(s || '').toLowerCase().replace(/\s+/g, '');
+const wdKey = t => wdN(t.project) + '\u0001' + wdN(t.topic);
+function wdIndex(db){                                    // 舊版 json → 用編號找；舊版沒有編號就用「Project＋Topic」找
+  const byId = new Map(), byKey = new Map();
+  for (const e of db.employees || []) for (const t of e.tasks || []){
+    const o = { emp: e.name, t }; if (t.id) byId.set(t.id, o);
+    const k = wdKey(t); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(o);
+  }
+  return { byId, byKey, hasId: byId.size > 0 };
+}
+function wdOld(ix, e, t){                                // → {emp, t}（舊版的那一筆）或 null（舊版沒有）
+  if (t.id && ix.byId.has(t.id)) return ix.byId.get(t.id);
+  if (ix.hasId && t.id) return null;                       // 兩邊都有編號、舊版找不到這個編號 = 新增的
+  const k = wdKey(t), xs = ix.byKey.get(k) || [], mine = xs.filter(o => o.emp === e.name);
+  if (mine.length) return mine[e.tasks.filter(x => wdKey(x) === k).indexOf(t)] || null;   // 同一個人有同名的：照順序對
+  return xs.length === 1 && !DATA.employees.some(x => x.name === xs[0].emp && x.tasks.some(y => wdKey(y) === k)) ? xs[0] : null;   // 整份只有一筆同名、原本的人已經沒有 = 換人
+}
+async function wdLoadBase(){                             // 讀好就重畫；手機／基本模式沒有備份 → base = null
+  const [a, b] = wdRange(), cands = await wdCands();
+  let sel = null;
+  if (WD.pick === '') sel = null;
+  else if (WD.pick){ sel = cands.find(c => c.name === WD.pick) || null; }
+  else { const r = wdAuto(cands, a, b); if (r) sel = r.c; }
+  const key = sel ? sel.name : '';
+  if (key === WD.baseKey && !WD.fresh) return;             // 同一版已經讀過（或讀不了）就不重讀
+  WD.baseKey = key; WD.base = null; WD.fresh = false;
+  if (sel){ try { const db = JSON.parse(await (await sel.h.getFile()).text()); WD.base = { name: sel.name, ts: sel.ts, ix: wdIndex(db) }; } catch (_){ WD.base = null; } }
+  if (CUR_TAB === 'wd') renderWd();
+}
+
+/* ── 一筆案件在這段期間改了什麼 ── */
+function wdChanges(e, t, a, b){ const emp = e.name;
+  const bEnd = new Date(b.getTime() + dayMs - 1), inR = d => d && d >= a && d <= bEnd, ch = [], ix = WD.base && WD.base.ix;
+  const old = ix ? wdOld(ix, e, t) : undefined, o = old && old.t;
+  const was = o ? new Set(String(o.latestStatus || '').split(/\r?\n/).map(wdN)) : null;
+  const ents = wlEntries(t, b), hits = ents.filter(x => inR(x.d));
+  if (t.status === 'Done'){
+    if (inR(t.doneDate)) ch.push({ k: 'done', txt: `完成 ${wdMD(t.doneDate)}` });
+    else if (o && o.status !== 'Done' && !t.doneDate) ch.push({ k: 'done', txt: '完成（沒填完成日）' });
+  }
+  if (ix && old === null){ if (!(t.startDate && t.startDate > bEnd) && !(t.status === 'Done' && t.doneDate && t.doneDate < a)) ch.push({ k: 'add', txt: '新增' + (t.startDate ? ' ' + wdMD(t.startDate) : '') + (t.priority === 'High' ? '，High' : '') }); }
+  else if (!ix && inR(t.startDate)) ch.push({ k: 'add', txt: `開始 ${wdMD(t.startDate)}` + (t.priority === 'High' ? '，High' : '') });
+  for (const h of hits) ch.push({ k: 'prog', txt: `${wdMD(h.d)} ` + h.parts.filter((x, i) => !i || !was || !was.has(wdN(x))).join('；') });   // 後面接著的行：舊版就有的不重複列
+  if (o){
+    const later = t.status === 'Done' && t.doneDate && t.doneDate > bEnd;            // 這段期間之後才完成的，不算在這裡
+    if (!hits.length && wdN(o.latestStatus) !== wdN(t.latestStatus)){
+      const nw = String(t.latestStatus || '').split(/\r?\n/).map(x => x.trim()).filter(x => x && !was.has(wdN(x)));
+      if (!ents.some(x => x.d && x.d > bEnd)) ch.push({ k: 'prog', txt: nw[0] || '進度欄有改' });
+    }
+    if (o.status !== t.status && !ch.some(c => c.k === 'done') && !later) ch.push({ k: 'st', txt: `${o.status || '—'} → ${t.status}` });
+    const od = o.deadline ? toDate(o.deadline) : null;
+    if (fmtD(od) !== fmtD(t.deadline)) ch.push({ k: 'dl', txt: `Deadline ${od ? wdMD(od) : '未排'} → ${t.deadline ? wdMD(t.deadline) : '清除'}` });
+    if ((o.priority || '') !== (t.priority || '')) ch.push({ k: 'pri', txt: `優先 ${o.priority || '—'} → ${t.priority || '—'}` });
+    if (old.emp !== emp) ch.push({ k: 'mv', txt: `從 ${old.emp} 轉來` });
+  }
+  return ch;
+}
+function wdPerson(e, a, b){
+  const late = t => t.deadline && t.deadline < P.today, pr = { High: 0, Medium: 1, Low: 2 }, chg = [], rest = [];
+  for (const t of e.tasks){
+    if (isMeeting(t)) continue;
+    const ch = wdChanges(e, t, a, b);
+    if (ch.length) chg.push({ t, ch }); else if (t.status !== 'Done') rest.push(t);
+  }
+  chg.sort((x, y) => (y.t.status === 'Done') - (x.t.status === 'Done') || y.ch.length - x.ch.length);
+  rest.sort((x, y) => (late(y) ? 1 : 0) - (late(x) ? 1 : 0) || (pr[x.priority] ?? 1) - (pr[y.priority] ?? 1) || (x.deadline ? x.deadline.getTime() : 9e15) - (y.deadline ? y.deadline.getTime() : 9e15));
+  const gone = [];                                         // 舊版有、現在整份資料都找不到（要兩邊都有編號才判斷）
+  if (WD.base && WD.base.ix.hasId){ const ids = new Set(DATA.employees.flatMap(x => x.tasks.map(t => t.id)));
+    for (const o of WD.base.ix.byId.values()) if (o.emp === e.name && !ids.has(o.t.id) && !/^\[會議\]/.test(o.t.description || '')) gone.push(o.t); }
+  const has = k => chg.filter(x => x.ch.some(c => c.k === k)).length;
+  const open = e.tasks.filter(t => !isMeeting(t) && t.status !== 'Done');
+  return { name: e.name, chg, rest, gone, open: open.length, late: open.filter(late).length,
+    n: { done: has('done'), add: has('add'), prog: has('prog'), mod: chg.filter(x => x.ch.some(c => 'st dl pri mv'.includes(c.k))).length + gone.length } };
+}
+function wdAll(){ const [a, b] = wdRange(); return DATA.employees.map(e => wdPerson(e, a, b)); }
+
+/* ── 畫面 ── */
+function wdSetup(){                                      // 分頁按鈕和區塊（只做一次）
+  if ($('#wdSec')) return;
+  const nav = $('#tabBar'), ref = nav.querySelector('[data-go="wk"]') || nav.lastElementChild, btn = ref.cloneNode(true);
+  btn.dataset.go = 'wd'; btn.title = '週進度：指定日期內每個人有更動的案件'; btn.setAttribute('aria-selected', 'false');
+  const lb = btn.querySelector('.lbl'); if (lb) lb.textContent = '週進度'; const n = btn.querySelector('.tb-n'); if (n) n.remove();
+  const sv = btn.querySelector('svg'); if (sv) sv.innerHTML = '<path d="M3 12h4l3-8 4 16 3-8h4"/>';
+  nav.insertBefore(btn, ref);
+  const sec = document.createElement('section'); sec.className = 'tabsec'; sec.dataset.tab = 'wd'; sec.id = 'wdSec';
+  const wk = $('#wkCard'); if (wk && wk.parentNode) wk.parentNode.insertBefore(sec, wk); else $('#dash').appendChild(sec);
+  sec.addEventListener('click', wdClick); sec.addEventListener('change', wdChange);
+}
+function wdRow(pi, x, i){
+  const k = x.ch[0].k, t = x.t;
+  return `<div class="wd-row ${k}${t.status === 'Done' ? ' isdone' : ''}" data-p="${pi}" data-i="${i}"><span class="ic">${WD_K[k][0]}</span><div class="tx">${esc(t.topic || '（無標題）')}${x.ch.map(c => `<small class="${c.k}">${c.k !== k && c.k !== 'prog' ? WD_K[c.k][0] + ' ' : ''}${esc(c.txt)}</small>`).join('')}</div></div>`;
+}
+function wdCard(p, pi){
+  const open = !!WD.open[p.name], idle = !p.chg.length && !p.gone.length;
+  const chip = (k, n, cls) => n ? `<span class="${cls}">${WD_K[k][0]} ${k === 'st' ? '改動' : WD_K[k][1]} ${n}</span>` : '';
+  return `<div class="wd-card${idle ? ' idle' : ''}"><div class="wd-hd"><i>${esc(p.name[0] || '')}</i><b>${esc(p.name)}</b><span class="wd-load">未完成 ${p.open}${p.late ? `　<em>逾期 ${p.late}</em>` : ''}</span>
+      ${typeof wlOpen === 'function' ? `<button type="button" class="om-btn-s" data-wlopen="${esc(p.name)}" data-wlwk="${WD.mode === 'this' ? 'this' : 'last'}" title="產生 ${esc(p.name)} 的 Work List 週報 PPTX">📑 PPT</button>` : ''}</div>
+    <div class="wd-chips">${chip('done', p.n.done, 'done')}${chip('prog', p.n.prog, 'prog')}${chip('add', p.n.add, 'add')}${chip('st', p.n.mod, 'dl')}${idle ? '<span class="none">這段期間沒有更動</span>' : ''}</div>
+    ${p.chg.map((x, i) => wdRow(pi, x, i)).join('')}
+    ${p.gone.map(t => `<div class="wd-row del"><span class="ic">✕</span><div class="tx">${esc(t.topic || '')}<small>已刪除</small></div></div>`).join('')}
+    ${p.rest.length ? `<button type="button" class="wd-more" data-wd="more" data-v="${esc(p.name)}">${open ? '▾' : '▸'} 其他進行中 ${p.rest.length} 件</button>` : ''}
+    ${open ? p.rest.map((t, j) => `<div class="wd-row rest" data-p="${pi}" data-i="${p.chg.length + j}"><span class="ic"></span><div class="tx">${esc(t.topic || '（無標題）')}<small>${esc(t.status)}${t.deadline ? `　Deadline ${wdMD(t.deadline)}${t.deadline < P.today ? ' <b class="hi">逾期</b>' : ''}` : ''}${t.priority === 'High' ? '　<b class="hi">High</b>' : ''}</small></div>${READONLY ? '' : `<button type="button" class="wd-ck" data-wd="done" title="標成完成" aria-label="標成完成：${esc(t.topic)}">✓</button>`}</div>`).join('') : ''}</div>`;
+}
+function renderWd(){
+  wdSetup(); const sec = $('#wdSec'); if (!sec || !DATA) return; ensureIds();
+  const [a, b] = wdRange(), all = wdAll(); WD.people = all;
+  const sum = k => all.reduce((n, p) => n + p.n[k], 0), ppl = all.filter(p => p.chg.length || p.gone.length).length, tasks = all.reduce((n, p) => n + p.chg.length + p.gone.length, 0);
+  const folder = typeof DIR_HANDLE !== 'undefined' && !!DIR_HANDLE, cands = WD.cands || [], when = d => `${wdMD(d)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const baseTxt = WD.base && WD.pick !== '' ? `和 <b>${when(WD.base.ts)}</b> 存的那一版比${WD.pick === undefined && WD.base.ts > a ? '（找不到更早的）' : ''}` : folder && cands.length && WD.pick !== '' ? '讀取比較基準…' : folder ? (WD.pick === '' ? '不比對，只看日期' : '還沒有備份可以比，只看日期') : MODE === 'phone' ? '手機上只看完成日、開始日和有寫日期的進度' : '用「工作資料夾」開才能和之前存的版本比；現在只看日期';
+  const list = WD.only ? all.map((p, i) => [p, i]).filter(([p]) => p.chg.length || p.gone.length) : all.map((p, i) => [p, i]);
+  sec.innerHTML = `<div class="card wd-top"><div class="card-hd"><h2>週進度</h2>
+      <button type="button" class="om-chip${WD.mode === 'last' ? ' on' : ''}" data-wd="mode" data-v="last">上週</button><button type="button" class="om-chip${WD.mode === 'this' ? ' on' : ''}" data-wd="mode" data-v="this">本週</button><button type="button" class="om-chip${WD.mode === 'custom' ? ' on' : ''}" data-wd="mode" data-v="custom">自訂</button>
+      <span class="wd-range"><input type="date" data-wd="a" value="${fmtD(a)}" aria-label="開始日"> ～ <input type="date" data-wd="b" value="${fmtD(b)}" aria-label="結束日"><small>${wdMDW(a)}～${wdMDW(b)}</small></span>
+      <span class="hint wd-base">${baseTxt}${folder && cands.length ? ` <select data-wd="pick" aria-label="換比較基準"><option value="auto"${WD.pick === undefined ? ' selected' : ''}>自動挑</option>${cands.slice(-40).reverse().map(c => `<option value="${esc(c.name)}"${WD.pick === c.name ? ' selected' : ''}>${when(c.ts)}</option>`).join('')}<option value=""${WD.pick === '' ? ' selected' : ''}>不比對</option></select>` : ''}</span></div>
+    <div class="wd-kpis"><div><b>${ppl}</b><span>/ ${all.length} 人有更動</span></div><div><b>${tasks}</b><span>件有更動</span></div><div class="done"><b>${sum('done')}</b><span>完成</span></div><div class="add"><b>${sum('add')}</b><span>新增</span></div><div class="prog"><b>${sum('prog')}</b><span>進度更新</span></div><div class="dl"><b>${sum('mod')}</b><span>改狀態／改期等</span></div><div class="late"><b>${all.reduce((n, p) => n + p.late, 0)}</b><span>目前逾期</span></div>
+      <span class="sp"></span><label class="wd-opt"><input type="checkbox" data-wd="only"${WD.only ? ' checked' : ''}> 只看有更動的人</label><button type="button" class="btn ghost2" data-wd="copy">複製成文字</button>${typeof wlOpen === 'function' ? `<button type="button" class="btn ghost2" data-wlopen="*" data-wlwk="${WD.mode === 'this' ? 'this' : 'last'}">📑 全組 Work List PPTX</button>` : ''}</div></div>
+    <div class="wd-grid">${list.length ? list.map(([p, i]) => wdCard(p, i)).join('') : '<div class="wd-none">這段期間沒有人有更動</div>'}</div>`;
+  wdLoadBase();
+}
+function wdText(){
+  const [a, b] = wdRange(), L = [`週進度 ${wdMDW(a)}～${wdMDW(b)}`];
+  for (const p of WD.people){ if (!p.chg.length && !p.gone.length) continue;
+    L.push('', `${p.name}：` + [p.n.done && `完成 ${p.n.done}`, p.n.prog && `進度 ${p.n.prog}`, p.n.add && `新增 ${p.n.add}`, p.n.mod && `改動 ${p.n.mod}`].filter(Boolean).join('、'));
+    for (const x of p.chg) L.push(`・${WD_K[x.ch[0].k][0]} ${x.t.topic}：${x.ch.map(c => c.txt).join('；')}`);
+    for (const t of p.gone) L.push(`・✕ ${t.topic}：已刪除`); }
+  return L.join('\n');
+}
+async function wdClick(e){
+  const b = e.target.closest('[data-wd]');
+  if (b){ const k = b.dataset.wd;
+    if (k === 'mode'){ WD.mode = b.dataset.v; if (WD.mode === 'custom' && !(WD.a && WD.b)){ const r = wdRange(); WD.a = r[0]; WD.b = r[1]; WD.mode = 'custom'; } renderWd(); return; }
+    if (k === 'more'){ WD.open[b.dataset.v] = !WD.open[b.dataset.v]; renderWd(); return; }
+    if (k === 'copy'){ const ok = await (typeof wlCopy === 'function' ? wlCopy(wdText()) : navigator.clipboard.writeText(wdText()).then(() => true, () => false)); btToast(ok ? '已複製週進度文字' : '這個瀏覽器不讓我複製'); return; }
+    if (k === 'done'){ e.stopPropagation(); const r = b.closest('.wd-row'), p = WD.people[+r.dataset.p], t = p && p.rest[+r.dataset.i - p.chg.length]; if (!t) return;
+      t.status = 'Done'; t.doneDate = P.today; refresh(); btToast(`✓ 完成：${t.topic}（按「上一步」可復原）`); return; }
+    return;
+  }
+  if (e.target.closest('[data-wlopen],select,input,label')) return;
+  const r = e.target.closest('.wd-row[data-p]'); if (!r) return;
+  const p = WD.people[+r.dataset.p]; if (!p) return;
+  navOpen(p.chg.map(x => x.t).concat(p.rest), +r.dataset.i, `週進度｜${p.name}`);
+}
+function wdChange(e){
+  const el = e.target, k = el.dataset.wd; if (!k) return;
+  if (k === 'only'){ WD.only = el.checked; renderWd(); }
+  else if (k === 'a' || k === 'b'){ const d = el.value ? toDate(el.value) : null; if (!d) return; const r = wdRange(); WD.a = k === 'a' ? d : r[0]; WD.b = k === 'b' ? d : r[1]; WD.mode = 'custom'; renderWd(); }
+  else if (k === 'pick'){ WD.pick = el.value === 'auto' ? undefined : el.value; renderWd(); }
+}
+{ wdSetup();
+  const _sw = switchTab; switchTab = function(t){ _sw(t); document.documentElement.classList.toggle('on-wd', CUR_TAB === 'wd'); if (t === 'wd' && CUR_TAB === 'wd'){ WD.cands = null; WD.fresh = true; renderWd(); } };
+  const _rf = refresh; refresh = function(){ const r = _rf.apply(this, arguments); if (CUR_TAB === 'wd') renderWd(); return r; }; }
 
 /* ═══ 手機：Face ID 鎖 ═══
    用 iPhone 的通行密鑰（WebAuthn，只在這支手機上驗證，沒有伺服器）。每次打開、每次從別的 App 回來都要驗證。
