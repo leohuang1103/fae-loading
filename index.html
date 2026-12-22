@@ -1053,6 +1053,134 @@ html.on-wd #kpis,html.on-wd #paramsBar{display:none!important}
 html.phone #mNav{top:0;margin:0 0 10px;padding:8px 0;border-radius:0} html.phone #wdSec .card-hd{padding:10px 12px} html.phone .wd-kpis{padding:10px 12px;gap:6px 14px}
 html.phone .wd-kpis b{font-size:18px} html.phone .wd-base{margin-left:0;flex-basis:100%} html.phone .wd-ck{width:34px;height:34px} html.phone .wd-range input{font-size:16px}
 html.phone .wd-grid{columns:1}
+/* ═══ v10.2：SA1 HUB 使用量 ═══ */
+#dash[data-tab="hub"] section.tabsec[data-tab="hub"]:not([hidden]){display:block}
+html.on-hub #kpis,html.on-hub #paramsBar{display:none!important}
+#hubSec{--hub-a:var(--accent);--hub-b:#2E9E8F;--hub-hi:var(--accent);--hub-hi-ink:#fff}
+html[data-theme="dark"] #hubSec,body.dark #hubSec{--hub-b:#5FC2B3;--hub-hi-ink:#1C1C1E}
+#hubSec .card{margin-bottom:14px}
+.hub-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px}
+.hub-top h2{margin:0;font-size:18px}
+.hub-top .st{font-size:12.5px;color:var(--muted)} .hub-top .st b{color:var(--ink);font-weight:650}
+.hub-top .sp{flex:1}
+.hub-top .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+.hub-top .dot.warn{background:var(--warn)} .hub-top .dot.old{background:var(--muted)} .hub-top .dot.fail{background:var(--danger)}
+.hub-alert{margin:0 18px 12px;padding:8px 12px;border-radius:8px;background:var(--warn-soft);color:var(--ink);font-size:12.5px;line-height:1.5}
+.hub-alert.fail{background:var(--danger-soft)}
+.hub-empty{padding:40px 24px;text-align:center;color:var(--muted);line-height:1.7}
+.hub-empty b{color:var(--ink)}
+.hub-empty code{font-family:var(--mono);font-size:12px;background:var(--surface-2);padding:2px 6px;border-radius:5px}
+/* 最上面兩塊大數字 */
+.hub-big{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.hub-bn{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--hub-a);border-radius:12px;padding:16px 22px 16px}
+.hub-bn.scan{border-left-color:var(--hub-b)}
+.hub-bn .k{font-size:12.5px;color:var(--muted)}
+.hub-bn .v{font-size:52px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.hub-bn .v small{font-size:.38em;font-weight:750;color:var(--hub-a);margin-left:.2em;letter-spacing:0} .hub-bn.scan .v small{color:var(--hub-b)}
+.hub-bn .l{font-size:14px;font-weight:650;margin-bottom:8px}
+.hub-bn .ss{display:flex;gap:26px;flex-wrap:wrap}
+.hub-bn .ss div{font-size:12px;color:var(--muted);line-height:1.4} .hub-bn .ss b{display:block;font-size:24px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.hub-bn .ss b small{font-size:12px;font-weight:750;color:var(--hub-a);margin-left:2px} .hub-bn.scan .ss b small{color:var(--hub-b)}
+/* 月報 */
+.hub-mr{padding:16px 20px 14px}
+.hub-mr .kick{color:var(--hub-a);font-weight:700;font-size:13px;letter-spacing:.12em}
+.hub-mr h3{margin:4px 0 14px;font-size:clamp(24px,2.7vw,38px);font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.hub-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hub-card{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 16px 10px;min-width:0}
+.hub-card .l{font-size:13.5px;color:var(--muted);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-card .v{font-size:clamp(30px,3.1vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.hub-card .v small{font-size:.5em;font-weight:750;margin-left:.15em;letter-spacing:0}
+.hub-card .s{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;color:var(--muted);min-height:24px}
+.hub-card .p{flex:none;font-weight:800;font-size:12.5px;border-radius:999px;padding:2px 9px;background:var(--hover);color:var(--ink)}
+.hub-card .p.up{color:var(--ok)} .hub-card .p.dn{color:var(--danger)}
+.hub-card.hi{background:var(--hub-hi);border-color:var(--hub-hi);color:var(--hub-hi-ink)}
+.hub-card.hi .l,.hub-card.hi .s{color:var(--hub-hi-ink);opacity:.85} .hub-card.hi .p{background:var(--hub-hi-ink);color:var(--hub-hi)}
+.hub-note{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.hub-row{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:stretch}
+.hub-row>.card{margin-bottom:0}
+.hub-ch{padding:14px 18px 8px;min-width:0}
+.hub-ch-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 2px} .hub-ch-h.two{margin-top:10px}
+.hub-ch-h b{font-size:15px} .hub-ch-h span{color:var(--muted);font-size:12px}
+.hub-ch-h em{margin-left:auto;font-style:normal;font-weight:750;color:var(--hub-a);font-size:13px;white-space:pre}
+.hub-ch-h.two em{color:var(--hub-b)}
+.hub-svg{display:block;width:100%;height:auto;overflow:visible}
+.hub-svg text{fill:var(--muted);font-size:11px;font-family:var(--sans)}
+.hub-svg text.ax{fill:var(--ink);font-weight:650;font-size:12px}
+.hub-svg line.g{stroke:var(--line);stroke-dasharray:3 4} .hub-svg line.m{stroke:var(--line)}
+.hub-svg .a{fill:var(--hub-a)} .hub-svg .a.we{fill:var(--hub-a);opacity:.4}
+.hub-svg .b{fill:var(--hub-b)} .hub-svg .b.we{fill:var(--hub-b);opacity:.4}
+.hub-svg .z{fill:var(--line)}
+.hub-side{background:var(--surface-2);padding:16px 20px;display:flex;flex-direction:column;min-width:0}
+.hub-side h4{margin:0;font-size:16px} .hub-side small{color:var(--muted);font-size:12.5px;margin:3px 0 6px}
+.hub-side .r{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:12px 0 8px;flex:1}
+.hub-side .r b{font-size:38px;font-weight:800;color:var(--hub-a);letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.hub-side .r b small{font-size:.45em;font-weight:750;letter-spacing:0} .hub-side .r>span{font-size:14px;font-weight:700}
+/* 期間＋工具排行 */
+.hub-per{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:4px 0}
+.hub-per>div{padding:12px 18px;border-left:1px solid var(--line-soft)} .hub-per>div:first-child{border-left:none}
+.hub-per h5{margin:0 0 2px;font-size:13px} .hub-per .d{font-size:11.5px;color:var(--muted)}
+.hub-per .n{font-size:30px;font-weight:800;margin:6px 0 2px;font-variant-numeric:tabular-nums} .hub-per .n small{font-size:13px;font-weight:700;color:var(--muted);margin-left:3px}
+.hub-per ul{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px;color:var(--muted);line-height:1.7}
+.hub-per ul b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hub-per .t{margin-top:6px;font-size:12px;color:var(--muted);line-height:1.5}
+.hub-tl{padding:12px 18px 10px}
+.hub-tl h4,.hub-ppl h4,.hub-rel h4{margin:0 0 8px;font-size:15px} .hub-tl h4 span,.hub-ppl h4 span,.hub-rel h4 span{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
+.hub-bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:12.5px;margin:5px 0}
+.hub-bar .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-bar .tr{height:10px;border-radius:5px;background:var(--hover);overflow:hidden} .hub-bar .tr i{display:block;height:100%;border-radius:5px;background:var(--hub-a)}
+.hub-bar .c{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+/* 組員 */
+.hub-ppl{padding:12px 18px 12px;min-width:0}
+.hub-ppl table{width:100%;border-collapse:collapse;font-size:13px}
+.hub-ppl th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}
+.hub-ppl td{padding:6px 6px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.hub-ppl td.n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;width:4.5em} .hub-ppl th.n{text-align:right}
+.hub-ppl td.who b{font-weight:700} .hub-ppl td.who small{display:block;color:var(--muted);font-size:11px;font-family:var(--mono)}
+.hub-ppl td.top{color:var(--muted);font-size:12px} .hub-ppl tr.idle td{color:var(--muted)} .hub-ppl tr.idle td.who b{color:var(--danger)}
+.hub-ppl .mini{display:inline-block;height:8px;border-radius:4px;background:var(--hub-a);vertical-align:middle;margin-left:6px;opacity:.75}
+.hub-ppl .more{margin-top:8px;font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:4px 0;font-family:var(--sans)}
+.hub-ppl .oth{margin-top:4px;font-size:12px;color:var(--muted);line-height:1.8}
+.hub-ppl .oth span{display:inline-block;margin-right:12px;white-space:nowrap} .hub-ppl .oth b{color:var(--ink)}
+.hub-rel{padding:12px 18px 10px;min-width:0}
+.hub-rel .it{border-top:1px solid var(--line-soft);padding:7px 0;font-size:12.5px}
+.hub-rel .it:first-of-type{border-top:none}
+.hub-rel .it b{font-weight:700} .hub-rel .it .w{color:var(--muted);font-size:11.5px;margin-right:6px;font-variant-numeric:tabular-nums}
+.hub-rel .it .vv{color:var(--hub-a);font-weight:650;margin-left:6px;font-size:12px}
+.hub-rel .it small{display:block;color:var(--muted);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 長出來 */
+@keyframes hubUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes hubRight{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes hubIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#hubSec.anim .hub-svg rect.a,#hubSec.anim .hub-svg rect.b{transform-box:fill-box;transform-origin:50% 100%;animation:hubUp .9s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 14ms)}
+#hubSec.anim .hub-bar .tr i,#hubSec.anim .hub-ppl .mini{transform-origin:0 50%;animation:hubRight .9s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 40ms)}
+#hubSec.anim .hub-card,#hubSec.anim .hub-bn{animation:hubIn .5s ease backwards;animation-delay:calc(var(--i,0) * 70ms)}
+@media (prefers-reduced-motion:reduce){#hubSec.anim *{animation:none!important}}
+/* 週進度卡片上的那一行 */
+.wd-hub{margin:2px 0 4px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wd-hub b{color:var(--accent);font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;margin:0 1px}
+.wd-hub i{font-style:normal;margin-left:6px} .wd-hub.none i{margin-left:4px}
+/* 帳號對應 */
+#hubMapBack .om{background:var(--surface);border-radius:14px;width:640px;max-width:100%;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(22,38,58,.35);font-size:13px;color:var(--ink)}
+.hubm-list{margin:8px 20px 0;border:1px solid var(--line);border-radius:10px;overflow-y:auto;flex:1 1 auto}
+.hubm-row{display:grid;grid-template-columns:minmax(0,1fr) 5em 11.5em 3.2em;gap:8px;align-items:center;padding:7px 12px;border-top:1px solid var(--line-soft)}
+.hubm-row:first-child{border-top:none} .hubm-row .a{font-family:var(--mono);font-size:12.5px} .hubm-row .a small{display:block;font-family:var(--sans);color:var(--muted);font-size:11px}
+.hubm-row .n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.hubm-row select{font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:7px;background:var(--input);color:var(--ink)}
+.hubm-row .g{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;text-align:center}
+.hubm-row .g.auto{background:var(--accent-soft);color:var(--accent)} .hubm-row .g.man{background:var(--ok-soft);color:var(--ok)}
+/* 手機 */
+html.phone .hub-row{grid-template-columns:1fr} html.phone .hub-big{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+html.phone .hub-bn .k{font-size:12px;font-weight:650} html.phone .hub-bn .m{font-size:11.5px;color:var(--muted);line-height:1.45}
+html.phone .hub-top h2{flex:1} html.phone .hub-top .st{order:3;flex-basis:100%;font-size:12px} html.phone .hub-top .sp{display:none} html.phone .hub-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html.phone .hub-bn{padding:10px 12px;border-left-width:4px} html.phone .hub-bn .v{font-size:34px;margin:2px 0}
+html.phone .hub-mr{padding:12px 12px 10px} html.phone .hub-mr h3{font-size:22px} html.phone .hub-mr .kick{letter-spacing:.04em}
+html.phone .hub-card .s{flex-direction:column;align-items:flex-start;gap:5px} html.phone .hub-card{padding:10px 12px 8px} html.phone .hub-card .v{font-size:30px}
+html.phone .hub-per{grid-template-columns:repeat(3,minmax(0,1fr))} html.phone .hub-per>div{padding:10px 8px} html.phone .hub-per .n{font-size:22px} html.phone .hub-per ul{font-size:11.5px}
+html.phone .hub-per .t{display:none} html.phone .hub-top{padding:10px 12px} html.phone .hub-side .r b{font-size:30px}
+html.phone .hub-ch,html.phone .hub-tl,html.phone .hub-ppl,html.phone .hub-rel{padding:10px 12px}
+html.phone .hub-ppl td.top,html.phone .hub-ppl th.top{display:none}
+html.phone #hubMapBack{padding:0;align-items:flex-end} html.phone #hubMapBack .om{width:100%;max-height:94vh;border-radius:16px 16px 0 0}
+html.phone .hubm-row{grid-template-columns:minmax(0,1fr) 9em 3em} html.phone .hubm-row .n{display:none} html.phone .hubm-row select{font-size:16px}
 /* ═══ 手機：Face ID 鎖、匯出 JSON ═══ */
 #phLock{position:fixed;inset:0;z-index:9999;background:var(--bg,#1c1c1e);display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top))}
 #phLock[hidden]{display:none}
@@ -1074,8 +1202,8 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <body>
 
 <aside class="side" id="side" aria-label="主選單">
-  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.1 手機（12/21）</small></div></div>
-  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.1 手機（12/21）</div>
+  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.2 手機（12/22）</small></div></div>
+  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.2 手機（12/22）</div>
   <div class="side-label">主選單</div>
   <nav class="side-nav" id="tabBar" role="tablist" aria-label="區塊分頁">
     <button type="button" role="tab" data-go="quick" title="快速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span class="lbl">快速</span><span class="tb-n" id="tbnQuick"></span></button>
@@ -1098,7 +1226,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 </aside>
 <header>
   <div class="hd-in">
-    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.1 手機（12/21）</small></div>
+    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.2 手機（12/22）</small></div>
     <div class="hd-page"><h1 id="pageTitle">調度</h1><div class="hd-file" id="fileMeta"></div></div>
     <div class="hd-spacer"></div>
     <button class="btn ghost" id="btnUndo" hidden title="上一步（Ctrl+Z）：復原上一個動作">↶ 上一步</button>
@@ -1774,7 +1902,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 </div>
 
 <footer>
-  <span class="imp">FAE Loading Dashboard v10.1 手機（12/21） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
+  <span class="imp">FAE Loading Dashboard v10.2 手機（12/22） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
   <span>計算規則與 Excel v8 公式對齊：Loading = High 3（可逐案改分） / Medium 2 / Low 1，僅 Not started / In progress / Waiting 計入</span>
   <span>所有資料僅於本機瀏覽器處理</span>
 </footer>
@@ -8884,6 +9012,7 @@ function syDelta(A, B){
   for (const k of Object.keys(B.order)) if (syJ(A.order[k]) !== syJ(B.order[k])) D.order[k] = B.order[k];
   if (syJ(A.poolOrder) !== syJ(B.poolOrder)) D.poolOrder = B.poolOrder;
   for (const k of SY_SECS) if (syJ(A.sec[k]) !== syJ(B.sec[k])) D.sec[k] = B.sec[k] === undefined ? null : B.sec[k];
+  if (syJ(A.hub) !== syJ(B.hub)) D.hub = B.hub === undefined ? null : B.hub;
   return D;
 }
 function syApplyDelta(A, D){
@@ -8894,6 +9023,7 @@ function syApplyDelta(A, D){
   for (const [k, ids] of Object.entries(D.order || {})) B.order[k] = ids;
   if (D.poolOrder) B.poolOrder = D.poolOrder;
   for (const [k, v] of Object.entries(D.sec || {})){ if (v === null) delete B.sec[k]; else B.sec[k] = v; }
+  if (D.hub !== undefined){ if (D.hub === null) delete B.hub; else B.hub = D.hub; }
   return syFixOrder(B);
 }
 /* ── 手機 → 電腦：N0（上次同步到的樣子）到 N1（手機現在）改了什麼 ── */
@@ -8951,7 +9081,9 @@ function syApplyOps(N, O){                                // N＝電腦現在的
   syFixOrder(N);
   return res;
 }
-const syNow = strip => syNorm(syClone(serializeDb()), strip);
+const syNow = strip => { const N = syNorm(syClone(serializeDb()), strip);
+  if (MODE !== 'phone' && typeof hubPhoneDoc === 'function'){ const h = hubPhoneDoc(); if (h) N.hub = h; }   // v10.2：SA1 HUB 使用量（只給手機看，不進資料庫）
+  return N; };
 
 /* ── 電腦端：寫出同步文字、收手機送回的修改 ── */
 var SY = { busy: false, polling: false, writing: null, info: null, log: [], seen: {}, seenList: [], conf: {}, msg: '' };
@@ -8963,11 +9095,19 @@ async function syRead(dir, name){ try { return await (await (await dir.getFileHa
 async function syWrite(dir, name, text){ const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(text); await w.close(); }
 const syNo = i => String(i + 1).padStart(2, '0');
 const syWhen = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-async function syWriteOut(rebase){                        // 依現在的資料重寫 sync\ 裡給手機的文字（一次只跑一個，後到的排隊）
+async function syWriteOut(rebase, req){                        // 依現在的資料重寫 sync\ 裡給手機的文字（一次只跑一個，後到的排隊）
   while (SY.writing) { try { await SY.writing; } catch (_) {} }
-  SY.writing = syWriteOut0(rebase); try { await SY.writing; } finally { SY.writing = null; }
+  SY.writing = syWriteOut0(rebase, req); try { await SY.writing; } finally { SY.writing = null; }
 }
-async function syWriteOut0(rebase){
+async function syHold(dir, req){
+  let q = [], at = 0; try { const f = await (await dir.getFileHandle('queue.txt')).getFile(); at = f.lastModified; q = (await f.text()).split(/\r?\n/).map(s => s.trim()).filter(Boolean); } catch (_) {}
+  if (req || Date.now() - at > 12 * 3600e3){ if (q.length) await syWrite(dir, 'queue.txt', ''); q = []; }     // 新的一輪同步，或放超過 12 小時：不留
+  const nq = []; for (const nm of q){ if (nm.startsWith('hold_')){ nq.push(nm); continue; } const t = await syRead(dir, nm); if (t === null) continue; await syWrite(dir, 'hold_' + nm, t); nq.push('hold_' + nm); }
+  if (nq.join() !== q.join()) await syWrite(dir, 'queue.txt', nq.join('\r\n'));
+  const old = []; for await (const [nm, h] of dir.entries()) if (h.kind === 'file' && nm.startsWith('hold_') && !nq.includes(nm)) old.push(nm);
+  for (const nm of old){ try { await dir.removeEntry(nm); } catch (_) {} }
+}
+async function syWriteOut0(rebase, req){
   const dir = await syDir(true); if (!dir || !DATA) return;
   SY.busy = true;
   try {
@@ -8984,6 +9124,7 @@ async function syWriteOut0(rebase){
     const status = `FAESYNC${SY_VER} STATUS base=${base.sid} cur=${curSid} full=${full.length} delta=${delta.length} ack=${ack} fmt=2 at=${new Date().toISOString()}`;
     const old = await syRead(dir, 'out_status.txt');
     if (!old || old.trim().replace(/ at=.*$/, '') !== status.replace(/ at=.*$/, '')){
+      await syHold(dir, req);
       const stale = []; for await (const [nm, h] of dir.entries()) if (h.kind === 'file' && /^out_(full|delta)_\d+\.txt$/.test(nm)) stale.push(nm);
       for (const nm of stale){ try { await dir.removeEntry(nm); } catch (_) {} }
       await syWrite(dir, 'base.json', syJ(base));
@@ -9048,7 +9189,8 @@ async function syPoll(){                                  // sync\inbox\：Herme
     let rebase = false;                                   // 手機要完整同步（第一次、基準不同、或說 full）→ 以現在為基準，完整同步就是最新的
     if (req){ let cur = null; try { cur = JSON.parse(await syRead(dir, 'base.json') || 'null'); } catch (_) {}
       if (reqFull || !reqBase || !cur || cur.sid !== reqBase) rebase = true; }
-    await syWriteOut(rebase);                             // 先把給手機的文字更新好，再刪請求檔（bat 看到請求檔不見就往下走）
+    if (typeof hubRead === 'function') await hubRead(false);      // v10.2：手機要同步時，先看 SA1 HUB 使用量有沒有換新
+    await syWriteOut(rebase, req);                        // 先把給手機的文字更新好，再刪請求檔（bat 看到請求檔不見就往下走）
     if (out.length) await syWrite(dir, 'last_in.txt', out.join('\r\n') + '\r\n');
     let log = []; try { log = JSON.parse(await syRead(dir, 'inbox_log.json') || '[]'); } catch (_) {}
     await syWrite(dir, 'inbox_log.json', JSON.stringify(SY.log.filter(l => !log.some(o => o.at === l.at && o.sid === l.sid)).concat(log).slice(0, 50), null, 1));
@@ -10291,6 +10433,7 @@ function wdCard(p, pi){
   return `<div class="wd-card${idle ? ' idle' : ''}"><div class="wd-hd"><i>${esc(p.name[0] || '')}</i><b>${esc(p.name)}</b><span class="wd-load">未完成 ${p.open}${p.late ? `　<em>逾期 ${p.late}</em>` : ''}</span>
       ${typeof wlOpen === 'function' ? `<button type="button" class="om-btn-s" data-wlopen="${esc(p.name)}" data-wlwk="${WD.mode === 'this' ? 'this' : 'last'}" title="產生 ${esc(p.name)} 的 Work List 週報 PPTX">📑 PPT</button>` : ''}</div>
     <div class="wd-chips">${chip('done', p.n.done, 'done')}${chip('prog', p.n.prog, 'prog')}${chip('add', p.n.add, 'add')}${chip('st', p.n.mod, 'dl')}${idle ? '<span class="none">這段期間沒有更動</span>' : ''}</div>
+    ${typeof hubWdLine === 'function' ? hubWdLine(p.name, ...wdRange()) : ''}
     ${p.chg.map((x, i) => wdRow(pi, x, i)).join('')}
     ${p.gone.map(t => `<div class="wd-row del"><span class="ic">✕</span><div class="tx">${esc(t.topic || '')}<small>已刪除</small></div></div>`).join('')}
     ${p.rest.length ? `<button type="button" class="wd-more" data-wd="more" data-v="${esc(p.name)}">${open ? '▾' : '▸'} 其他進行中 ${p.rest.length} 件</button>` : ''}
@@ -10316,6 +10459,7 @@ function wdText(){
   const [a, b] = wdRange(), L = [`週進度 ${wdMDW(a)}～${wdMDW(b)}`];
   for (const p of WD.people){ if (!p.chg.length && !p.gone.length) continue;
     L.push('', `${p.name}：` + [p.n.done && `完成 ${p.n.done}`, p.n.prog && `進度 ${p.n.prog}`, p.n.add && `新增 ${p.n.add}`, p.n.mod && `改動 ${p.n.mod}`].filter(Boolean).join('、'));
+    if (typeof hubWdText === 'function'){ const h = hubWdText(p.name, a, b); if (h) L.push(h); }
     for (const x of p.chg) L.push(`・${WD_K[x.ch[0].k][0]} ${x.t.topic}：${x.ch.map(c => c.txt).join('；')}`);
     for (const t of p.gone) L.push(`・✕ ${t.topic}：已刪除`); }
   return L.join('\n');
@@ -10344,6 +10488,282 @@ function wdChange(e){
 { wdSetup();
   const _sw = switchTab; switchTab = function(t){ _sw(t); document.documentElement.classList.toggle('on-wd', CUR_TAB === 'wd'); if (t === 'wd' && CUR_TAB === 'wd'){ WD.cands = null; WD.fresh = true; renderWd(); } };
   const _rf = refresh; refresh = function(){ const r = _rf.apply(this, arguments); if (CUR_TAB === 'wd') renderWd(); return r; }; }
+
+/* ═══════════════ SA1 HUB 使用量（電腦版、手機版共用）═══════════════
+   資料：data\sa1hub\hub_usage.json（Hermes 每個工作日 08:00 跑 FAE_HubSync；在 Teams 說「sync hub」也會跑）。
+   電腦：用「工作資料夾」開時自己讀，開著每 10 秒看一下檔案有沒有換新（只看本機檔案，不碰 NAS）。
+   手機：sync fae 時跟著同步過來（PH.hub）。
+   帳號對應：Windows 帳號 → 看板上的人，存在 weekly.hub.map（會跟著同步）。沒存過的先自動猜（amy_wang→Amy、yiting_lin→YT）。 */
+TABS.push('hub'); TAB_NAME.hub = 'SA1 HUB';
+var HUB = { doc: null, mtime: 0, anim: true, more: false, err: '' };
+const HUB_WK = ['日', '一', '二', '三', '四', '五', '六'];
+const hubMD = s => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
+const hubN = n => Number(n || 0).toLocaleString('en-US');
+const hubOne = x => { const v = Math.round(x * 10) / 10; return v === Math.trunc(v) ? String(v) : v.toFixed(1); };
+function hubStore(){ const w = DATA.weekly = DATA.weekly || {}; const s = w.hub = w.hub || {}; s.map = s.map || {}; return s; }
+{ const _ws = wkSer; wkSer = function(){ let o = _ws(); const s = DATA && DATA.weekly && DATA.weekly.hub;
+    if (s && Object.keys(s.map || {}).length){ o = o || {}; o.hub = s; } return o; }; }
+
+/* ── 帳號 → 看板上的人 ── */
+function hubGuess(acct){
+  const emps = DATA.employees.map(e => e.name), low = new Map(emps.map(n => [n.toLowerCase(), n]));
+  const a = String(acct).toLowerCase().split(/[_.@\s]/)[0] || '';
+  if (low.has(a)) return low.get(a);                                   // amy_wang→Amy（帳號開頭就是看板上的名字）
+  const two = emps.filter(n => /^[A-Za-z]{2}$/.test(n) && n[0].toLowerCase() === a[0] && a.slice(1).includes(n[1].toLowerCase()));
+  return two.length === 1 ? two[0] : '';                               // yiting→YT（兩個字母的名字：第一個字母相同、第二個字母出現在後面；只有一個對得上才猜）
+}
+function hubEmpOf(acct){ const m = hubStore().map; if (Object.prototype.hasOwnProperty.call(m, acct)) return m[acct] && DATA.employees.some(e => e.name === m[acct]) ? m[acct] : ''; return hubGuess(acct); }
+function hubAccts(){ const d = HUB.doc, s = new Set(); if (!d) return []; for (const p of d.people || []) s.add(p.u); for (const r of d.rows || []) s.add(r[1]); return [...s]; }
+function hubAcctsOf(emp){ return hubAccts().filter(a => hubEmpOf(a) === emp); }
+function hubEmpStats(emp, ppl){                                       // 一個人（可能有好幾個帳號）的 7 天／30 天／全部、最近一次、最常用
+  const ac = hubAcctsOf(emp), ps = ac.map(a => ppl.get(a)).filter(Boolean), tc = {};
+  for (const x of ps) if (x.top) tc[x.top] = (tc[x.top] || 0) + (x.topN || 0);
+  const top = Object.entries(tc).sort((a, b) => b[1] - a[1])[0];
+  const sum = k => ps.reduce((s, x) => s + (x[k] || 0), 0);
+  return { ac, n7: sum('n7'), n30: sum('n30'), all: sum('n'), last: ps.map(x => x.last || '').sort().pop() || '', top: top ? top[0] : '' };
+}
+function hubUse(accts, a, b){                                          // a、b：'YYYY-MM-DD'；→ {n, tools:[[name,n]...], days}
+  const d = HUB.doc, set = new Set(accts), tc = {}, days = new Set(); let n = 0;
+  if (!d) return null;
+  for (const [dt, u, t, c] of d.rows || []) if (set.has(u) && dt >= a && dt <= b){ n += c; tc[t] = (tc[t] || 0) + c; days.add(dt); }
+  return { n, days: days.size, tools: Object.entries(tc).sort((x, y) => y[1] - x[1]).map(([t, c]) => [(d.names || {})[t] || t, c]) };
+}
+
+/* ── 給手機的精簡版：sync fae 時跟著帶過去（明細只帶最近 16 天、對應到看板上的人，夠週進度的上週／本週用） ── */
+function hubPhoneDoc(){
+  const d = HUB.doc; if (!d || d.schema !== 'fae-hub-usage/1') return null;
+  const t = new Date(d.anchor + 'T00:00:00'); t.setDate(t.getDate() - 16); const from = fmtD(t) > (d.rowsFrom || '') ? fmtD(t) : (d.rowsFrom || '');
+  const mine = new Map(), rows = (d.rows || []).filter(r => {             // 只帶有對應到看板上的人的帳號（週進度那一行用）
+    if (r[0] < from) return false; if (!mine.has(r[1])) mine.set(r[1], !!hubEmpOf(r[1])); return mine.get(r[1]); }), names = {};
+  for (const r of rows) if (d.names && d.names[r[2]]) names[r[2]] = d.names[r[2]];
+  const per = {}; for (const [k, v] of Object.entries(d.periods || {})) per[k] = Object.assign({}, v, { top: (v.top || []).slice(0, 3) });
+  return { schema: d.schema, phone: 1, generated_at: d.generated_at, anchor: d.anchor, mode: d.mode, status: d.status, secs: d.secs,
+    warnings: (d.warnings || []).slice(0, 3), fail: hubFail() || undefined, nas: (d.nas || []).map(x => ({ type: x.type, ok: !!x.ok })), periods: per, month: d.month, big: d.big,
+    people: (d.people || []).map(x => ({ u: x.u, g: x.g, n: x.n, n7: x.n7, n30: x.n30 })),
+    top30: (d.top30 || []).slice(0, 8), rows, rowsFrom: from, names, sa1: d.sa1 || [], relN: (d.releases || []).length,
+    releases: (d.releases || []).slice(0, 5).map(r => ({ ts: r.ts, name: r.name, ver: r.ver, notes: (r.notes || []).slice(0, 1).map(n => String(n).slice(0, 80)) })) };
+}
+async function hubTake(doc){                                           // 手機：同步收到新的使用量
+  if (!doc || doc.schema !== 'fae-hub-usage/1' || (HUB.doc && HUB.doc.generated_at === doc.generated_at && syJ(HUB.doc.fail || null) === syJ(doc.fail || null))) return;
+  HUB.doc = doc; HUB.anim = true;
+  try { await hdbSet('phHub', doc); } catch (_){ }
+  if (CUR_TAB === 'hub') renderHub(); else if (CUR_TAB === 'wd' && typeof renderWd === 'function') renderWd();
+}
+
+/* ── 讀檔 ── */
+const hubIsPhone = () => MODE === 'phone' || document.documentElement.classList.contains('phone');
+async function hubRunRead(dir){                                        // 上一次跑的結果：失敗要看得到（Hermes 的排程不能主動發 Teams）
+  try { const f = await (await dir.getFileHandle('last_run.json')).getFile(); if (f.lastModified === HUB.runT) return false; const r = JSON.parse(await f.text()); HUB.runT = f.lastModified; HUB.run = r; return true; } catch (_){ return false; }
+}
+function hubFail(){ const r = HUB.run; return r && r.status === 'FAIL' && (!HUB.doc || r.at > HUB.doc.generated_at) ? { at: r.at, msg: String(r.msg || '').split('\n')[0].slice(0, 200) } : null; }
+function hubAlerts(d){
+  const L = (d && d.warnings || []).slice(0, 3), f = d && d.phone ? d.fail : hubFail(), now = new Date();
+  if (f) L.unshift(f.msg || `${hubMD(f.at)} ${f.at.slice(11, 16)} 更新失敗`);
+  else if (d && ![0, 6].includes(now.getDay()) && now.getHours() * 60 + now.getMinutes() >= 645 && d.generated_at.slice(0, 10) < fmtD(now)) L.unshift(hubIsPhone() ? '今天的使用量還沒同步過來。在 Teams 說 sync fae；還是舊的就先說 sync hub。' : '今天早上的排程沒有跑（可能 Hermes 沒開）。在 Teams 說 sync hub 就會更新。');
+  return L;
+}
+async function hubRead(force){                                         // 電腦：只讀 data\sa1hub\hub_usage.json（不另外存一份）；手機：讀同步收到、存在這支手機的那份
+  try {
+    if (hubIsPhone()){ const t = await hdbGet('phHub'); if (t && (force || !HUB.doc || t.generated_at !== HUB.doc.generated_at)){ HUB.doc = t; return true; } return false; }
+    if (typeof DIR_HANDLE !== 'undefined' && DIR_HANDLE){
+      const dir = await DIR_HANDLE.getDirectoryHandle('sa1hub'), rc = await hubRunRead(dir), f = await (await dir.getFileHandle('hub_usage.json')).getFile();
+      if (!force && f.lastModified === HUB.mtime) return rc;
+      const doc = JSON.parse(await f.text());
+      if (!doc || doc.schema !== 'fae-hub-usage/1') throw new Error('hub_usage.json 格式不對');
+      HUB.mtime = f.lastModified; HUB.doc = doc; HUB.err = '';
+      return true;
+    }
+  } catch (e){ if (!(e && (e.name === 'NotFoundError' || e.name === 'TypeError'))) HUB.err = String(e && e.message || e); }
+  return false;
+}
+async function hubPoll(){
+  if (!DATA || document.hidden) return;
+  const ch = await hubRead(false);
+  if (!ch) return;
+  if (CUR_TAB === 'hub'){ HUB.anim = true; renderHub(); } else if (CUR_TAB === 'wd' && typeof renderWd === 'function') renderWd();
+}
+async function hubOpenReport(){
+  try {
+    const dir = await DIR_HANDLE.getDirectoryHandle('sa1hub'), f = await (await dir.getFileHandle(HUB.doc.report || 'SA1_HUB_usage_latest.html')).getFile();
+    const url = URL.createObjectURL(new Blob([await f.arrayBuffer()], { type: 'text/html' }));
+    window.open(url, '_blank'); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e){ btToast('找不到完整報告（data\\sa1hub\\SA1_HUB_usage_latest.html）'); }
+}
+
+/* ── 圖 ── */
+function hubDaily(days, i, cls, hMax){                                 // days：[[d, n, u]]；i：1 次數、2 人
+  const sx = hubIsPhone() ? 7 : 14, bw = hubIsPhone() ? 5 : 10;
+  const W = Math.max(days.length * sx + 30, 300), H = hMax + 24, mx = Math.max(1, ...days.map(x => x[i]));
+  const step = mx <= 5 ? 1 : mx <= 12 ? 5 : mx <= 30 ? 10 : mx <= 60 ? 20 : 50, top = Math.ceil(mx / step) * step;
+  let g = '';
+  for (let v = step; v <= top; v += step){ const y = hMax - v * hMax / top + 4; g += `<line class="g" x1="26" x2="${W}" y1="${y}" y2="${y}"/><text x="22" y="${y + 4}" text-anchor="end">${v}</text>`; }
+  days.forEach((x, k) => {
+    const v = x[i], h = v ? Math.max(2, v * hMax / top) : 2, we = [0, 6].includes(new Date(x[0] + 'T00:00:00').getDay());
+    g += `<rect class="${v ? cls + (we ? ' we' : '') : 'z'}" style="--i:${k}" x="${30 + k * sx}" y="${hMax + 4 - h}" width="${bw}" height="${h}" rx="1.5"><title>${hubMD(x[0])}（${HUB_WK[new Date(x[0] + 'T00:00:00').getDay()]}）${v} ${i === 1 ? '次' : '位'}</title></rect>`;
+  });
+  const mi = days.findIndex(x => x[0].slice(8) === '01' && x !== days[0]);
+  g += `<line class="m" x1="26" x2="${W}" y1="${hMax + 4}" y2="${hMax + 4}"/>`;
+  if (i === 2){
+    g += `<text class="ax" x="30" y="${hMax + 20}">${+days[0][0].slice(5, 7)} 月</text>`;
+    if (mi > 0) g += `<line class="m" x1="${28 + mi * sx}" x2="${28 + mi * sx}" y1="0" y2="${hMax + 8}"/><text class="ax" x="${30 + mi * sx}" y="${hMax + 20}">${+days[mi][0].slice(5, 7)} 月</text>`;
+  } else if (mi > 0) g += `<line class="m" x1="${28 + mi * sx}" x2="${28 + mi * sx}" y1="0" y2="${hMax + 4}"/>`;
+  return `<svg class="hub-svg" viewBox="0 0 ${W} ${i === 2 ? H : hMax + 8}" preserveAspectRatio="none" role="img">${g}</svg>`;
+}
+function hubPeak(days, i){ let b = days[0]; for (const x of days) if (x[i] > b[i]) b = x; return b && b[i] ? b : null; }
+const hubPill = (a, b) => { if (!b) return ''; const d = Math.round((a / b - 1) * 100); return d === 0 ? '<span class="p">持平</span>' : `<span class="p ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${Math.abs(d)}%</span>`; };
+const hubV = (n, unit, dp) => `<span data-n="${n}"${dp ? ` data-dp="${dp}"` : ''}>${dp ? Number(n).toFixed(dp) : hubN(n)}</span><small>${unit}</small>`;
+
+/* ── 畫面 ── */
+function hubSetup(){
+  if ($('#hubSec')) return;
+  const nav = $('#tabBar'), ref = nav.querySelector('[data-go="wd"]') || nav.lastElementChild, btn = ref.cloneNode(true);
+  btn.dataset.go = 'hub'; btn.title = 'SA1 HUB 使用量'; btn.setAttribute('aria-selected', 'false');
+  const lb = btn.querySelector('.lbl'); if (lb) lb.textContent = hubIsPhone() ? 'HUB' : 'SA1 HUB'; const n = btn.querySelector('.tb-n'); if (n) n.remove();
+  const sv = btn.querySelector('svg'); if (sv) sv.innerHTML = '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/>';
+  ref.after(btn);
+  const sec = document.createElement('section'); sec.className = 'tabsec'; sec.dataset.tab = 'hub'; sec.id = 'hubSec';
+  const wd = $('#wdSec'); if (wd && wd.parentNode) wd.after(sec); else $('#dash').appendChild(sec);
+  sec.addEventListener('click', hubClick);
+}
+function hubStatus(d){
+  const at = new Date(d.generated_at), now = new Date(), hrs = (now - at) / 36e5;
+  const nx = new Date(now); nx.setHours(8, 0, 0, 0); if (now >= nx) nx.setDate(nx.getDate() + 1); while ([0, 6].includes(nx.getDay())) nx.setDate(nx.getDate() + 1);
+  const mode = { daily: '每天排程', retry: '10:30 補跑', manual: 'Teams sync hub' }[d.mode] || d.mode, old = hrs > 30;
+  const nas = (d.nas || []).filter(x => x.type === 'usage'), secs = d.secs ? `，${Math.round(d.secs)} 秒` : '';
+  return `<span class="st"><i class="dot ${d.status === 'WARN' ? 'warn' : old ? 'old' : ''}"></i>資料 <b>${hubMD(d.generated_at)} ${d.generated_at.slice(11, 16)}</b>（${esc(mode)}${secs}）${nas.length ? `｜讀 NAS ${nas.filter(x => x.ok).length}/${nas.length}` : ''}｜下次自動 ${nx.getMonth() + 1}/${nx.getDate()}（${HUB_WK[nx.getDay()]}）08:00</span>`;
+}
+function renderHub(){
+  hubSetup(); const sec = $('#hubSec'); if (!sec || !DATA) return;
+  const d = HUB.doc, phone = hubIsPhone();
+  if (!d){
+    sec.innerHTML = `<div class="card"><div class="hub-top"><h2>SA1 HUB 使用量</h2></div><div class="hub-empty">${phone
+      ? '還沒有資料。<br>在 Teams 跟 Hermes 說 <b>sync hub</b>，再 <b>sync fae</b> 一次，手機就會有。'
+      : (typeof DIR_HANDLE !== 'undefined' && DIR_HANDLE
+        ? `還沒有資料。<br>在 Teams 跟 Hermes 說 <b>sync hub</b>（或等工作日早上 08:00 的排程），<br>它會寫到 <code>data\\sa1hub\\hub_usage.json</code>，這頁會自己更新。${hubFail() ? `<br><br>⚠ ${esc(hubFail().msg)}` : ''}${HUB.err ? `<br><br>讀取錯誤：${esc(HUB.err)}` : ''}`
+        : '要用「↻ 上次的工作資料夾」開，才讀得到 <code>data\\sa1hub\\</code> 裡的 SA1 HUB 使用量。')}</div></div>`;
+    return;
+  }
+  const m = d.month, c = m.cur, p = m.prev, P = d.periods, B = d.big || {};
+  const cm = `${+m.from.slice(5, 7)} 月`, pm = `${+m.pFrom.slice(5, 7)} 月`, dd = +m.to.slice(8), pd = +m.pTo.slice(8);
+  const rng = (mm, n) => n === 1 ? `${mm} 1 日` : `${mm} 1～${n} 日`, ref = m.full ? pm : `${pm}同期`;
+  const kick = phone ? (m.full ? `${pm} → ${cm}` : `${hubMD(m.pFrom)}～${hubMD(m.pTo)} → ${hubMD(m.from)}～${hubMD(m.to)}`) : `所有 Tool 的使用量　${m.full ? `${pm} → ${cm}` : `${rng(pm, pd)} → ${rng(cm, dd)}`}`;
+  const pn = hubPeak(m.days, 1), pu = hubPeak(m.days, 2);
+  const card = (l, v, u, sub, pill, hi, i) => `<div class="hub-card${hi ? ' hi' : ''}" style="--i:${i}"><div class="l">${l}</div><div class="v">${hubV(v, u)}</div><div class="s"><span>${sub}</span>${pill}</div></div>`;
+  const banner = (b, scan, i) => {
+    if (!b) return '';
+    if (phone){ const ml = s => `${+s.slice(5)} 月`, x = b.prevN ? b.lastN / b.prevN : 0;
+      return `<div class="hub-bn${scan ? ' scan' : ''}" style="--i:${i}"><div class="k">${scan ? esc(b.name) : '所有 Tool'}．${b.months.length} 個月</div><div class="v">${hubV(b.total, '次')}</div>
+        ${b.last ? `<div class="m">${ml(b.last)} ${hubN(b.lastN)} 次</div>` : ''}${x >= 1.5 ? `<div class="m">是 ${ml(b.prev)}的 ${hubOne(x)} 倍</div>` : ''}<div class="m">${b.users} 位同事．${b.ics} 顆 IC</div></div>`; }
+    const ml = s => `${+s.slice(5)} 月`, x = b.prevN ? b.lastN / b.prevN : 0, cmp = !b.prevN ? '' : x >= 3 ? `是 ${ml(b.prev)}的 ${hubOne(x)} 倍` : (Math.round((x - 1) * 100) >= 0 ? `比 ${ml(b.prev)}多 ${Math.round((x - 1) * 100)}%` : `比 ${ml(b.prev)}少 ${Math.round((1 - x) * 100)}%`);
+    return `<div class="hub-bn${scan ? ' scan' : ''}" style="--i:${i}"><div class="k">${esc(b.name)} 使用量．${b.months[0][0].replace('-', '/')} ～ ${b.months[b.months.length - 1][0].replace('-', '/')}（${b.months.length} 個月）</div>
+      <div class="v">${hubV(b.total, '次')}</div><div class="l">${scan ? `這段期間，${esc(b.name)} 已經替團隊檢查了這麼多次線路圖。` : `這段期間，${b.tools} 支工具一共被開了這麼多次。`}</div>
+      <div class="ss">${b.last ? `<div><b>${hubV(b.lastN, '次')}</b>${ml(b.last)}用了幾次${cmp ? '，' + cmp : ''}</div>` : ''}<div><b>${hubV(b.users, '位')}</b>同事用過${scan ? ' ' + esc(b.name) : '這些工具'}</div><div><b>${hubV(b.ics, '顆')}</b>IC ${scan ? '靠它檢查線路圖' : '用過這些工具'}</div></div></div>`;
+  };
+  // 組員
+  const ppl = new Map((d.people || []).map(x => [x.u, x]));
+  const emps = DATA.employees.map(e => Object.assign({ name: e.name }, hubEmpStats(e.name, ppl)))
+    .sort((a, b) => b.n30 - a.n30 || b.all - a.all || a.name.localeCompare(b.name));
+  const mx30 = Math.max(1, ...emps.map(x => x.n30));
+  const mapped = new Set(emps.flatMap(x => x.ac));
+  const others = (d.people || []).filter(x => !mapped.has(x.u) && x.n30).sort((a, b) => b.n30 - a.n30);
+  const used7 = emps.filter(x => x.n7).length, idle = emps.filter(x => x.ac.length && !x.n30), nomap = emps.filter(x => !x.ac.length);
+  const pplRow = (x, i) => `<tr class="${x.ac.length && !x.n30 ? 'idle' : ''}"><td class="who"><b>${esc(x.name)}</b><small>${x.ac.length ? esc(x.ac.join('、')) : '帳號還沒對應'}</small></td>
+    <td class="n">${x.ac.length ? `<span data-n="${x.n7}">${x.n7}</span>` : '—'}</td><td class="n">${x.ac.length ? `<span data-n="${x.n30}">${x.n30}</span>` : '—'}</td>
+    <td>${x.n30 ? `<i class="mini" style="width:${Math.round(x.n30 / mx30 * 90)}px;--i:${i}"></i>` : x.ac.length ? '<span style="color:var(--danger);font-size:12px">30 天沒用</span>' : ''}</td>
+    <td class="top">${x.last ? `${hubMD(x.last)} ${x.last.slice(11, 16)}${x.top ? '｜' + esc(x.top) : ''}` : ''}</td></tr>`;
+  const shown = HUB.more ? emps : emps.filter(x => x.ac.length);
+  const tl = (d.top30 || []).slice(0, 8), tmx = Math.max(1, ...tl.map(x => x[2]));
+  const per = (k, t) => { const x = P[k]; return `<div><h5>${t}</h5><div class="d">${hubMD(x.from)} ～ ${hubMD(x.to)}</div><div class="n">${hubV(x.launches, '次')}</div>
+    <ul><li>使用的同事 <b data-n="${x.users}">${x.users}</b> 位</li><li>用到的工具 <b data-n="${x.tools}">${x.tools}</b> 支</li><li>進版 <b data-n="${x.rel}">${x.rel}</b> 次${x.new ? `（新工具 ${x.new}）` : ''}</li></ul>
+    <div class="t">${(x.top || []).slice(0, 3).map(t => `${esc(t[0])} ${t[1]}`).join('、')}</div></div>`; };
+  const al = hubAlerts(d), alerts = al.length ? `<div class="hub-alert">⚠ ${al.map(esc).join('<br>⚠ ')}</div>` : '';
+  sec.innerHTML = `<div class="card"><div class="hub-top"><h2>SA1 HUB 使用量</h2>${hubStatus(d)}<span class="sp"></span>
+      ${phone ? '' : `<button type="button" class="btn ghost2" data-hub="report"${d.report ? '' : ' disabled'} title="跟週報附件同一份互動報告">開完整報告</button>`}<button type="button" class="btn ghost2" data-hub="map" title="Windows 帳號對到看板上的人">帳號對應</button></div>${alerts}</div>
+    <div class="hub-big">${banner(B.all, false, 0)}${banner(B.scan, true, 1)}</div>
+    <div class="card hub-mr"><div class="kick">${esc(kick)}</div>
+      <h3>${cm}${m.full ? '' : `（到 ${dd} 日）`}：<span data-n="${c.users}">${c.users}</span> 位同事，開了 <span data-n="${c.n}">${hubN(c.n)}</span> 次工具</h3>
+      <div class="hub-cards">${card('使用的同事', c.users, '位', `${ref} ${p.users} 位`, hubPill(c.users, p.users), false, 2)}${card('開工具', c.n, '次', `${ref} ${hubN(p.n)} 次`, hubPill(c.n, p.n), false, 3)}${card('用到的工具', c.tools, '支', `${ref} ${p.tools} 支`, hubPill(c.tools, p.tools), false, 4)}${card('累積用過的同事', m.cum, '位', `${hubMD(m.since)} 起`, `<span class="p">${cm} +${m.newUsers} 位</span>`, true, 5)}</div>
+      <p class="hub-note">${m.full ? `前三張卡是 ${cm}整個月跟 ${pm}整個月比` : `${cm}還沒過完，所以前三張卡都跟 ${rng(pm, pd)}比`}；最後一張從 ${hubMD(m.since)} 第一筆紀錄累積到 ${hubMD(m.to)}。</p></div>
+    <div class="hub-row"><div class="card hub-ch">
+        <div class="hub-ch-h"><b>每天開工具次數</b><span>深色是上班日，淺色是週末</span>${pn ? `<em>最多　${hubMD(pn[0])}　${pn[1]} 次</em>` : ''}</div>${hubDaily(m.days, 1, 'a', 96)}
+        <div class="hub-ch-h two"><b>每天使用的同事</b>${pu ? `<em>最多　${hubMD(pu[0])}　${pu[2]} 位</em>` : ''}</div>${hubDaily(m.days, 2, 'b', 52)}</div>
+      <div class="card hub-side"><h4>每位同事平均</h4><small>${m.full ? cm : rng(cm, dd)}（${c.users} 位）</small>
+        <div class="r"><b>${hubV(c.avgN, '次', 1)}</b><span>開工具</span></div><div class="r"><b>${hubV(c.avgT, '支', 1)}</b><span>用到的工具</span></div><div class="r"><b>${hubV(c.avgD, '天', 1)}</b><span>有用到</span></div></div></div>
+    <div class="hub-row"><div class="card"><div class="hub-per">${per('d7', '最近 7 天')}${per('d30', '最近 30 天')}${per('all', '全部期間')}</div></div>
+      <div class="card hub-tl"><h4>最常用工具<span>最近 30 天</span></h4>${tl.map((x, i) => `<div class="hub-bar"><span class="nm" title="${esc(x[1])}">${esc(x[1])}</span><span class="tr"><i style="width:${Math.round(x[2] / tmx * 100)}%;--i:${i}"></i></span><span class="c" data-n="${x[2]}">${x[2]}</span></div>`).join('')}</div></div>
+    <div class="hub-row"><div class="card hub-ppl"><h4>組員<span>最近 7 天 ${used7} 人有用${idle.length ? `；30 天沒用：${idle.map(x => esc(x.name)).join('、')}` : ''}</span></h4>
+        <table><thead><tr><th>人</th><th class="n">7 天</th><th class="n">30 天</th><th></th><th class="top">最近一次｜最常用</th></tr></thead><tbody>${shown.map(pplRow).join('')}</tbody></table>
+        ${nomap.length ? `<button type="button" class="more" data-hub="more">${HUB.more ? '▴ 收起' : `▸ 還有 ${nomap.length} 人帳號沒對應（${nomap.map(x => esc(x.name)).join('、')}）`}</button>` : ''}
+        ${others.length ? `<div class="oth">其他同事（30 天）：${others.slice(0, 14).map(x => `<span>${esc(x.u)} <b>${x.n30}</b></span>`).join('')}${others.length > 14 ? `…等 ${others.length} 位` : ''}</div>` : ''}</div>
+      <div class="card hub-rel"><h4>最近進版<span>14 天內 ${d.relN != null ? d.relN : (d.releases || []).length} 次</span></h4>${(d.releases || []).slice(0, 7).map(r => `<div class="it"><span class="w">${hubMD(r.ts)} ${r.ts.slice(11, 16)}</span><b>${esc(r.name)}</b><span class="vv">${esc(r.ver)}</span>${r.notes && r.notes.length ? `<small title="${esc(r.notes.join('\n'))}">${esc(r.notes[0])}</small>` : ''}</div>`).join('') || '<div class="it" style="color:var(--muted)">最近 14 天沒有進版</div>'}</div></div>`;
+  if (HUB.anim){ HUB.anim = false; hubAnimate(sec); }
+}
+function hubAnimate(root){
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.classList.remove('anim'); void root.offsetWidth; root.classList.add('anim');
+  clearTimeout(HUB.animT); HUB.animT = setTimeout(() => root.classList.remove('anim'), 2600);
+  const els = [...root.querySelectorAll('[data-n]')], t0 = performance.now();
+  const jobs = els.map(el => ({ el, to: +el.dataset.n, dp: +(el.dataset.dp || 0), big: !!el.closest('.hub-bn .v,.hub-mr h3,.hub-card .v'), txt: el.textContent }));
+  const fmt = (j, v) => j.dp ? v.toFixed(j.dp) : hubN(Math.round(v));
+  for (const j of jobs) j.el.textContent = fmt(j, 0);
+  const tick = now => {
+    let live = false;
+    for (const j of jobs){ const dur = j.big ? 1600 : 1100, p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      if (p < 1){ live = true; j.el.textContent = fmt(j, j.to * e); } else j.el.textContent = j.txt; }
+    if (live) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+async function hubClick(e){
+  const b = e.target.closest('[data-hub]'); if (!b) return; const k = b.dataset.hub;
+  if (k === 'report') hubOpenReport();
+  else if (k === 'map') hubMapOpen();
+  else if (k === 'more'){ HUB.more = !HUB.more; renderHub(); }
+}
+
+/* ── 帳號對應 ── */
+function hubMapOpen(){
+  let back = $('#hubMapBack');
+  if (!back){ back = document.createElement('div'); back.className = 'modal-back'; back.id = 'hubMapBack'; back.hidden = true; back.innerHTML = '<div class="om" id="hubMapBox" role="dialog" aria-modal="true" aria-label="SA1 HUB 帳號對應"></div>'; document.body.appendChild(back);
+    back.addEventListener('click', e => { if (e.target === back || e.target.closest('[data-hm="close"]')) back.hidden = true; });
+    back.addEventListener('change', e => { const s = e.target.closest('select[data-acct]'); if (!s) return; hubStore().map[s.dataset.acct] = s.value; refresh(); hubMapRender(); if (CUR_TAB === 'hub') renderHub(); }); }
+  hubMapRender(); back.hidden = false;
+}
+function hubMapRender(){
+  const d = HUB.doc, box = $('#hubMapBox'); if (!box || !d) return;
+  const ppl = new Map((d.people || []).map(x => [x.u, x])), sa1 = new Set(d.sa1 || []), saved = hubStore().map;
+  const acs = hubAccts().sort((a, b) => (sa1.has(b) - sa1.has(a)) || ((ppl.get(b) || {}).n30 || 0) - ((ppl.get(a) || {}).n30 || 0) || a.localeCompare(b));
+  const opt = cur => `<option value="">（不是看板上的人）</option>` + DATA.employees.map(e => `<option${e.name === cur ? ' selected' : ''}>${esc(e.name)}</option>`).join('');
+  box.innerHTML = `<div class="om-hd"><h3>SA1 HUB 帳號對應</h3><span class="sub">Windows 帳號對到看板上的人；改一次就記住，手機也會跟著用</span><button type="button" class="om-x" data-hm="close" aria-label="關閉">×</button></div>
+    <div class="hubm-list">${acs.map(a => { const has = Object.prototype.hasOwnProperty.call(saved, a), cur = hubEmpOf(a), x = ppl.get(a) || {};
+      return `<div class="hubm-row"><span class="a">${esc(a)}<small>${sa1.has(a) ? 'SA1 組' : esc(x.g || '')}${x.last ? `　最近 ${hubMD(x.last)}` : ''}</small></span><span class="n">30 天 ${x.n30 || 0}</span>
+        <select data-acct="${esc(a)}" aria-label="${esc(a)} 是誰">${opt(cur)}</select><span class="g ${has ? 'man' : cur ? 'auto' : ''}">${has ? '已存' : cur ? '自動' : ''}</span></div>`; }).join('')}</div>
+    <div class="om-btns"><span class="hint" style="font-size:12px">「自動」是照帳號開頭猜的；選一次就變「已存」，以後都照這個算。</span><span class="sp"></span><button type="button" class="btn" data-hm="close">完成</button></div>`;
+}
+
+/* ── 週進度卡片上的那一行 ── */
+function hubWdUse(emp, a, b){                                         // → null（沒資料、沒對應、超出保存範圍）或 hubUse 的結果
+  const d = HUB.doc; if (!d) return null;
+  const ac = hubAcctsOf(emp); if (!ac.length) return null;
+  const fa = fmtD(a), fb = fmtD(b); if (fb < (d.rowsFrom || '') || fa > d.anchor) return null;
+  const u = hubUse(ac, fa, fb); u.ac = ac; u.cut = fa < (d.rowsFrom || ''); return u;
+}
+function hubWdLine(emp, a, b){
+  const u = hubWdUse(emp, a, b); if (!u) return '';
+  const tip = `SA1 HUB 帳號：${u.ac.join('、')}${u.cut ? `（只存到 ${hubMD(HUB.doc.rowsFrom)} 以後）` : ''}`;
+  return u.n ? `<div class="wd-hub" title="${esc(tip)}">SA1 HUB <b>${u.n}</b> 次<i>${u.tools.slice(0, 3).map(t => `${esc(t[0])} ${t[1]}`).join('、')}${u.tools.length > 3 ? '…' : ''}</i></div>`
+    : `<div class="wd-hub none" title="${esc(tip)}">SA1 HUB <i>這段期間沒用</i></div>`;
+}
+function hubWdText(emp, a, b){
+  const u = hubWdUse(emp, a, b); if (!u || !u.n) return '';
+  return `・SA1 HUB ${u.n} 次：${u.tools.slice(0, 3).map(t => `${t[0]} ${t[1]}`).join('、')}${u.tools.length > 3 ? '…' : ''}`;
+}
+
+{ hubSetup();
+  const _sw = switchTab; switchTab = function(t){ _sw(t); document.documentElement.classList.toggle('on-hub', CUR_TAB === 'hub'); if (t === 'hub' && CUR_TAB === 'hub'){ HUB.anim = true; renderHub(); hubRead(false).then(ch => { if (ch && CUR_TAB === 'hub'){ HUB.anim = true; renderHub(); } }); } };
+  const _rf = refresh; refresh = function(){ const r = _rf.apply(this, arguments); if (CUR_TAB === 'hub') renderHub(); return r; };
+  setInterval(hubPoll, 10000);
+  hubRead(true); }
 
 /* ═══ 手機：Face ID 鎖 ═══
    用 iPhone 的通行密鑰（WebAuthn，只在這支手機上驗證，沒有伺服器）。每次打開、每次從別的 App 回來都要驗證。
@@ -10531,6 +10951,7 @@ async function phApply(base, synced, got, conf){
   if (first){ await openJsonText(JSON.stringify(db), 'FAE Loading'); MODE = 'phone'; setTimeout(() => switchTab('quick'), 0); }
   else syLoadDb(db);
   await phSave(); await phSaveSt();
+  if (typeof hubTake === 'function' && synced.N && synced.N.hub) await hubTake(synced.N.hub);
   const pcConf = acked ? ((conf || {})[st.sent.pkg] || []) : [];
   PH.res = { at: new Date().toISOString(), acked: acked ? st.sent.count - pcConf.length : 0, pending: !acked && st.sent ? st.sent.count : 0, local: res.applied, conflicts: pcConf.concat(res.conflicts), sid: synced.sid };
   btToast(`🔄 已同步${PH.res.conflicts.length ? `，${PH.res.conflicts.length} 項衝突（以電腦為準）` : ''}`);
