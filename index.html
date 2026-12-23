@@ -1214,8 +1214,8 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <body>
 
 <aside class="side" id="side" aria-label="主選單">
-  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.3 手機（12/23）</small></div></div>
-  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.3 手機（12/23）</div>
+  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.4 手機（12/23）</small></div></div>
+  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.4 手機（12/23）</div>
   <div class="side-label">主選單</div>
   <nav class="side-nav" id="tabBar" role="tablist" aria-label="區塊分頁">
     <button type="button" role="tab" data-go="quick" title="快速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span class="lbl">快速</span><span class="tb-n" id="tbnQuick"></span></button>
@@ -1238,7 +1238,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 </aside>
 <header>
   <div class="hd-in">
-    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.3 手機（12/23）</small></div>
+    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.4 手機（12/23）</small></div>
     <div class="hd-page"><h1 id="pageTitle">調度</h1><div class="hd-file" id="fileMeta"></div></div>
     <div class="hd-spacer"></div>
     <button class="btn ghost" id="btnUndo" hidden title="上一步（Ctrl+Z）：復原上一個動作">↶ 上一步</button>
@@ -1914,7 +1914,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 </div>
 
 <footer>
-  <span class="imp">FAE Loading Dashboard v10.3 手機（12/23） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
+  <span class="imp">FAE Loading Dashboard v10.4 手機（12/23） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
   <span>計算規則與 Excel v8 公式對齊：Loading = High 3（可逐案改分） / Medium 2 / Low 1，僅 Not started / In progress / Waiting 計入</span>
   <span>所有資料僅於本機瀏覽器處理</span>
 </footer>
@@ -9026,6 +9026,7 @@ function syDelta(A, B){
   if (syJ(A.poolOrder) !== syJ(B.poolOrder)) D.poolOrder = B.poolOrder;
   for (const k of SY_SECS) if (syJ(A.sec[k]) !== syJ(B.sec[k])) D.sec[k] = B.sec[k] === undefined ? null : B.sec[k];
   if (syJ(A.hub) !== syJ(B.hub)) D.hub = B.hub === undefined ? null : B.hub;
+  if (syJ(A.jr) !== syJ(B.jr)) D.jr = B.jr === undefined ? null : B.jr;
   return D;
 }
 function syApplyDelta(A, D){
@@ -9037,6 +9038,7 @@ function syApplyDelta(A, D){
   if (D.poolOrder) B.poolOrder = D.poolOrder;
   for (const [k, v] of Object.entries(D.sec || {})){ if (v === null) delete B.sec[k]; else B.sec[k] = v; }
   if (D.hub !== undefined){ if (D.hub === null) delete B.hub; else B.hub = D.hub; }
+  if (D.jr !== undefined){ if (D.jr === null) delete B.jr; else B.jr = D.jr; }
   return syFixOrder(B);
 }
 /* ── 手機 → 電腦：N0（上次同步到的樣子）到 N1（手機現在）改了什麼 ── */
@@ -9096,6 +9098,7 @@ function syApplyOps(N, O){                                // N＝電腦現在的
 }
 const syNow = strip => { const N = syNorm(syClone(serializeDb()), strip);
   if (MODE !== 'phone' && typeof hubPhoneDoc === 'function'){ const h = hubPhoneDoc(); if (h) N.hub = h; }   // v10.2：SA1 HUB 使用量（只給手機看，不進資料庫）
+  if (MODE !== 'phone' && typeof jrPhoneDoc === 'function'){ const j = jrPhoneDoc(); if (j) N.jr = j; }     // v10.4：JIRA 改了什麼（只給手機看）
   return N; };
 
 /* ── 電腦端：寫出同步文字、收手機送回的修改 ── */
@@ -9203,6 +9206,7 @@ async function syPoll(){                                  // sync\inbox\：Herme
     if (req){ let cur = null; try { cur = JSON.parse(await syRead(dir, 'base.json') || 'null'); } catch (_) {}
       if (reqFull || !reqBase || !cur || cur.sid !== reqBase) rebase = true; }
     if (typeof hubRead === 'function') await hubRead(false);      // v10.2：手機要同步時，先看 SA1 HUB 使用量有沒有換新
+    if (req && typeof jrTake === 'function') await jrTake();        // v10.4：sync fae 會先讀一次 JIRA（FAE_Sync.bat），先套用再寫給手機
     await syWriteOut(rebase, req);                        // 先把給手機的文字更新好，再刪請求檔（bat 看到請求檔不見就往下走）
     if (out.length) await syWrite(dir, 'last_in.txt', out.join('\r\n') + '\r\n');
     let log = []; try { log = JSON.parse(await syRead(dir, 'inbox_log.json') || '[]'); } catch (_) {}
@@ -9514,7 +9518,7 @@ function renderQuick(){
       <div id="sayItems"></div></div>
     <div class="qk-sum"><span><b>${c.open}</b> 件未完成</span>${c.late ? `<span class="late"><b>${c.late}</b> 逾期</span>` : ''}${c.hi ? `<span><b>${c.hi}</b> High</span>` : ''}<span style="margin-left:auto">${esc(QK.who)}</span></div>
     <div class="qk-list">${ts.length ? ts.map(row).join('') : '<div class="qk-empty">✓ 沒有未完成的案件</div>'}</div>
-    ${typeof sayWeekHTML === 'function' ? sayWeekHTML() : ''}`;
+    ${typeof jrpCard === 'function' ? jrpCard() : ''}${typeof sayWeekHTML === 'function' ? sayWeekHTML() : ''}`;
   if (typeof sayRender === 'function') sayRender();
   const nb = $('#tbnQuick'); if (nb){ const m = qkCounts(me); nb.textContent = m.late || ''; }
 }
@@ -10936,6 +10940,31 @@ async function phExport(){
   downloadBlob(text, name, 'application/json');
 }
 
+/* ═══════════════ 手機：JIRA 改了什麼（跟著 sync fae 過來）═══════════════
+   說 sync fae 時，電腦會先讀一次 JIRA、照規則改好，再把結果和這份摘要一起送過來。手機自己不連 JIRA。 */
+var JRP = { doc: null, open: false, news: '' };
+function jrpSum(d){                                      // 一行：改了什麼、幾項要看
+  const L = []; if (!d) return ''; if (d.fail) L.push('這次讀不到 JIRA'); if (d.last) L.push(d.last.sum); if (d.ask) L.push(`${d.ask.n} 項要你看`); if (d.can) L.push(`${d.can} 件可以更新`); return L.join('，');
+}
+async function jrpTake(doc){                             // 收到新的摘要
+  const was = JRP.doc; JRP.doc = doc || null; JRP.news = doc && syJ(was || null) !== syJ(doc) ? jrpSum(doc) : '';
+  try { await hdbSet('phJr', JRP.doc); } catch (_) {}
+}
+function jrpCard(){                                      // 快速頁最下面：沒有要看的、上次改動也超過三天，就不佔位置
+  const d = JRP.doc; if (!d || (!d.ask && !d.fail && !d.can && !(d.last && Date.now() - Date.parse(d.last.on) < 3 * 864e5))) return '';
+  const row = (x, sub, id) => `<div class="say-row"${id ? ` data-jrp="${esc(id)}" role="button"` : ''}><span class="ic">${id ? '!' : '✎'}</span><div><b>${esc(x[0])}</b>　${esc(x[1])}<small>${esc(x[2])}　${jlHTML(x[3])}${sub ? `<br>${esc(sub)}` : ''}</small></div></div>`;
+  return `<div class="say-wk${JRP.open ? ' open' : ''}"><button type="button" class="say-wk-h" data-jrp="">🎫 JIRA<span>${esc(jrpSum(d))}</span><i>${JRP.open ? '▴' : '▾'}</i></button>
+    ${JRP.open ? `<div class="say-wk-b">${d.fail ? `<div class="say-warn">${esc(phWhen(d.fail.at))} 讀不到 JIRA：${esc(d.fail.err)}</div>` : ''}${d.can ? `<div class="say-out">有 ${d.can} 件可以照 JIRA 更新。第一次要在電腦上按「🎫 JIRA」看過、套用，之後就會自動。</div>` : ''}
+      ${d.ask ? `<div class="say-day"><h5>要你看一下（點了打開案件）</h5>${d.ask.list.map(x => row(x, x[4], x[5])).join('')}${d.ask.n > d.ask.list.length ? `<div class="qk-hint">還有 ${d.ask.n - d.ask.list.length} 項，在電腦上看</div>` : ''}</div>` : ''}
+      ${d.last ? `<div class="say-day"><h5>${esc(phWhen(d.last.on))} 改了</h5>${d.last.list.map(x => row(x)).join('')}${d.last.n > d.last.list.length ? `<div class="qk-hint">還有 ${d.last.n - d.last.list.length} 項</div>` : ''}</div>` : ''}</div>` : ''}</div>`;
+}
+$('#quickSec').addEventListener('click', e => {
+  const b = e.target.closest('[data-jrp]'); if (!b || e.target.closest('a')) return;
+  if (!b.dataset.jrp){ JRP.open = !JRP.open; renderQuick(); return; }
+  const t = qkFind(b.dataset.jrp); if (t) openEditor(t); else btToast('這個案件已經不在了');
+});
+hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 'undefined' && DATA && CUR_TAB === 'quick') renderQuick(); } });
+
 /* ═══════════════ 手機版（FAE Loading App） ═══════════════
    和電腦版是同一支程式，只多這一段。資料存在這支手機的瀏覽器（IndexedDB），每次修改自動存。
    同步兩步：① 按「同步」→ 複製（sync fae＋手機的修改）→ 貼給 Hermes。② 複製 Hermes 的回覆 → 按「貼上」。
@@ -11019,6 +11048,7 @@ async function phApply(base, synced, got, conf){
   else syLoadDb(db);
   await phSave(); await phSaveSt();
   if (typeof hubTake === 'function' && synced.N && synced.N.hub) await hubTake(synced.N.hub);
+  await jrpTake((synced.N && synced.N.jr) || null); if (CUR_TAB === 'quick') renderQuick();      // v10.4：JIRA 改了什麼
   const pcConf = acked ? ((conf || {})[st.sent.pkg] || []) : [];
   PH.res = { at: new Date().toISOString(), acked: acked ? st.sent.count - pcConf.length : 0, pending: !acked && st.sent ? st.sent.count : 0, local: res.applied, conflicts: pcConf.concat(res.conflicts), sid: synced.sid };
   btToast(`🔄 已同步${PH.res.conflicts.length ? `，${PH.res.conflicts.length} 項衝突（以電腦為準）` : ''}`);
@@ -11041,7 +11071,7 @@ function phRender(){
       <p class="ph-hint">也可以貼 Claude 給的修改指令（完成｜…、日期｜…、進度｜…），一樣按 ②。</p>
     </div>
     ${prog ? `<div class="ph-prog">${prog}</div>` : ''}
-    ${r ? `<div class="ph-res${r.conflicts.length ? ' warn' : ''}"><b>✓ 已同步（${esc(phWhen(r.at))}）</b>${r.acked ? `<br>你在手機的 ${r.acked} 項修改電腦已套用。` : ''}${r.pending ? `<br>你送出的 ${r.pending} 項修改電腦還沒收到（電腦沒開？），下次同步會再送。` : ''}${r.local ? `<br>手機上之後的 ${r.local} 項修改保留著，下次送回。` : ''}${r.conflicts.map(c => `<br><small>・衝突（以電腦為準）：${esc(c)}</small>`).join('')}</div>` : ''}
+    ${r ? `<div class="ph-res${r.conflicts.length ? ' warn' : ''}"><b>✓ 已同步（${esc(phWhen(r.at))}）</b>${r.acked ? `<br>你在手機的 ${r.acked} 項修改電腦已套用。` : ''}${JRP.news ? `<br>🎫 JIRA：${esc(JRP.news)}` : ''}${r.pending ? `<br>你送出的 ${r.pending} 項修改電腦還沒收到（電腦沒開？），下次同步會再送。` : ''}${r.local ? `<br>手機上之後的 ${r.local} 項修改保留著，下次送回。` : ''}${r.conflicts.map(c => `<br><small>・衝突（以電腦為準）：${esc(c)}</small>`).join('')}</div>` : ''}
     ${PH.msgs.length ? `<div class="ph-msgs">${PH.msgs.slice(-12).map(m => `<div>${esc(m)}</div>`).join('')}</div>` : ''}
     <div class="om-btns"><button type="button" class="om-link" data-ph="sop">SOP</button>${groups.length ? '<button type="button" class="om-link" data-ph="clear">清掉沒收齊的段落</button>' : ''}<span class="sp"></span><button type="button" class="om-b pri" data-ph="close">關閉</button></div>`;
 }
