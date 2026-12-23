@@ -904,6 +904,18 @@ html.phone .side-hint,html.phone #mAtts .att-hint,html.phone #sideBtn,html.phone
   html.phone .modal,html.phone .om{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 40px - env(safe-area-inset-top))!important;border-radius:16px 16px 0 0!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
   html.phone .tbl-wrap,html.phone .card{overflow-x:auto}
 }
+/* ═══ JIRA 連結（電腦、手機共用）═══ */
+a.jl{color:var(--link,#1D6FB8);text-decoration:none;border-bottom:1px solid transparent}
+a.jl:hover,a.jl:focus-visible{border-bottom-color:currentColor}
+a.jl.url{display:inline-block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.jl-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.jl-bar[hidden]{display:none}
+.jl-btn{display:inline-block;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--link,#1D6FB8);padding:4px 10px;font:600 12px var(--sans);text-decoration:none}
+.jl-btn:hover{border-color:currentColor}
+:root{--link:#1D6FB8} :root[data-theme="dark"]{--link:#7FB9EE}
+.kcard a.jl{font-size:10.5px;font-family:var(--mono)}
+.phone .jl-btn{padding:9px 14px;font-size:14px;border-radius:10px}
+.wd-j{font:500 11.5px var(--mono);white-space:nowrap;margin-left:4px}
 /* ═══ 手機：快速頁 ═══ */
 #dash[data-tab="quick"] section.tabsec[data-tab="quick"]:not([hidden]){display:block}
 #quickSec{padding:0}
@@ -1202,8 +1214,8 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <body>
 
 <aside class="side" id="side" aria-label="主選單">
-  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.2 手機（12/22）</small></div></div>
-  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.2 手機（12/22）</div>
+  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.3 手機（12/23）</small></div></div>
+  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.3 手機（12/23）</div>
   <div class="side-label">主選單</div>
   <nav class="side-nav" id="tabBar" role="tablist" aria-label="區塊分頁">
     <button type="button" role="tab" data-go="quick" title="快速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span class="lbl">快速</span><span class="tb-n" id="tbnQuick"></span></button>
@@ -1226,7 +1238,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 </aside>
 <header>
   <div class="hd-in">
-    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.2 手機（12/22）</small></div>
+    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.3 手機（12/23）</small></div>
     <div class="hd-page"><h1 id="pageTitle">調度</h1><div class="hd-file" id="fileMeta"></div></div>
     <div class="hd-spacer"></div>
     <button class="btn ghost" id="btnUndo" hidden title="上一步（Ctrl+Z）：復原上一個動作">↶ 上一步</button>
@@ -1676,7 +1688,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
         <div class="pg-hd"><span id="mProgSum"></span><button type="button" class="tx-exp" id="mProgToday" title="在 Latest status 最後加一行今天的日期，接著打這次的進度">＋ 今天</button></div>
         <ol class="pg-list" id="mProgList"></ol>
       </div>
-      <label>Jira <input id="mJira"></label>
+      <label>Jira <input id="mJira"><span class="jl-bar" id="mJiraLinks" hidden></span></label>
       <label id="mRemindWrap" hidden>⏰ 提醒時間（時間到在這台電腦提醒；留空＝不個別提醒）<input type="datetime-local" id="mRemind"></label>
       <label id="mFreqWrap" hidden>重複
         <select id="mFreq">
@@ -1902,7 +1914,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 </div>
 
 <footer>
-  <span class="imp">FAE Loading Dashboard v10.2 手機（12/22） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
+  <span class="imp">FAE Loading Dashboard v10.3 手機（12/23） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
   <span>計算規則與 Excel v8 公式對齊：Loading = High 3（可逐案改分） / Medium 2 / Low 1，僅 Not started / In progress / Waiting 計入</span>
   <span>所有資料僅於本機瀏覽器處理</span>
 </footer>
@@ -2290,7 +2302,7 @@ function renderDetail(){
       <td class="r num ${t.overCustom?'p-md':''}">${t.daysOpen ?? '—'}</td>
       <td class="r num">${t.loadingPoint || ''}</td>
       <td class="mut" style="white-space:pre-wrap">${esc(t.__pool ? t.latestStatus : mtgNoteLabel(t))}${t.__pool ? '' : attIcons(t)}</td>
-      <td class="num">${esc(t.jira)}</td>
+      <td class="num">${jlHTML(t.jira)}</td>
     </tr>`).join('')
     : `<tr><td colspan="12" class="empty-note">沒有符合篩選條件的案件。</td></tr>`;
 }
@@ -2494,7 +2506,7 @@ function renderPool(){
       <td>${esc(p.requester) || '—'}</td>
       <td class="num">${fmtD(p.deadline) || '—'}</td>
       <td>${esc(p.assignedTo) || '—'}</td>
-      <td class="num">${esc(p.jira) || '—'}</td>
+      <td class="num">${jlHTML(p.jira) || '—'}</td>
       <td class="mut">${esc(p.note) || '—'}</td></tr>`).join('')
     : `<tr><td colspan="9" class="empty-note">待分配池是空的。</td></tr>`;
 }
@@ -3204,6 +3216,7 @@ function cardHTML(t, ref, changed){
       <span class="${t.priority==='High'?'p-hi':t.priority==='Medium'?'p-md':'p-lo'}" style="font-size:10.5px">${esc(t.priority||'')}</span>
       ${t.deadline ? `<span class="kdl ${t.overdue ? 'late' : ''}">${fmtD(t.deadline)}</span>` : ''}
       ${t.loadingPoint ? `<span class="kdl">pt ${t.loadingPoint}</span>` : ''}
+      ${t.jira ? `<span class="kdl">${jlHTML(t.jira)}</span>` : ''}
     </div>
     <select data-k="${ref}"><option value="">轉給…</option>${opts}<option value="__pool__">退回待分配池</option></select>
   </div>`;
@@ -3282,7 +3295,7 @@ function renderKanban(){
         ${p.priority ? `<span class="kdl">pt ${taskPts(p)}</span>` : ''}
         ${p.deadline ? `<span class="kdl">${fmtD(p.deadline)}</span>` : ''}
         ${p.requester ? `<span class="kdl">${esc(p.requester)}</span>` : ''}
-        ${p.jira ? `<span class="kdl">${esc(p.jira)}</span>` : ''}
+        ${p.jira ? `<span class="kdl">${jlHTML(p.jira)}</span>` : ''}
       </div>
       <select data-k="${ref}"><option value="">分配給…</option>${opts}</select>
     </div>`;
@@ -4834,7 +4847,7 @@ function wkRenderTable(){
   const emp = it => esc((WK.map[it.owner] || {}).emp || '');
   const own = it => `<div class="wk-own">${esc(it.owner)} →</div>`;
   const tag = s => `<span class="tag ${STATUS_CLS[s] || 's-not'}">${esc(s || '—')}</span>`;
-  const jc = j => `<td class="num wk-j">${j ? String(j).split('/').map((x, n, a) => `<span>${esc(x)}${n < a.length - 1 ? '/' : ''}</span>`).join('<wbr>')
+  const jc = j => `<td class="num wk-j">${j ? jlHTML(j).replace(/\/(?=<a )/g, '/<wbr>')
     : '<span class="mut">—</span>'}</td>`;   // 多個號碼可在 / 換行
   const dsc = it => it.desc ? `<div class="wk-desc" title="${esc(it.desc)}">${esc(it.desc)}</div>` : '';
   const none = (n, msg) => `<tr><td colspan="${n}" class="bt-empty">${msg}</td></tr>`;
@@ -4880,7 +4893,7 @@ function wkRenderTable(){
         : x.how === 'JIRA' ? '' : '<button type="button" class="wk-ed" data-wforce title="標題比對到的其實不是同一件事 → 改列在「新增」">仍要新增</button>';
       return `<tr class="${x.diffs.length ? 'wk-diff' : ''}" data-wx="${n}">
         <td>${own(it)}<b>${emp(it)}</b></td>
-        <td>${esc(it.topic)}${dsc(it)}<div class="wk-raw">${it.jira ? esc(it.jira) + ' · ' : ''}週報 ${esc(it.stRaw || '—')}</div></td>
+        <td>${esc(it.topic)}${dsc(it)}<div class="wk-raw">${it.jira ? jlHTML(it.jira) + ' · ' : ''}週報 ${esc(it.stRaw || '—')}</div></td>
         <td><span class="mut">[${esc(r.emp || '待分配池')}]</span> ${esc(r.project)}｜${esc(r.topic)}<div class="wk-raw">${tag(r.status)} ${how}</div></td>
         <td>${df}</td>
         <td><div class="wk-acts"><button type="button" class="wk-ed" data-wed>✎ 編輯</button>${act}</div></td></tr>`; }).join('')
@@ -5935,7 +5948,7 @@ $('#hoSearch').addEventListener('input', e => { HOQ = e.target.value.trim(); ren
 
 /* ═══════════════ 13. 行事曆 ═══════════════ */
 /* ═══ v8.0：Latest status 的日期 → 進度時間點（行事曆 📝、編輯視窗時間軸）═══
-   每一行取一個日期：行首日期（10/7 已寄樣品）＞ 行尾括號（已寄樣品 (10/7)）＞ 行內第一個日期（ICV 9/24已提供）；
+   每一行取一個日期：行首日期（10/7 已寄樣品）＞ 行尾括號（已寄樣品 (10/7)）＞ 行內第一個日期（報告 9/24已提供）；
    沒寫日期的行接到上一筆；第一個日期之前的行當說明，不算。沒寫年份 → 取不超過今天後 90 天的最近一年。 */
 const PG_RE = /(?<![\w\/.])(?:(\d{4})[\/-])?(\d{1,2})\/(\d{1,2})(?![\w\/])/g;
 function pgDate(y, m, d){
@@ -9398,10 +9411,51 @@ function mgFlush(){ if (MG.saveT){ clearTimeout(MG.saveT); MG.saveT = 0; const t
   const _rf = refresh; refresh = function(){ const r = _rf.apply(this, arguments);
     if (CUR_TAB === 'mtg'){ if (document.activeElement && document.activeElement.id === 'mgNow') mgRefreshCmp(); else renderMtg(); } return r; }; }
 
-/* ═══════════════ 手機：快速頁（打開 App 的第一頁） ═══════════════
-   看某人（預設 KL）未完成的案件，逾期和 High 排前面；一點完成、改日期、加一句進度；最上面一行快速新增（預設給自己）。 */
-TABS.unshift('quick'); TAB_NAME.quick = '快速';
-var QK = { who: null, open: null, done: {} };
+/* ═══════════════ JIRA 單號 → 連結（電腦版、手機版共用）═══════════════
+   網址開頭固定，後面接單號就是那張單。電腦版的開頭是內建的；手機沒有內建，用同步過來的設定（weekly.wl.jira），沒有就只顯示文字。
+   'ABC-3936/3933' → 兩個連結；欄位裡直接貼網址 → 連到那個網址。 */
+function jlBase(){
+  const b = (typeof DATA !== 'undefined' && DATA && DATA.weekly && DATA.weekly.wl && DATA.weekly.wl.jira) || (typeof WL_JIRA_BASE === 'string' ? WL_JIRA_BASE : '');
+  return /^https?:\/\/\S+$/i.test(b) ? b.replace(/\/*$/, '/') : '';
+}
+const jlA = (href, txt, tip, cls) => `<a class="jl${cls ? ' ' + cls : ''}" draggable="false" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(tip)}">${esc(txt)}</a>`;
+const JL_RE = /(https?:\/\/[^\s，、；;]+)|([A-Za-z][A-Za-z0-9]{1,15})-(\d+)((?:\s*\/\s*\d+)*)/g;
+function jlUrl(u){ const m = /\/browse\/([A-Za-z][A-Za-z0-9]{1,15}-\d+)/.exec(u); return { href: u, txt: m ? m[1].toUpperCase() : u, tip: m ? '開 JIRA：' + m[1].toUpperCase() : '開連結：' + u, url: !m }; }
+function jlHTML(s, short){                               // short：只留號碼（卡片用），滑鼠停在上面看得到完整單號
+  s = String(s || ''); const base = jlBase(); let out = '', i = 0, m; JL_RE.lastIndex = 0;
+  while ((m = JL_RE.exec(s))){
+    out += esc(s.slice(i, m.index)); i = m.index + m[0].length;
+    if (m[1]){ const u = jlUrl(m[1]); out += jlA(u.href, short && u.url ? '連結' : u.txt, u.tip, u.url ? 'url' : ''); continue; }
+    if (!base){ out += esc(m[0]); continue; }
+    const P = m[2].toUpperCase(), one = (n, txt) => jlA(`${base}${P}-${n}`, txt, `開 JIRA：${P}-${n}`);
+    out += one(m[3], short ? m[3] : `${m[2]}-${m[3]}`) + m[4].replace(/(\s*\/\s*)(\d+)/g, (_, sep, n) => esc(sep) + one(n, n));
+  }
+  return out + esc(s.slice(i));
+}
+function jlList(s){                                      // 欄位裡有哪幾個連結：[{href, txt}]
+  s = String(s || ''); const base = jlBase(), L = [], seen = new Set(), add = (href, txt, tip) => { if (!seen.has(href)){ seen.add(href); L.push({ href, txt, tip }); } };
+  const rest = s.replace(/https?:\/\/[^\s，、；;]+/g, x => { const u = jlUrl(x); add(u.href, u.url ? '這個連結' : u.txt, u.tip); return ' '; });
+  if (base) for (const k of jiraKeys(rest)) add(base + k, k, '開 JIRA：' + k);
+  return L;
+}
+/* 編輯視窗：Jira 欄位下面一排「開啟 單號 ↗」，邊打邊更新 */
+function jlBar(){
+  const el = $('#mJira'), box = $('#mJiraLinks'); if (!el || !box || typeof DATA === 'undefined' || !DATA) return;
+  const L = jlList(el.value); box.hidden = !L.length;
+  box.innerHTML = L.map(x => `<a class="jl-btn" href="${esc(x.href)}" target="_blank" rel="noopener noreferrer" title="${esc(x.tip)}">開啟 ${esc(x.txt)} ↗</a>`).join('');
+}
+{ const el = $('#mJira'), d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  Object.defineProperty(el, 'value', { configurable: true, get(){ return d.get.call(this); }, set(v){ d.set.call(this, v); jlBar(); } });   // 程式填進去的（打開案件、複製、清空）也會更新
+  el.addEventListener('input', jlBar); }
+document.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('a.jl')) e.stopPropagation(); }, true);      // 連點連結時，不要順便打開案件視窗
+
+/* ═══════════════ 快速頁（電腦版、手機版共用）═══════════════
+   看某人（預設 KL）未完成的案件，逾期和 High 排前面；一點完成、改狀態／優先／日期、加一句進度；最上面一句話記。
+   手機：打開 App 的第一頁，一列點開才有欄位。電腦：每一列直接改（版面在 quick_pc.js）。 */
+const QK_PHONE = document.documentElement.classList.contains('phone');
+if (QK_PHONE) TABS.unshift('quick'); else TABS.push('quick');
+TAB_NAME.quick = '快速';
+var QK = { who: null, open: null, done: {}, draft: {}, q: '', order: null };      // draft：打到一半還沒加上的進度，重畫、同步進來都不會不見
 const QK_ST = ['Not started', 'In progress', 'Waiting', 'Pending'];
 const qkMe = () => { const d = (prefs().calDefault || 'KL'); return DATA.employees.some(e => e.name === d) ? d : (DATA.employees.find(e => e.name === 'KL') || DATA.employees[0]).name; };
 const qkMeeting = t => String(t.description || '').startsWith('[會議]');
@@ -9424,17 +9478,25 @@ function qkTasks(who){
   return list.sort((a, b) => g(a) - g(b) || (a.deadline ? a.deadline.getTime() : 9e15) - (b.deadline ? b.deadline.getTime() : 9e15) || (pr[a.priority] ?? 1) - (pr[b.priority] ?? 1));
 }
 function qkCounts(who){ const ts = qkTasks(who).filter(t => t.status !== 'Done'); return { open: ts.length, late: ts.filter(t => { const n = qkDay(t.deadline); return n !== null && n < 0; }).length, hi: ts.filter(t => t.priority === 'High').length }; }
+function qkAddNote(t, s){ t.latestStatus = `${qkMD(P.today)} ${s}` + (t.latestStatus ? '\n' + t.latestStatus : ''); delete QK.draft[t.id]; }
+function qkHold(key, ts){                                // 照上次排好的順序放，之後新增的排最上面：改狀態、改日期時，那一列不會跳走
+  if (!QK.order || QK.order.key !== key) QK.order = { key, ids: ts.map(t => t.id) };
+  const pos = new Map(QK.order.ids.map((id, i) => [id, i])), at = t => pos.has(t.id) ? pos.get(t.id) : -1;
+  return ts.slice().sort((a, b) => at(a) - at(b));
+}
 function renderQuick(){
   const sec = $('#quickSec'); if (!sec || !DATA) return;
   if (!QK.who || !DATA.employees.some(e => e.name === QK.who)) QK.who = qkMe();
   ensureIds();
+  if (!QK_PHONE){ qpRender(); return; }
   const me = qkMe(), names = [me].concat(DATA.employees.map(e => e.name).filter(n => n !== me));
-  const c = qkCounts(QK.who), ts = qkTasks(QK.who);
+  if (!QK.open) QK.order = null;                           // 手機：點開一列在改的時候順序不動，收起來才重排
+  const c = qkCounts(QK.who), ts = qkHold(QK.who, qkTasks(QK.who));
   const row = t => { const n = qkDay(t.deadline), late = n !== null && n < 0 && t.status !== 'Done', done = t.status === 'Done', open = QK.open === t.id;
     return `<div class="qk-row${late ? ' late' : ''}${t.priority === 'High' ? ' hi' : ''}${done ? ' done' : ''}" data-id="${esc(t.id)}">
       <div class="qk-main"><button type="button" class="qk-ck" data-q="done" aria-label="${done ? '取消完成' : '完成'}：${esc(t.topic)}">✓</button>
         <div class="qk-txt" data-q="open"><div class="qk-t">${esc(t.topic || '（無標題）')}</div>
-          <div class="qk-m">${done ? '<span>已完成</span>' : qkDue(t)}${t.priority === 'High' ? '<span class="hi">High</span>' : `<span>${esc(t.priority || '')}</span>`}<span>${esc(t.status)}</span>${t.project ? `<span>${esc(t.project)}</span>` : ''}</div></div>
+          <div class="qk-m">${done ? '<span>已完成</span>' : qkDue(t)}${t.priority === 'High' ? '<span class="hi">High</span>' : `<span>${esc(t.priority || '')}</span>`}<span>${esc(t.status)}</span>${t.project ? `<span>${esc(t.project)}</span>` : ''}${t.jira ? `<span>${jlHTML(t.jira)}</span>` : ''}</div></div>
         <div class="qk-more" data-q="open">${open ? '▴' : '▾'}</div></div>
       ${open ? `<div class="qk-ed">
         <div><h5>狀態</h5><div class="qk-chips">${QK_ST.map(s => `<button type="button" data-q="st" data-v="${s}" class="${t.status === s ? 'on' : ''}">${s}</button>`).join('')}</div></div>
@@ -9444,7 +9506,7 @@ function renderQuick(){
           <button type="button" data-q="dl" data-v="mon">下週一</button><button type="button" data-q="dl" data-v="+7">延 1 週</button>
           <label>選日期<input type="date" data-q="dlpick" value="${t.deadline ? fmtD(t.deadline) : ''}"></label>${t.deadline ? '<button type="button" data-q="dl" data-v="clear">清除</button>' : ''}</div></div>
         <div><h5>進度／註解（自動加今天日期，放最上面）</h5>${t.latestStatus ? `<div class="qk-ls">${esc(t.latestStatus)}</div>` : ''}
-          <div class="qk-note" style="margin-top:6px"><textarea rows="2" data-q="note" placeholder="寫一句進度…"></textarea><button type="button" data-q="addnote">加上</button></div></div>
+          <div class="qk-note" style="margin-top:6px"><textarea rows="2" data-q="note" placeholder="寫一句進度…">${esc(QK.draft[t.id] || '')}</textarea><button type="button" data-q="addnote">加上</button></div></div>
       </div>` : ''}</div>`; };
   sec.innerHTML = `<div class="qk-who">${names.map(n => { const k = qkCounts(n); return `<button type="button" data-q="who" data-v="${esc(n)}" class="${n === QK.who ? 'on' : ''}">${esc(n)}<i>${k.open}</i>${k.late ? `<i class="late">!${k.late}</i>` : ''}</button>`; }).join('')}</div>
     <div class="say"><textarea id="sayIn" rows="2" autocomplete="off" placeholder="做了什麼？要做什麼？&#10;例：power 量完都過。另外 Amy 週五前整理報告">${esc(SAY.text)}</textarea>
@@ -9458,6 +9520,7 @@ function renderQuick(){
 }
 function qkChange(fn){ fn(); refresh(); }
 $('#quickSec').addEventListener('click', e => {
+  if (e.target.closest('a')) return;                     // JIRA 連結：讓瀏覽器自己開
   const b = e.target.closest('[data-q]'); if (!b) return; const q = b.dataset.q;
   if (q === 'who'){ QK.who = b.dataset.v; QK.open = null; renderQuick(); window.scrollTo({ top: 0 }); return; }
   const r = b.closest('.qk-row'); if (!r) return; const t = qkFind(r.dataset.id); if (!t) return;
@@ -9479,13 +9542,17 @@ $('#quickSec').addEventListener('click', e => {
   }
   if (q === 'addnote'){
     const ta = r.querySelector('[data-q="note"]'), s = (ta.value || '').trim(); if (!s) { ta.focus(); return; }
-    qkChange(() => { t.latestStatus = `${qkMD(P.today)} ${s}` + (t.latestStatus ? '\n' + t.latestStatus : ''); }); renderQuick(); btToast('已加上進度'); return;
+    qkChange(() => qkAddNote(t, s)); renderQuick(); btToast('已加上進度'); return;
   }
 });
+$('#quickSec').addEventListener('input', e => { const el = e.target.closest('[data-q="note"]'), r = el && el.closest('[data-id]'); if (r){ if (el.value) QK.draft[r.dataset.id] = el.value; else delete QK.draft[r.dataset.id]; } });
 $('#quickSec').addEventListener('change', e => {
-  const el = e.target.closest('[data-q="dlpick"]'); if (!el) return; const t = qkFind(el.closest('.qk-row').dataset.id); if (!t) return;
-  const d = el.value ? toDate(el.value) : null; qkChange(() => { t.deadline = d; }); renderQuick(); if (d) btToast(`Deadline → ${qkMD(d)}（${qkWk[d.getDay()]}）`);
+  const el = e.target.closest('[data-q="dlpick"]'); if (el) qkSetDl(el.closest('.qk-row').dataset.id, el.value);
 });
+function qkSetDl(id, v){
+  const t = qkFind(id), d = v ? toDate(v) : null; if (!t || (fmtD(t.deadline) || '') === (v || '')) return;
+  qkChange(() => { t.deadline = d; }); renderQuick(); btToast(d ? `Deadline → ${qkMD(d)}（${qkWk[d.getDay()]}）` : 'Deadline 已清除');
+}
 $('#quickSec').addEventListener('paste', e => {          // 在輸入框貼上指令（完成｜…）→ 直接照做
   if (e.target.id !== 'sayIn') return; const t = (e.clipboardData || window.clipboardData).getData('text');
   if (typeof cmdHas === 'function' && cmdHas(t)){ e.preventDefault(); const c = cmdRun(t); renderQuick(); btToast(c.n ? `已照指令改了 ${c.n} 筆` : '指令沒有可以改的'); if (c.out.some(x => x.startsWith('✗'))) setTimeout(() => window.alert(c.out.join('\n')), 50); }
@@ -9493,10 +9560,10 @@ $('#quickSec').addEventListener('paste', e => {          // 在輸入框貼上�
 { const _sw = switchTab; switchTab = function(t){ _sw(t); if (t === 'quick') renderQuick(); };
   const _rf = refresh; refresh = function(){ const r = _rf.apply(this, arguments); if (CUR_TAB === 'quick') renderQuick(); else { const nb = $('#tbnQuick'); if (nb && DATA) nb.textContent = qkCounts(qkMe()).late || ''; } return r; }; }
 /* 手機底部分頁列：短名字 */
-{ const SH = { quick: '快速', plan: '調度', detail: '明細', cal: '行事曆', mtg: '會議', pool: '待分配', ana: '分析', wk: '週報', bonus: '加減分', office: '辦公室' };
+if (QK_PHONE){ const SH = { quick: '快速', plan: '調度', detail: '明細', cal: '行事曆', mtg: '會議', pool: '待分配', ana: '分析', wk: '週報', bonus: '加減分', office: '辦公室' };
   $('#tabBar').querySelectorAll('[data-go]').forEach(b => { const l = b.querySelector('.lbl'); if (l && SH[b.dataset.go]) l.textContent = SH[b.dataset.go]; }); }
 
-/* ═══ 手機：文字指令（Claude 或自己打，貼到「② 貼上」）═══
+/* ═══ 文字指令（電腦版、手機版共用；自己打或 Claude 給的，貼到「② 貼上」或快速頁）═══
    一行一件事，用「｜」分開：
      完成｜Amy｜案件 A
      日期｜Amy｜案件 B｜12/23        （日期：12/23、明天、+3、下週一、清除）
@@ -9560,10 +9627,10 @@ function cmdRun(text){
   return { n: todo.length, out };
 }
 
-/* ═══ 手機：一句話記（快速頁最上面；原「一句話記 Loading」併進來）═══
+/* ═══ 一句話記（快速頁最上面，電腦版、手機版共用；原「一句話記 Loading」併進來）═══
    講或打一段話 → 拆成幾張卡（做完了／加進度／結案／待辦）→ 看一下、按「套用」就改進資料。
-   規則式轉換，全部在手機裡做，不連網。案件直接對到資料裡真的那一筆。 */
-var SAY = { text: '', items: [], wk: 'this', wkOpen: false };
+   規則式轉換，全部在這個頁面裡做，不連網。案件直接對到資料裡真的那一筆。 */
+var SAY = { text: '', items: [], wk: 'this', wkOpen: !document.documentElement.classList.contains('phone') };   // 電腦版位置夠，「本週做了什麼」預設打開
 const SAY_ACT = { done: '✔ 做完了', progress: '✎ 加進度', complete: '✓ 結案', todo: '＋ 待辦' };
 const SAY_PRI = { High: '高', Medium: '中', Low: '低' };
 const sayUid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -10425,7 +10492,7 @@ function wdSetup(){                                      // 分頁按鈕和區�
 }
 function wdRow(pi, x, i){
   const k = x.ch[0].k, t = x.t;
-  return `<div class="wd-row ${k}${t.status === 'Done' ? ' isdone' : ''}" data-p="${pi}" data-i="${i}"><span class="ic">${WD_K[k][0]}</span><div class="tx">${esc(t.topic || '（無標題）')}${x.ch.map(c => `<small class="${c.k}">${c.k !== k && c.k !== 'prog' ? WD_K[c.k][0] + ' ' : ''}${esc(c.txt)}</small>`).join('')}</div></div>`;
+  return `<div class="wd-row ${k}${t.status === 'Done' ? ' isdone' : ''}" data-p="${pi}" data-i="${i}"><span class="ic">${WD_K[k][0]}</span><div class="tx">${esc(t.topic || '（無標題）')}${t.jira ? ` <span class="wd-j">${jlHTML(t.jira)}</span>` : ''}${x.ch.map(c => `<small class="${c.k}">${c.k !== k && c.k !== 'prog' ? WD_K[c.k][0] + ' ' : ''}${esc(c.txt)}</small>`).join('')}</div></div>`;
 }
 function wdCard(p, pi){
   const open = !!WD.open[p.name], idle = !p.chg.length && !p.gone.length;
@@ -10437,7 +10504,7 @@ function wdCard(p, pi){
     ${p.chg.map((x, i) => wdRow(pi, x, i)).join('')}
     ${p.gone.map(t => `<div class="wd-row del"><span class="ic">✕</span><div class="tx">${esc(t.topic || '')}<small>已刪除</small></div></div>`).join('')}
     ${p.rest.length ? `<button type="button" class="wd-more" data-wd="more" data-v="${esc(p.name)}">${open ? '▾' : '▸'} 其他進行中 ${p.rest.length} 件</button>` : ''}
-    ${open ? p.rest.map((t, j) => `<div class="wd-row rest" data-p="${pi}" data-i="${p.chg.length + j}"><span class="ic"></span><div class="tx">${esc(t.topic || '（無標題）')}<small>${esc(t.status)}${t.deadline ? `　Deadline ${wdMD(t.deadline)}${t.deadline < P.today ? ' <b class="hi">逾期</b>' : ''}` : ''}${t.priority === 'High' ? '　<b class="hi">High</b>' : ''}</small></div>${READONLY ? '' : `<button type="button" class="wd-ck" data-wd="done" title="標成完成" aria-label="標成完成：${esc(t.topic)}">✓</button>`}</div>`).join('') : ''}</div>`;
+    ${open ? p.rest.map((t, j) => `<div class="wd-row rest" data-p="${pi}" data-i="${p.chg.length + j}"><span class="ic"></span><div class="tx">${esc(t.topic || '（無標題）')}${t.jira ? ` <span class="wd-j">${jlHTML(t.jira)}</span>` : ''}<small>${esc(t.status)}${t.deadline ? `　Deadline ${wdMD(t.deadline)}${t.deadline < P.today ? ' <b class="hi">逾期</b>' : ''}` : ''}${t.priority === 'High' ? '　<b class="hi">High</b>' : ''}</small></div>${READONLY ? '' : `<button type="button" class="wd-ck" data-wd="done" title="標成完成" aria-label="標成完成：${esc(t.topic)}">✓</button>`}</div>`).join('') : ''}</div>`;
 }
 function renderWd(){
   wdSetup(); const sec = $('#wdSec'); if (!sec || !DATA) return; ensureIds();
@@ -10474,7 +10541,7 @@ async function wdClick(e){
       t.status = 'Done'; t.doneDate = P.today; refresh(); btToast(`✓ 完成：${t.topic}（按「上一步」可復原）`); return; }
     return;
   }
-  if (e.target.closest('[data-wlopen],select,input,label')) return;
+  if (e.target.closest('[data-wlopen],select,input,label,a')) return;
   const r = e.target.closest('.wd-row[data-p]'); if (!r) return;
   const p = WD.people[+r.dataset.p]; if (!p) return;
   navOpen(p.chg.map(x => x.t).concat(p.rest), +r.dataset.i, `週進度｜${p.name}`);
