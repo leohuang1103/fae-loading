@@ -1204,6 +1204,14 @@ html.phone .hubm-row{grid-template-columns:minmax(0,1fr) 9em 3em} html.phone .hu
 .lk-btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font:700 17px var(--sans);background:var(--grad);color:var(--on-grad);cursor:pointer}
 .lk-link{display:inline-block;margin-top:14px;border:none;background:none;color:var(--muted);font:14px var(--sans);text-decoration:underline;cursor:pointer}
 .lk-err{min-height:20px;margin-top:12px;font-size:13px;color:var(--danger,#e5484d)}
+/* ═══ 手機：左右滑換分頁 ═══ */
+html.phone{overflow-x:hidden;overscroll-behavior-x:none} html.phone body{overscroll-behavior-x:none}
+#swPeek{position:fixed;z-index:44;background:var(--bg);overflow:hidden;pointer-events:none;box-shadow:0 0 22px rgba(0,0,0,.18)}
+#swPeek[hidden]{display:none}
+#swPeek .sw-lab{position:absolute;left:0;top:42%;width:0;display:flex;flex-direction:column;align-items:center;gap:7px;font:600 13px/1.2 var(--sans);color:var(--muted);white-space:nowrap}
+#swPeek .sw-lab i{flex:0 0 auto;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+#swPeek .sw-lab svg{width:24px;height:24px}
+#swPeek.go .sw-lab{color:var(--ink)} #swPeek.go .sw-lab i{background:var(--grad);color:var(--on-grad);border-color:transparent}
 </style>
 <script>
 try{ var t = localStorage.getItem('fae_theme'); document.documentElement.dataset.theme = (t === 'dark' ? 'dark' : 'light');
@@ -1214,8 +1222,8 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <body>
 
 <aside class="side" id="side" aria-label="主選單">
-  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.4 手機（12/23）</small></div></div>
-  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.4 手機（12/23）</div>
+  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.4 手機（12/25）</small></div></div>
+  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.4 手機（12/25）</div>
   <div class="side-label">主選單</div>
   <nav class="side-nav" id="tabBar" role="tablist" aria-label="區塊分頁">
     <button type="button" role="tab" data-go="quick" title="快速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span class="lbl">快速</span><span class="tb-n" id="tbnQuick"></span></button>
@@ -1238,7 +1246,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 </aside>
 <header>
   <div class="hd-in">
-    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.4 手機（12/23）</small></div>
+    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.4 手機（12/25）</small></div>
     <div class="hd-page"><h1 id="pageTitle">調度</h1><div class="hd-file" id="fileMeta"></div></div>
     <div class="hd-spacer"></div>
     <button class="btn ghost" id="btnUndo" hidden title="上一步（Ctrl+Z）：復原上一個動作">↶ 上一步</button>
@@ -1862,6 +1870,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
       <div class="sop-box"><h4>📱 手機 App</h4><ol>
         <li>第一次：Safari 開 App 網址 → 分享 → 「加入主畫面」→ 從主畫面打開。</li>
         <li>按「🔄 同步」照上面兩步做。第一次 Hermes 會回約 11 段，每段複製、貼上。</li>
+        <li>換分頁：在畫面上左右滑，或點最下面的圖示。在表格上要從螢幕最邊邊開始滑（中間是捲表格）。</li>
         <li>在手機上改的東西自動存在手機，下次同步時送回電腦。</li>
         <li>資料只在這支手機的 App 裡；網址上只有程式，沒有資料。</li>
       </ol></div>
@@ -1914,7 +1923,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 </div>
 
 <footer>
-  <span class="imp">FAE Loading Dashboard v10.4 手機（12/23） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
+  <span class="imp">FAE Loading Dashboard v10.4 手機（12/25） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
   <span>計算規則與 Excel v8 公式對齊：Loading = High 3（可逐案改分） / Medium 2 / Low 1，僅 Not started / In progress / Waiting 計入</span>
   <span>所有資料僅於本機瀏覽器處理</span>
 </footer>
@@ -10964,6 +10973,96 @@ $('#quickSec').addEventListener('click', e => {
   const t = qkFind(b.dataset.jrp); if (t) openEditor(t); else btToast('這個案件已經不在了');
 });
 hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 'undefined' && DATA && CUR_TAB === 'quick') renderQuick(); } });
+
+/* ═══════════════ 手機：左右滑換分頁 ═══════════════
+   往左滑是下一個分頁，往右滑是上一個，順序照下面那排圖示。畫面跟著手指走，放手才換；拉不夠遠、或又往回拉，就彈回原位。
+   表格、看板、名字那排本來就能左右捲：先給它捲，捲到底了才輪到換分頁。從螢幕最邊邊開始滑，一定是換分頁。 */
+{
+  const EDGE = 30, LOCK = 5, REST = 400, FAR = .3;               // 離邊邊多近算「從邊邊開始」、動多少才判斷方向、表格停多久才輪到換分頁、拉過畫面的幾成放手就換
+  const bar = $('#tabBar'), side = $('#side'), head = document.querySelector('header'), body = [document.querySelector('main'), document.querySelector('footer')].filter(Boolean);
+  const pk = document.createElement('div'); pk.id = 'swPeek'; pk.hidden = true; pk.setAttribute('aria-hidden', 'true'); pk.innerHTML = '<div class="sw-lab"><i></i><b></b></div>'; document.body.appendChild(pk);
+  const lab = pk.firstChild, moved = new WeakMap(), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let S = null, finish = null, gone = null, ate = -1e9;                        // S＝手指正在滑的這一次；finish＝動畫還沒跑完，呼叫它就馬上跑完
+  const tabs = () => [...bar.querySelectorAll('[data-go]')].filter(b => b.offsetWidth);
+  const wide = () => document.documentElement.clientWidth;
+  const area = () => {                                            // 分頁內容的範圍：標題列下面、圖示列上面（寬螢幕是側欄右邊）
+    const W = wide(), s = side.getBoundingClientRect(), low = s.width > W * .8, l = low ? 0 : Math.max(0, s.right), t = Math.max(0, head.getBoundingClientRect().bottom);
+    return { l, w: W - l, t, h: low ? Math.max(0, s.top - t) + 'px' : 'auto' };
+  };
+  const near = (dir) => { const L = tabs(), i = L.findIndex(b => b.dataset.go === CUR_TAB); return i < 0 ? null : L[i + dir] || null; };
+  const put = (R, d, btn, dir, ms) => {                           // d＝畫面往右移多少；btn＝露出來的那個分頁；ms＝0 是跟著手指，不做動畫
+    const tr = ms ? `transform ${ms}ms cubic-bezier(.22,.7,.3,1)` : 'none', s = Math.abs(d);
+    for (const e of body){ e.style.transition = tr; e.style.transform = `translate3d(${d}px,0,0)`; }
+    pk.hidden = !btn; if (!btn) return;
+    if (pk.dataset.go !== btn.dataset.go){ pk.dataset.go = btn.dataset.go; lab.children[0].innerHTML = btn.querySelector('svg').outerHTML; lab.children[1].textContent = btn.querySelector('.lbl').textContent; }
+    Object.assign(pk.style, { left: R.l + 'px', width: R.w + 'px', top: R.t + 'px', height: R.h, bottom: R.h === 'auto' ? '0' : 'auto', opacity: '', transition: tr, transform: `translate3d(${d + dir * R.w}px,0,0)` });
+    Object.assign(lab.style, { transition: ms ? tr + `, opacity ${ms}ms` : 'none', transform: `translate3d(${dir > 0 ? s / 2 : R.w - s / 2}px,0,0)`, opacity: Math.min(1, Math.max(0, (s - 14) / 40)) });
+  };
+  const clear = () => { for (const e of body){ e.style.transition = ''; e.style.transform = ''; } pk.hidden = true; pk.classList.remove('go'); };
+  const later = (ms, fn) => { let on = true; const run = () => { if (!on) return; on = false; clearTimeout(t); if (finish === run) finish = null; fn(); }, t = setTimeout(run, ms); finish = run; };
+  const settle = () => { for (let i = 0; finish && i < 5; i++) finish(); if (!pk.hidden || body[0].style.transform) clear(); };      // 還在動的馬上做完
+  const back = s => {                                             // 彈回原位
+    const dir = s.dx < 0 ? 1 : -1, ms = calm.matches ? 0 : 180; pk.classList.remove('go'); put(s.R, 0, pk.hidden ? null : s.nb[dir > 0 ? 1 : 0], dir, ms); if (ms) later(ms + 20, clear); else clear();
+  };
+  const go = (s, btn, dir, v) => {                                // 滑過去：舊的滑出、下一頁的名字滑進來，換好內容再淡出
+    const ms = calm.matches ? 0 : Math.round(Math.min(230, Math.max(110, (s.R.w - Math.abs(s.dx)) / Math.max(1.7, Math.abs(v)))));
+    pk.classList.add('go'); put(s.R, -dir * s.R.w, btn, dir, ms);
+    later(ms + 10, () => {
+      const a = document.activeElement; if (a && a !== document.body && a.closest('main')) a.blur();      // 打到一半的字先收好，跟用點的一樣
+      switchTab(btn.dataset.go); for (const e of body){ e.style.transition = ''; e.style.transform = ''; }
+      later(400, clear);                                          // 保險：不管怎樣 0.4 秒後一定收掉
+      requestAnimationFrame(() => { if (pk.hidden || S) return; pk.style.transition = 'opacity .14s ease-out'; pk.style.opacity = '0'; });
+    });
+  };
+  const mine = (s, dx, can) => {                                  // 這一下該換分頁，還是該讓表格自己捲（can＝這一下還擋得住瀏覽器自己捲）
+    const z = window.visualViewport, big = z && z.scale > 1.02;
+    if (big && (dx < 0 ? z.offsetLeft + z.width < wide() - 2 : z.offsetLeft > 2)) return false;               // 放大看：畫面還能移就先移
+    if (can && !big && (s.x - s.R.l <= EDGE || wide() - s.x <= EDGE)) return true;
+    for (let n = s.el; n && n !== document.body; n = n.parentElement){
+      if (n.scrollWidth <= n.clientWidth + 2 || !/auto|scroll/.test(getComputedStyle(n).overflowX)) continue;
+      if (performance.now() - (moved.get(n) || -1e9) < REST) return false;                                  // 還在捲（連續滑表格）：不要突然換頁
+      if (dx < 0 ? n.scrollLeft + n.clientWidth < n.scrollWidth - 2 : n.scrollLeft > 2) return false;
+    }
+    return true;
+  };
+  const picking = () => { const g = getSelection(); return !!(g && !g.isCollapsed && String(g).trim()); };      // 正在選字
+  const stop = () => { const s = S; S = null; if (s && s.lock) back(s); };
+  document.addEventListener('scroll', e => { if (e.target.nodeType === 1) moved.set(e.target, performance.now()); }, { capture: true, passive: true });
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length > 1){ stop(); return; }
+    settle();                                                     // 上一次還沒滑完就再滑：先換好，接著滑
+    S = null; const el = e.target, t = e.touches[0], f = document.activeElement;
+    if (!DATA || $('#dash').hidden || !el.closest || el.closest('header,.side,.modal-back,#phLock,#btToast,#rmStack,#attView,#bigEdBack,#ofLookModal,.rangepop,.params,input[type=range]')) return;
+    if (f === el && el.matches('input,textarea,select')) return;                                             // 正在打字：左右移的是游標
+    if (picking()) return;
+    S = { el, x: t.clientX, y: t.clientY, dx: 0, lock: false, R: null, P: [[e.timeStamp, t.clientX]] };
+    if (gone) gone.abort(); gone = new AbortController();         // 滑到一半，手指下面那一列剛好被重畫：事件只會送到舊的那一列，在這裡接住，畫面才不會停在一半
+    for (const [k, fn] of [['touchmove', move], ['touchend', end], ['touchcancel', stop]]) el.addEventListener(k, ev => { if (!el.isConnected) fn(ev); }, { passive: k !== 'touchmove', signal: gone.signal });
+  }, { passive: true });
+  const move = e => {
+    if (!S) return; if (e.touches.length > 1){ stop(); return; }
+    const t = e.touches[0], dx = t.clientX - S.x, dy = t.clientY - S.y;
+    if (!S.lock){
+      if (Math.abs(dx) < LOCK && Math.abs(dy) < LOCK) return;
+      S.R = area(); if (Math.abs(dx) < Math.abs(dy) * 1.2 || picking() || !mine(S, dx, e.cancelable)){ S = null; return; }      // 上下捲、或該給表格捲
+      S.lock = true; S.nb = [near(-1), near(1)];
+    }
+    if (e.cancelable) e.preventDefault();
+    S.dx = dx; S.P.push([e.timeStamp, t.clientX]); if (S.P.length > 8) S.P.shift();
+    const dir = dx < 0 ? 1 : -1, btn = S.nb[dir > 0 ? 1 : 0];
+    pk.classList.toggle('go', !!btn && Math.abs(dx) > S.R.w * FAR); put(S.R, btn ? dx : Math.sign(dx) * Math.min(48, Math.abs(dx) * .25), btn, dir, 0);      // 第一頁、最後一頁再過去：只動一點點
+  };
+  const end = e => {
+    const s = S; S = null; if (!s || !s.lock) return; ate = performance.now();
+    const dir = s.dx < 0 ? 1 : -1, btn = s.nb[dir > 0 ? 1 : 0], n = s.P.length, last = s.P[n - 1]; let from = s.P.find(p => last[0] - p[0] <= 90); if (from === last && n > 1) from = s.P[n - 2];      // 畫面忙的時候，一撥可能只收到一兩點
+    const v = e.timeStamp - last[0] > 90 || last[0] === from[0] ? 0 : (last[1] - from[1]) / (last[0] - from[0]), f = -v * dir;      // f＝往換頁方向的速度（px/ms）
+    if (btn && (Math.abs(s.dx) > s.R.w * FAR ? f > -.2 : f > .3 && Math.abs(s.dx) > 18)) go(s, btn, dir, v); else back(s);
+  };
+  document.addEventListener('touchmove', move, { passive: false }); document.addEventListener('touchend', end, { passive: true }); document.addEventListener('touchcancel', stop, { passive: true });
+  document.addEventListener('dragstart', stop, true); window.addEventListener('resize', stop);
+  document.addEventListener('visibilitychange', () => { if (document.hidden){ stop(); settle(); } });
+  document.addEventListener('click', e => { if (performance.now() - ate < 60){ e.preventDefault(); e.stopPropagation(); } }, true);      // 滑完不要變成點到案件
+}
 
 /* ═══════════════ 手機版（FAE Loading App） ═══════════════
    和電腦版是同一支程式，只多這一段。資料存在這支手機的瀏覽器（IndexedDB），每次修改自動存。
