@@ -15,29 +15,32 @@
 /* 依畫面大小換版面（iPhone Duo）：自動認現在是哪個畫面，摺起來、攤開、轉方向、分割都會跟著換；一般手機直拿時這段只是量一下，什麼都不改。
    外螢幕直拿時，右邊 84 點是系統放鏡頭和時鐘的那一條（只用到上面 175 點）。iOS 有兩種給法：
    (1) 整個畫面都給網頁，用安全區說右邊有 84 點。 (2) 直接把網頁縮窄 84 點，那一條空著 → 請它照整個螢幕的寬度排，圖示列才放得進去。
+   攤開橫拿、分割時旁邊也有這一條（iOS 用安全區說的才用得到）；手機轉半圈、或分割在左邊時，它在左邊。
    摺疊、攤開、從別的 App 回來時，iOS 會晚一點才給對的尺寸，所以多看幾次；不是外螢幕就還原。iOS 不肯給，圖示列就留在下面。 */
 (function () {
   var W = window, R = document.documentElement, M = document.querySelector('meta[name=viewport]'), BASE = M.content, VV = W.visualViewport, COL = 84, KEY = 'fae_rail';
   var a = 466, b = 678, app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;                      // a×b＝外螢幕整個有多大
-  var PS = W.PS = { duo: false, app: app, shell: false, col: 0, wide: false, can: false, fails: 0, cut: 0, fit: '', pref: '', on: [] };      // shell＝標題列、圖示列固定，只有中間（#pg）在捲；col＝右邊那一條有多寬（0＝沒在用）；wide＝正在請 iOS 照整個螢幕的寬度排；cut＝iOS 少給了多高；fit＝重新量的結果
+  var PS = W.PS = { duo: false, app: app, shell: false, col: 0, left: false, wide: false, can: false, fails: 0, cut: 0, fit: '', pref: '', on: [] };      // shell＝標題列、圖示列固定，只有中間（#pg）在捲；col＝旁邊那一條有多寬（0＝沒在用）；left＝那一條在左邊；wide＝正在請 iOS 照整個螢幕的寬度排；cut＝iOS 少給了多高；fit＝重新量的結果
   /* 捲動：一般手機直拿是整頁在捲；Duo 和橫拿是中間那一塊（#pg）自己在捲 */
   PS.box = function () { return PS.shell ? document.getElementById('pg') : null; };
   PS.y = function () { var e = PS.box(); return e ? e.scrollTop : W.scrollY; };
   PS.to = function (x, y) { var e = PS.box() || W; if (typeof x === 'object') e.scrollTo(x); else e.scrollTo(x, y); };
-  PS.w = function () { return R.clientWidth - PS.col; };
+  PS.w = function () { return R.clientWidth - (PS.left ? 0 : PS.col); };                                                          // 內容的右邊界
   PS.from = function () { var e = PS.box(), q = e && e.getBoundingClientRect(); return e ? { left: q.left - e.scrollLeft, top: q.top - e.scrollTop, right: q.right } : { left: -W.scrollX, top: -W.scrollY, right: R.clientWidth }; };      // 跟著內容捲的小選單，從內容的左上角算位置
   try { PS.pref = localStorage.getItem(KEY) || ''; } catch (e) {}
   PS.save = function (v) { PS.pref = v; try { localStorage.setItem(KEY, v); } catch (e) {} PS.fails = 0; tries = []; look(); again(); };          // ''＝自動、'ok'＝點過、可以用、'off'＝圖示放下面
   function near(x, y, d) { return Math.abs(x - y) <= d; }
   function isDuo() {                                                                                                                 // 先看螢幕大小；螢幕大小被隱私設定遮住時，看網頁的寬度（382 是外螢幕才有的寬度）
     var x = Math.min(screen.width, screen.height), y = Math.max(screen.width, screen.height), ok = x > 400 && y < 1000 && y / x < 1.6; if (ok && y < 900) { a = x; b = y; }
-    return ok || near(W.innerWidth, a - COL, .5) || (app && near(W.innerHeight, 669, 1) && near(W.innerWidth, 867, 1));
+    var s = Math.min(W.innerWidth, W.innerHeight), l = Math.max(W.innerWidth, W.innerHeight);
+    return ok || near(W.innerWidth, a - COL, .5) || (app && /iPhone/.test(navigator.userAgent) && ((near(s, 669, 1) && l > 860 && l < 960) || (near(s, 466, 1) && (near(l, 678, 1) || near(l, 594, 1)))));
   }
   /* 量尺：跟整個畫面一樣高、看不見的一條。它也讓 iOS 知道網頁有到整個畫面那麼高 */
   var ruler = null;
   function measure() {
-    if (!ruler) { ruler = document.createElement('i'); ruler.id = 'duoTall'; ruler.setAttribute('aria-hidden', 'true'); ruler.style.cssText = 'position:absolute;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; R.appendChild(ruler); }
-    var s = getComputedStyle(ruler); return { h: ruler.getBoundingClientRect().height, t: parseFloat(s.paddingTop) || 0, r: parseFloat(s.paddingRight) || 0 };
+    if (!ruler) { ruler = document.createElement('i'); ruler.id = 'duoTall'; ruler.setAttribute('aria-hidden', 'true'); ruler.style.cssText = 'position:absolute;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; R.appendChild(ruler);
+      var w = ruler.appendChild(document.createElement('i')); w.style.cssText = 'display:block;height:1px;width:calc(env(safe-area-inset-left,0px)*2 + env(safe-area-inset-right,0px))'; if (W.ResizeObserver) new ResizeObserver(function () { look(); }).observe(w); }      // 手機轉半圈、分割換邊：網頁大小沒變，只有那一條換到另一邊，看這個才知道
+    var s = getComputedStyle(ruler); return { h: ruler.getBoundingClientRect().height, t: parseFloat(s.paddingTop) || 0, r: parseFloat(s.paddingRight) || 0, l: parseFloat(s.paddingLeft) || 0 };
   }
   function real() { var w = VV ? VV.width * VV.scale : 0; return w > 370 && w < 2000 ? w : 0; }                                       // 真正看得到的寬度（剛從別的 App 回來時可能是亂的，當作不知道）
   function outer() { return near(W.innerWidth, a - COL, 1) && near(W.innerHeight, b, 1); }                                           // (2)：外螢幕直拿，網頁被縮窄
@@ -61,7 +64,7 @@
   }
   function look() {
     if (busy) return;
-    var n = Date.now(), r = 0, w = W.innerWidth; seen = size(); if (!PS.duo && isDuo()) start();
+    var n = Date.now(), r = 0, lf = false, w = W.innerWidth; seen = size(); if (!PS.duo && isDuo()) start();
     var shell = PS.duo ? w <= 1000 : w >= 560 && w <= 1000, st = '';                                                                 // 一般手機：橫拿才用
     if (shell) {
       var m = measure(), pt = w > 640 && w < 700;                                                                // pt＝攤開、直拿：狀態列在上面
@@ -71,16 +74,16 @@
           if (!use) wide(false);
           else if (n - t0 > 600) { if (w < a - 2) { PS.fails++; wide(false); } else if (!still()) wide(false); }                      // 剛改的半秒，尺寸還沒到，先不判斷。改了沒用＝iOS 不肯給，三次就算了
         } else if (use && outer()) { tries = tries.filter(function (t) { return n - t < 15000; }); if (tries.length > 4) PS.fails = 3; else wide(true); }
-        var sys = !PS.wide && m.r >= 60 && W.innerHeight >= 600;                                                                      // (1)：系統用安全區給的
-        PS.can = PS.wide || sys || outer(); if (use) r = PS.wide ? (W.innerWidth > a - 2 ? COL : 0) : sys ? m.r : 0;
+        var sys = !PS.wide && W.innerHeight >= 600 ? Math.max(m.r, m.l) : 0; if (sys < 60) sys = 0;                                  // (1)：系統用安全區給的
+        PS.can = PS.wide || !!sys || outer(); if (use) r = PS.wide ? (W.innerWidth > a - 2 ? COL : 0) : sys; lf = !!sys && m.l > m.r;
         st = (!pt ? 0 : m.t >= 40 ? m.t : W.innerHeight > 935 ? 82 : 0) + 'px';                                                      // 上面要讓給狀態列多少：只有攤開直拿才有；轉方向後 iOS 可能還報 0，網頁有整個畫面那麼高就自己留
       }
       PS.cut = short(m); if (!PS.cut) miss = 0;
     } else { PS.cut = 0; PS.can = false; }
-    if ((r !== PS.col || shell !== PS.shell) && PS.before) PS.before();
-    PS.col = r; PS.shell = shell; R.classList.toggle('shell', shell); R.classList.toggle('duo-col', r > 0); R.classList.toggle('duo-can', PS.can); R.style.setProperty('--col', r + 'px');
+    if ((r !== PS.col || shell !== PS.shell || lf !== PS.left) && PS.before) PS.before();
+    PS.col = r; PS.left = lf; PS.shell = shell; R.classList.toggle('shell', shell); R.classList.toggle('duo-col', r > 0); R.classList.toggle('col-l', r > 0 && lf); R.classList.toggle('duo-can', PS.can); R.style.setProperty('--col', r + 'px');
     if (st) R.style.setProperty('--st', st); else R.style.removeProperty('--st');
-    var now = R.clientWidth + '|' + r + shell, first = !last; if (now !== last) { last = now; if (!first) PS.on.forEach(function (f) { f(); }); }
+    var now = R.clientWidth + '|' + r + shell + lf, first = !last; if (now !== last) { last = now; if (!first) PS.on.forEach(function (f) { f(); }); }
     if (PS.cut && miss < 2 && lost < 4 && !typing() && !document.hidden) refit();
   }
   function again() { times.forEach(clearTimeout); times = [60, 250, 650, 1200].map(function (t) { return setTimeout(look, t); }); }
@@ -1284,15 +1287,17 @@ html.phone .hub-ch,html.phone .hub-tl,html.phone .hub-ppl,html.phone .hub-rel{pa
 html.phone .hub-ppl td.top,html.phone .hub-ppl th.top{display:none}
 html.phone #hubMapBack{padding:0;align-items:flex-end} html.phone #hubMapBack .om{width:100%;max-height:94vh;border-radius:16px 16px 0 0}
 html.phone .hubm-row{grid-template-columns:minmax(0,1fr) 9em 3em} html.phone .hubm-row .n{display:none} html.phone .hubm-row select{font-size:16px}
-/* ═══ 手機：Face ID 鎖、匯出 JSON ═══ */
-#phLock{position:fixed;inset:0;z-index:9999;background:var(--bg,#1c1c1e);display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top))}
+/* ═══ 手機：上鎖、匯出 JSON ═══ */
+#phLock{position:fixed;inset:0;z-index:9999;background:var(--bg,#1c1c1e);display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:24px;padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 #phLock[hidden]{display:none}
-.lk-box{width:100%;max-width:340px;text-align:center;color:var(--ink)}
+.lk-box{width:100%;max-width:340px;margin:auto;text-align:center;color:var(--ink)}
+.lk-note{flex:0 0 auto;margin:10px 0 0;max-width:420px;text-align:center;font-size:12.5px;line-height:1.6;color:var(--muted)}
 .lk-ic{width:84px;height:84px;margin:0 auto 18px;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .lk-ic img{width:100%;height:100%;display:block}
 .lk-box h2{margin:0 0 6px;font-size:22px}
 .lk-box p{margin:0 0 20px;font-size:14px;line-height:1.6;color:var(--muted)}
-.lk-btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font:700 17px var(--sans);background:var(--grad);color:var(--on-grad);cursor:pointer}
+.lk-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:none;border-radius:14px;padding:15px;font:700 17px var(--sans);background:var(--grad);color:var(--on-grad);cursor:pointer}
+.lk-btn svg{width:25px;height:25px;flex:0 0 auto}
 .lk-link{display:inline-block;margin-top:14px;border:none;background:none;color:var(--muted);font:14px var(--sans);text-decoration:underline;cursor:pointer}
 .lk-err{min-height:20px;margin-top:12px;font-size:13px;color:var(--danger,#e5484d)}
 /* ═══ 手機：左右滑換分頁 ═══ */
@@ -1326,9 +1331,9 @@ html.duo :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),te
 /* 攤開直拿：時鐘那一截也是深色 */
 html.duo.shell:not(.duo-col) body::before{content:'';position:absolute;left:0;right:0;top:0;height:var(--st);background:#1C1C1E;z-index:49;pointer-events:none}
 
-/* ── 分頁圖示在右邊那一條（鏡頭、時鐘下面）；下面不再佔一排 ── */
+/* ── 分頁圖示在旁邊那一條（鏡頭、時鐘下面）；下面不再佔一排。平常在右邊；手機轉半圈、分割在左邊時在左邊（col-l） ── */
 html.duo-col{--sr:0px;touch-action:pan-y} html.phone.duo-col body,html.phone.duo-col body:has(#dash[hidden]){--barH:0px;--pb:var(--sb);touch-action:pan-y}
-html.phone.duo-col .side{top:0;bottom:0;right:0;left:auto;width:var(--col);height:auto;background:#1C1C1E;border:none;padding:0 5px 16px;flex-direction:column;justify-content:flex-end;overflow:hidden}
+html.phone.duo-col .side{top:0;bottom:0;right:0;left:auto;width:var(--col);height:auto;background:#1C1C1E;border:none;padding:0 5px 20px;flex-direction:column;justify-content:flex-end;overflow:hidden}      /* 下面留 20：角落是圓的，太低會被切到 */
 html.phone.duo-col .side-nav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;flex:0 0 auto;flex-direction:column;gap:0;background:#2C2C2E;border-radius:23px;padding:5px 4px}
 html.phone.duo-col .side-nav button{flex:0 0 37px;height:37px;flex-direction:row;justify-content:flex-start;gap:5px;padding:0 0 0 7px;border-radius:18px;color:#C4C4C9;overflow:visible;-webkit-tap-highlight-color:transparent}
 html.phone.duo-col .side-nav button svg{width:18px;height:18px}
@@ -1344,6 +1349,10 @@ html.duo-col body:has(:is(.modal-back,#attView,#bigEdBack,#ofLookModal,#phLock):
 /* 第一次用右邊那一條：請他點一下試試 */
 html.duo-col #duoAsk:not([hidden]){display:block;position:absolute;z-index:46;left:12px;right:calc(var(--col) + 12px);bottom:16px;background:var(--surface);border:1px solid var(--accent);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.28);font:14px/1.55 var(--sans);color:var(--ink)}
 #duoAsk b{display:block;font-size:15px} #duoAsk button{margin-top:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:7px 12px;font:13px var(--sans)}
+/* 那一條在左邊 */
+html.duo-col.col-l{--sl:0px;--sr:env(safe-area-inset-right,0px)} html.duo-col.col-l #app{left:var(--col);right:var(--sr)} html.phone.duo-col.col-l .side{left:0;right:auto}
+html.duo-col.col-l :is(.modal-back,#bigEdBack,#attView,#phLock,#ofLookModal){left:var(--col);right:0} html.duo-col.col-l #rmStack{right:12px}
+html.phone.duo-col.col-l #btToast{left:calc(50% + var(--col) / 2)} html.duo-col.col-l #duoAsk:not([hidden]){left:calc(var(--col) + 12px);right:12px}
 body:has(#phLock:not([hidden])) #duoAsk,body:has(.modal-back:not([hidden])) #duoAsk,body:has(#dash[hidden]) #duoAsk{display:none!important}
 html.duo-can #phRail:not([hidden]){display:inline-block} body:has(#dash[hidden]) #phRail{display:none!important}
 
@@ -1378,7 +1387,7 @@ html.duo-can #phRail:not([hidden]){display:inline-block} body:has(#dash[hidden])
   html.phone .modal,html.phone .om{width:min(720px,100%)!important;border-radius:18px!important;padding-bottom:14px;max-height:100%!important}
   html.phone .side-nav button .lbl{font-size:11px}
 }
-@media (min-width:860px) and (max-width:955px) and (min-height:560px){ html.duo{--foldL:calc(475.5px - 8.5px - 12px - var(--rail));--foldM:calc(475.5px - 7.5px - 12px - 19px - var(--rail))} html.duo.duo-col{--rail:0px} }
+@media (min-width:860px) and (max-width:955px) and (min-height:560px){ html.duo{--foldL:calc(475.5px - 8.5px - 12px - var(--rail));--foldM:calc(475.5px - 7.5px - 12px - 19px - var(--rail))} html.duo.duo-col{--rail:0px} html.duo.duo-col.col-l{--rail:var(--col)} }
 
 /* ── 矮的畫面（Duo 外螢幕、分割）：說明和篩選收成一行，先看到內容 ── */
 @media (max-height:700px) and (max-width:1000px){
@@ -1391,6 +1400,11 @@ html.duo-can #phRail:not([hidden]){display:inline-block} body:has(#dash[hidden])
   html.phone #sayIn::placeholder{font-size:14.5px}
   html.phone .bt-step:has(.bt-common){display:block} html.phone .bt-step:has(.bt-common)>.bt-no{display:block;padding:0 0 6px!important}
 }
+
+/* ── 螢幕圓角：Duo 內螢幕四個角都是 55 點；外螢幕開口那一側 59 點、摺痕那一側 8 點。貼著角落的標題、按鈕、圖示往裡面收，才不會被圓角切到 ── */
+@media (min-width:860px) and (max-width:1000px) and (min-height:560px){ html.phone.duo.duo-col:not(.col-l) .hd-in{padding-left:18px} html.phone.duo.duo-col.col-l .hd-in::after{content:'';flex:0 0 12px} html.phone.duo.shell:not(.duo-col) .side{padding-top:calc(20px + var(--st,0px));padding-left:8px} html.phone.duo.shell .hd-in .btn{padding-left:8px;padding-right:8px} }
+@media (min-width:761px) and (max-width:1000px),(max-height:500px) and (min-width:560px) and (max-width:1000px){ html.phone.duo.shell:not(.duo-col) .hd-in::after{content:'';flex:0 0 18px} }
+@media (max-height:500px) and (min-width:560px) and (max-width:1000px){ html.phone.duo.shell:not(.duo-col) .side{padding-top:14px;padding-bottom:calc(8px + env(safe-area-inset-bottom))} html.phone.duo.shell:not(.duo-col) .side-nav button{min-height:28px} }
 </style>
 <script>
 try{ var t = localStorage.getItem('fae_theme'); document.documentElement.dataset.theme = (t === 'dark' ? 'dark' : 'light');
@@ -1401,8 +1415,8 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <body>
 
 <aside class="side" id="side" aria-label="主選單">
-  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.6 手機（12/26）</small></div></div>
-  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.6 手機（12/26）</div>
+  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.7 手機（12/26）</small></div></div>
+  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.7 手機（12/26）</div>
   <div class="side-label">主選單</div>
   <nav class="side-nav" id="tabBar" role="tablist" aria-label="區塊分頁">
     <button type="button" role="tab" data-go="quick" title="快速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span class="lbl">快速</span><span class="tb-n" id="tbnQuick"></span></button>
@@ -1426,7 +1440,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <div id="app">
 <header>
   <div class="hd-in">
-    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.6 手機（12/26）</small></div>
+    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.7 手機（12/26）</small></div>
     <div class="hd-page"><h1 id="pageTitle">調度</h1><div class="hd-file" id="fileMeta"></div></div>
     <div class="hd-spacer"></div>
     <button class="btn ghost" id="btnUndo" hidden title="上一步（Ctrl+Z）：復原上一個動作">↶ 上一步</button>
@@ -1440,9 +1454,9 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
     <button class="btn" id="btnPhSync" title="和公司電腦同步（兩步）">🔄 同步<span class="ph-n" hidden></span></button>
     <button class="btn ghost" id="phSopHd" onclick="sopOpen()">SOP</button>
     <button class="btn ghost" id="phExport" onclick="phExport()" title="匯出整份資料成 json，存到「檔案」App">匯出 JSON</button>
-    <button class="btn ghost" id="phLockBtn" onclick="phLockNow()" title="現在上鎖（Face ID）" aria-label="上鎖">🔒</button>
+    <button class="btn ghost" id="phLockBtn" onclick="phLockNow()" title="現在上鎖" aria-label="上鎖">🔒</button>
     <button class="btn ghost" id="phParams" hidden onclick="document.documentElement.classList.toggle('ph-params')" title="拖延天數、Loading 上限、比較期間、顯示設定">期間／設定</button>
-    <button class="btn ghost" id="phRail" hidden title="iPhone Duo 外螢幕：分頁圖示放右邊那一條，或放最下面"></button>
+    <button class="btn ghost" id="phRail" hidden title="iPhone Duo：分頁圖示放在時鐘下面那一條，或放回原來的位置"></button>
     <button class="btn ghost" id="phTheme" onclick="document.getElementById('themeBtn').click()" title="深色／淺色">🌓</button>
     <button class="btn ghost" id="btnReport" hidden>匯出唯讀報表</button>
     <button class="btn ghost" id="btnOpen" hidden title="回到開啟畫面，切換其他資料庫檔或工作資料夾。">開啟…</button>
@@ -1775,7 +1789,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
   </div>
 </main>
 <footer>
-  <span class="imp">FAE Loading Dashboard v10.6 手機（12/26） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
+  <span class="imp">FAE Loading Dashboard v10.7 手機（12/26） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
   <span>計算規則與 Excel v8 公式對齊：Loading = High 3（可逐案改分） / Medium 2 / Low 1，僅 Not started / In progress / Waiting 計入</span>
   <span>所有資料僅於本機瀏覽器處理</span>
 </footer>
@@ -2078,14 +2092,14 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
   <div class="lk-ic"><img src="icon-180.png" alt=""></div>
   <h2>FAE Loading</h2>
   <p id="lkMsg">已上鎖</p>
-  <button type="button" class="lk-btn" id="lkGo">用 Face ID 解鎖</button>
+  <button type="button" class="lk-btn" id="lkGo">解鎖</button>
   <div class="lk-err" id="lkErr"></div>
   <button type="button" class="lk-link" id="lkAlt" hidden></button>
-</div></div>
+</div><p class="lk-note" id="lkNote"></p></div>
 <div class="modal-back" id="wlBack" hidden><div class="om" id="wlBox" role="dialog" aria-modal="true" aria-label="Work List 週報 PPTX"></div></div>
 <div class="modal-back" id="phsBack" hidden><div class="om" id="phsBox" role="dialog" aria-modal="true" aria-label="同步"></div></div>
 <div id="btToast" hidden></div>
-<div id="duoAsk" hidden><b>分頁圖示移到右邊了 →</b>點一下右邊的圖示，可以換頁就好了。<br><button type="button" data-rail="off">看不到或點不動，放回下面</button></div>
+<div id="duoAsk" hidden><b>分頁圖示移到時鐘下面了</b>點一下那邊的圖示，可以換頁就好了。<br><button type="button" data-rail="off">看不到或點不動，換回原來的位置</button></div>
 
 <div class="modal-back" id="repBack" hidden>
   <div class="modal" role="dialog" aria-modal="true">
@@ -6512,7 +6526,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.cl
   };
   for (const badge of Object.values(AGENT_BADGES)) {
     badge.image = new Image();
-    badge.image.src = badge.logo;
   }
   const PANTS = ['#34405a', '#2c2c34', '#4a3f35', '#3b4a3f'];
   const PANEL = ['#7d93c4', '#d98b6a', '#7fb08a', '#c9a24c'];
@@ -11035,9 +11048,10 @@ function hubWdText(emp, a, b){
   setInterval(hubPoll, 10000);
   hubRead(true); }
 
-/* ═══ 手機：Face ID 鎖 ═══
-   用 iPhone 的通行密鑰（WebAuthn，只在這支手機上驗證，沒有伺服器）。每次打開、每次從別的 App 回來都要驗證。
-   這是「打開要驗證」的鎖，資料本身由 iPhone 的系統加密保護。 */
+/* ═══ 手機：上鎖（Touch ID／Face ID） ═══
+   用 iPhone 的通行密鑰（WebAuthn，只在這支手機上驗證，沒有伺服器，驗證結果也不送出去）。每次打開、每次從別的 App 回來都要驗證。
+   這是「打開要驗證」的鎖，資料本身由 iPhone 的系統加密保護。
+   iOS 跳出來的那張「登入 github.io」是系統畫的，字改不了：網頁只能給鎖的名字，github.io 是這個 App 的網址。 */
 const LK_KEY = 'fae_lock';
 const lkCfg = () => { try { return JSON.parse(localStorage.getItem(LK_KEY) || 'null'); } catch (_) { return null; } };
 const lkSet = v => { try { localStorage.setItem(LK_KEY, JSON.stringify(v)); } catch (_) {} };
@@ -11045,18 +11059,30 @@ const lkB64 = buf => { let s = ''; for (const b of new Uint8Array(buf)) s += Str
 const lkBuf = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 const lkRand = n => crypto.getRandomValues(new Uint8Array(n));
 let LK_BUSY = false;
+/* iOS 只告訴網頁「有沒有」，不說是指紋還是臉。看手機的形狀：iPhone Duo 和有 Home 鍵的（螢幕比較短）是 Touch ID，長螢幕的是 Face ID；認不出來（iPad、電腦）就只寫「解鎖」 */
+function lkBio(){
+  if (window.PS && PS.duo) return 'Touch ID'; if (!/iPhone/.test(navigator.userAgent)) return '';
+  return Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height) > 1.95 ? 'Face ID' : 'Touch ID';
+}
+const LK_PIC = {
+  'Touch ID': '<path d="M5 15.4v-3.6a7 7 0 0 1 12.2-4.7M18.9 10.4c.1.5.1.9.1 1.4v1.6c0 1.7-.1 3.1-.4 4.5M8.4 18.9c.4-1.6.5-3 .5-4.8v-2.3a3.1 3.1 0 0 1 6.2 0v2.6c0 2.2-.2 4.1-.8 6M12 11.8v2.7c0 2.5-.3 4.5-1 6.5"/>',
+  'Face ID': '<circle cx="12" cy="12" r="9"/><path d="M8.9 9.4v1.4M15.1 9.4v1.4M8.6 14.6c.9 1 2 1.6 3.4 1.6s2.5-.6 3.4-1.6"/>',
+  '': '<rect x="5.2" y="10.6" width="13.6" height="9.8" rx="2.6"/><path d="M8.2 10.6V8a3.8 3.8 0 0 1 7.6 0v2.6"/>' };
+function lkGoText(t){ $('#lkGo').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LK_PIC[lkBio()]}</svg><span>${t}</span>`; }
 function lkShow(){
   const c = lkCfg(); if (c && c.off) return;
   const el = $('#phLock'); el.hidden = false; $('#lkErr').textContent = '';
-  if (c && c.id){ $('#lkMsg').textContent = '已上鎖'; $('#lkGo').textContent = '用 Face ID 解鎖'; $('#lkAlt').hidden = true; }
-  else { $('#lkMsg').innerHTML = '第一次使用：建立一把只在這支手機上的 Face ID 鎖。<br>之後每次打開、每次從別的 App 回來，都要 Face ID 才看得到內容。';
-    $('#lkGo').textContent = '建立 Face ID 鎖'; $('#lkAlt').textContent = '先不要上鎖'; $('#lkAlt').hidden = false; }
+  const bio = lkBio(), host = location.hostname.split('.').slice(-2).join('.');
+  if (c && c.id){ $('#lkMsg').textContent = '已上鎖'; lkGoText(bio ? `用 ${bio} 解鎖` : '解鎖'); $('#lkAlt').hidden = true; }
+  else { $('#lkMsg').innerHTML = `第一次使用：先設定上鎖。<br>之後每次打開、每次從別的 App 回來，都要${bio ? ' ' + bio + ' ' : '解鎖'}才看得到內容。`;
+    lkGoText(bio ? `用 ${bio} 上鎖` : '設定上鎖'); $('#lkAlt').textContent = '先不要上鎖'; $('#lkAlt').hidden = false; }
+  $('#lkNote').innerHTML = `iOS 會寫「登入 ${host}」：那只是這個 App 的網址。<br>驗證只在手機上做，不會登入 GitHub，也不會上傳資料。`;
 }
 function lkHide(){ $('#phLock').hidden = true; }
 async function lkSupported(){
   try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (_) { return false; }
 }
-function lkUV(authData){ const f = new Uint8Array(authData)[32]; return (f & 0x04) !== 0; }      // 有沒有真的做了 Face ID／密碼驗證
+function lkUV(authData){ const f = new Uint8Array(authData)[32]; return (f & 0x04) !== 0; }      // 有沒有真的做了指紋／臉／密碼驗證
 async function lkCreate(){
   const cred = await navigator.credentials.create({ publicKey: {
     rp: { name: 'FAE Loading', id: location.hostname }, user: { id: lkRand(16), name: 'FAE Loading', displayName: 'FAE Loading' },
@@ -11068,12 +11094,12 @@ async function lkVerify(){
   const c = lkCfg();
   const a = await navigator.credentials.get({ publicKey: { challenge: lkRand(32), rpId: location.hostname, userVerification: 'required', timeout: 60000,
     allowCredentials: [{ type: 'public-key', id: lkBuf(c.id), transports: ['internal'] }] } });
-  if (!a || !a.response || !lkUV(a.response.authenticatorData)) throw new Error('沒有完成 Face ID 驗證');
+  if (!a || !a.response || !lkUV(a.response.authenticatorData)) throw new Error('沒有完成驗證');
 }
 $('#lkGo').addEventListener('click', async () => {
   if (LK_BUSY) return; LK_BUSY = true; $('#lkErr').textContent = '';
   try {
-    if (!(await lkSupported())){ $('#lkErr').textContent = '這個瀏覽器不支援 Face ID 鎖（要從主畫面的 FAE Loading 打開）。'; $('#lkAlt').textContent = '先不要上鎖'; $('#lkAlt').hidden = false; return; }
+    if (!(await lkSupported())){ $('#lkErr').textContent = '這個瀏覽器不能上鎖（要從主畫面的 FAE Loading 打開）。'; $('#lkAlt').textContent = '先不要上鎖'; $('#lkAlt').hidden = false; return; }
     const c = lkCfg();
     if (c && c.id) await lkVerify(); else await lkCreate();
     lkHide();
@@ -11084,13 +11110,13 @@ $('#lkGo').addEventListener('click', async () => {
 });
 $('#lkAlt').addEventListener('click', async () => {
   const c = lkCfg();
-  if (c && c.id){                                         // 重新建立：建立時 iPhone 也會要求 Face ID／手機密碼
+  if (c && c.id){                                         // 重新建立：建立時 iPhone 也會要求指紋／臉／手機密碼
     if (LK_BUSY) return; LK_BUSY = true; $('#lkErr').textContent = '';
     try { await lkCreate(); lkHide(); } catch (e){ $('#lkErr').textContent = '沒有成功，再試一次。'; } finally { LK_BUSY = false; } return;
   }
-  lkSet({ off: true }); lkHide(); btToast('沒有上鎖。之後可以按上面的「🔒」開啟 Face ID 鎖。');
+  lkSet({ off: true }); lkHide(); btToast('沒有上鎖。之後要上鎖，按最上面那排的「🔒」。');
 });
-/* 自動叫 Face ID：iPhone 每次載入頁面只給一次「不用點」的機會，所以從別的 App 回來時重新載入一次，
+/* 自動叫指紋／臉：iPhone 每次載入頁面只給一次「不用點」的機會，所以從別的 App 回來時重新載入一次，
    載入前記下停在哪（分頁、同步畫面、選的人、會議），載回來還原。叫不出來就留著按鈕。 */
 const LK_UI = 'fae_lock_ui';
 function lkLocked(){ const c = lkCfg(); return !!(c && c.id); }
@@ -11112,7 +11138,7 @@ function lkRestore(){
   if (ui.phs && typeof phOpen === 'function') phOpen();
   setTimeout(() => PS.to(0, ui.y || 0), 50);
 }
-async function lkAuto(){                                  // 打開就自動叫 Face ID（不用點）
+async function lkAuto(){                                  // 打開就自動叫（不用點）
   if (!lkLocked() || LK_BUSY || $('#phLock').hidden) return;
   LK_BUSY = true;
   try { if (await lkSupported()){ await lkVerify(); lkHide(); } } catch (_) { /* 叫不出來或取消：留著按鈕 */ } finally { LK_BUSY = false; }
@@ -11222,7 +11248,7 @@ hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 
   document.addEventListener('touchstart', e => {
     if (e.touches.length > 1){ stop(); return; }
     settle();                                                     // 上一次還沒滑完就再滑：先換好，接著滑
-    S = null; const el = e.target.closest ? e.target : document.documentElement, t = e.touches[0], f = document.activeElement, r = side.getBoundingClientRect(), onBar = t.clientX >= r.left && t.clientX < r.right && t.clientY >= r.top && t.clientY < r.bottom, strip = window.PS && PS.col && t.clientX >= PS.w();      // strip＝從外螢幕右邊那一條開始往左滑：也是換分頁
+    S = null; const el = e.target.closest ? e.target : document.documentElement, t = e.touches[0], f = document.activeElement, r = side.getBoundingClientRect(), onBar = t.clientX >= r.left && t.clientX < r.right && t.clientY >= r.top && t.clientY < r.bottom, strip = window.PS && PS.col && (PS.left ? t.clientX < PS.col : t.clientX >= PS.w());      // strip＝從旁邊放圖示的那一條開始滑：也是換分頁
     if (!DATA || $('#dash').hidden || (strip ? over() : onBar) || el.closest('header,.modal-back,#phLock,#btToast,#rmStack,#attView,#bigEdBack,#ofLookModal,.rangepop,.params,input[type=range]')) return;
     if (f === el && el.matches('input,textarea,select')) return;                                             // 正在打字：左右移的是游標
     if (picking()) return;
@@ -11262,10 +11288,11 @@ hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 
   const typing = () => { const f = document.activeElement; return !!(f && f.matches('input,textarea,select')); };
   const OPEN = '.modal-back:not([hidden]),#phLock:not([hidden]),#attView:not([hidden]),#bigEdBack:not([hidden]),#ofLookModal:not([hidden])';
 
-  /* ── 右邊那一條的點按：iOS 不一定會把那裡的「點」算給按鈕，所以自己看手指在哪個圖示上。按著上下滑也可以，放手在哪個就去哪個 ── */
+  /* ── 旁邊那一條的點按：iOS 不一定會把那裡的「點」算給按鈕，所以自己看手指在哪個圖示上。按著上下滑也可以，放手在哪個就去哪個 ── */
   let T = null;
-  const at = (x, y) => PS.col && x >= innerWidth - PS.col - 4 && [...bar.children].find(b => { const r = b.getBoundingClientRect(); return y >= r.top && y < r.bottom; }) || null;
-  const clock = (x, y) => PS.col && x >= innerWidth - PS.col && y < bar.getBoundingClientRect().top - 6;
+  const inCol = (x, more) => PS.col && (PS.left ? x < PS.col + more : x >= innerWidth - PS.col - more);      // 手機轉半圈、分割在左邊時，那一條在左邊
+  const at = (x, y) => inCol(x, 4) && [...bar.children].find(b => { const r = b.getBoundingClientRect(); return y >= r.top && y < r.bottom; }) || null;
+  const clock = (x, y) => inCol(x, 0) && y < bar.getBoundingClientRect().top - 6;
   const hot = b => { for (const x of bar.children) x.classList.toggle('hot', x === b); };
   const drop = () => { if (T){ T = null; hot(null); } };
   addEventListener('touchstart', e => {
@@ -11273,7 +11300,7 @@ hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 
     const t = e.touches[0], b = at(t.clientX, t.clientY); if (b || clock(t.clientX, t.clientY)){ T = { b, x: t.clientX, y: t.clientY }; hot(b); }
   }, { capture: true, passive: true });
   addEventListener('touchmove', e => {
-    if (!T) return; const t = e.touches[0]; if (e.touches.length > 1 || T.x - t.clientX > 14){ drop(); return; }      // 往左拉：是換分頁的手勢
+    if (!T) return; const t = e.touches[0]; if (e.touches.length > 1 || (PS.left ? t.clientX - T.x : T.x - t.clientX) > 14){ drop(); return; }      // 往內容那邊拉：是換分頁的手勢
     if (!T.b){ if (Math.abs(t.clientY - T.y) > 14) drop(); return; } const b = at(t.clientX, t.clientY); if (b && b !== T.b){ T.b = b; hot(b); }
   }, { capture: true, passive: true });
   addEventListener('touchend', e => {
@@ -11281,7 +11308,7 @@ hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 
   }, { capture: true, passive: false });
   addEventListener('touchcancel', drop, true);
   bar.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (PS.shell && b && b.dataset.go === CUR_TAB) PS.to({ top: 0, behavior: 'smooth' }); }, true);      // 點現在這一頁的圖示：回到最上面
-  bar.addEventListener('click', () => { if (PS.col && PS.pref !== 'ok'){ PS.save('ok'); btToast('✓ 可以用。要放回下面：最上面那排往左捲，按「圖示放下面」'); show(); } });
+  bar.addEventListener('click', () => { if (PS.col && PS.pref !== 'ok'){ PS.save('ok'); btToast('✓ 可以用。不喜歡放這裡：最上面那排往左捲，按「圖示換位置」'); show(); } });
 
   /* ── 整頁不動，只有中間在捲：手指在不能捲的地方（圖示列、標題列、視窗外面）拖，整個畫面也不會被拉走；真的被推開就推回來 ── */
   let G = null;
@@ -11317,10 +11344,10 @@ hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 
     if (el && el.offsetWidth) PS.to(0, Math.max(0, PS.y() + el.getBoundingClientRect().top - top() - keep.d));
   };
 
-  /* ── 第一次用右邊那一條：請他點一下；點不動就放回下面 ── */
-  const show = () => { ask.hidden = !(PS.col && !PS.pref); rb.textContent = PS.pref === 'off' ? '圖示放右邊' : '圖示放下面'; rb.hidden = !PS.can;
-    if (PS.duo){ let i = $('#duoInfo'); if (!i){ i = document.createElement('span'); i.id = 'duoInfo'; foot.appendChild(i); } i.textContent = `畫面 ${innerWidth}×${innerHeight}｜右邊 ${PS.col}${PS.wide ? '（放寬）' : ''}｜${PS.app ? 'App' : 'Safari'}${PS.pref ? '｜' + PS.pref : ''}${PS.fails ? '｜試過 ' + PS.fails : ''}${PS.cut || PS.fit ? '｜少 ' + PS.cut + '（重新量 ' + (PS.fit || '中') + '）' : ''}`; } };
-  const rail = v => { const y = PS.y(); PS.save(v); PS.to(0, y); show(); btToast(v === 'off' ? '圖示放回下面了' : '圖示放到右邊了'); };
+  /* ── 第一次用旁邊那一條：請他點一下；點不動就放回下面 ── */
+  const show = () => { ask.hidden = !(PS.col && !PS.pref); rb.textContent = '圖示換位置'; rb.hidden = !PS.can;
+    if (PS.duo){ let i = $('#duoInfo'); if (!i){ i = document.createElement('span'); i.id = 'duoInfo'; foot.appendChild(i); } i.textContent = `畫面 ${innerWidth}×${innerHeight}｜${PS.left ? '左' : '右'}邊 ${PS.col}${PS.wide ? '（放寬）' : ''}｜${PS.app ? 'App' : 'Safari'}${PS.pref ? '｜' + PS.pref : ''}${PS.fails ? '｜試過 ' + PS.fails : ''}${PS.cut || PS.fit ? '｜少 ' + PS.cut + '（重新量 ' + (PS.fit || '中') + '）' : ''}`; } };
+  const rail = v => { const y = PS.y(); PS.save(v); PS.to(0, y); show(); btToast(v === 'off' ? '圖示換位置了' : '圖示放到時鐘下面了'); };
   ask.addEventListener('click', e => { if (e.target.closest('[data-rail]')) rail('off'); });
   rb.addEventListener('click', () => rail(PS.pref === 'off' ? '' : 'off'));
 
