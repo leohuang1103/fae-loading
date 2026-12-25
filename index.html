@@ -12,19 +12,20 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <script>document.documentElement.classList.add("phone")</script>
 <script>
-/* 依畫面大小換版面（iPhone Duo）：自動認現在是哪個畫面，摺起來、攤開、分割都會跟著換；別的手機這段只是量一下，什麼都不改。
+/* 依畫面大小換版面（iPhone Duo）：自動認現在是哪個畫面，摺起來、攤開、轉方向、分割都會跟著換；一般手機直拿時這段只是量一下，什麼都不改。
    外螢幕直拿時，右邊 84 點是系統放鏡頭和時鐘的那一條（只用到上面 175 點）。iOS 有兩種給法：
    (1) 整個畫面都給網頁，用安全區說右邊有 84 點。 (2) 直接把網頁縮窄 84 點，那一條空著 → 請它照整個螢幕的寬度排，圖示列才放得進去。
    摺疊、攤開、從別的 App 回來時，iOS 會晚一點才給對的尺寸，所以多看幾次；不是外螢幕就還原。iOS 不肯給，圖示列就留在下面。 */
 (function () {
   var W = window, R = document.documentElement, M = document.querySelector('meta[name=viewport]'), BASE = M.content, VV = W.visualViewport, COL = 84, KEY = 'fae_rail';
   var a = 466, b = 678, app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;                      // a×b＝外螢幕整個有多大
-  var PS = W.PS = { duo: false, app: app, col: 0, wide: false, can: false, fails: 0, pref: '', on: [] };      // col＝右邊那一條有多寬（0＝沒在用）；wide＝正在請 iOS 照整個螢幕的寬度排
-  /* 捲動：平常是整頁在捲；圖示列放右邊時，是左邊那一塊（#app）自己在捲 */
-  PS.box = function () { return PS.col && document.getElementById('app'); };
+  var PS = W.PS = { duo: false, app: app, shell: false, col: 0, wide: false, can: false, fails: 0, cut: 0, fit: '', pref: '', on: [] };      // shell＝標題列、圖示列固定，只有中間（#pg）在捲；col＝右邊那一條有多寬（0＝沒在用）；wide＝正在請 iOS 照整個螢幕的寬度排；cut＝iOS 少給了多高；fit＝重新量的結果
+  /* 捲動：一般手機直拿是整頁在捲；Duo 和橫拿是中間那一塊（#pg）自己在捲 */
+  PS.box = function () { return PS.shell ? document.getElementById('pg') : null; };
   PS.y = function () { var e = PS.box(); return e ? e.scrollTop : W.scrollY; };
   PS.to = function (x, y) { var e = PS.box() || W; if (typeof x === 'object') e.scrollTo(x); else e.scrollTo(x, y); };
   PS.w = function () { return R.clientWidth - PS.col; };
+  PS.from = function () { var e = PS.box(), q = e && e.getBoundingClientRect(); return e ? { left: q.left - e.scrollLeft, top: q.top - e.scrollTop, right: q.right } : { left: -W.scrollX, top: -W.scrollY, right: R.clientWidth }; };      // 跟著內容捲的小選單，從內容的左上角算位置
   try { PS.pref = localStorage.getItem(KEY) || ''; } catch (e) {}
   PS.save = function (v) { PS.pref = v; try { localStorage.setItem(KEY, v); } catch (e) {} PS.fails = 0; tries = []; look(); again(); };          // ''＝自動、'ok'＝點過、可以用、'off'＝圖示放下面
   function near(x, y, d) { return Math.abs(x - y) <= d; }
@@ -32,42 +33,73 @@
     var x = Math.min(screen.width, screen.height), y = Math.max(screen.width, screen.height), ok = x > 400 && y < 1000 && y / x < 1.6; if (ok && y < 900) { a = x; b = y; }
     return ok || near(W.innerWidth, a - COL, .5) || (app && near(W.innerHeight, 669, 1) && near(W.innerWidth, 867, 1));
   }
-  function inset() { var p = document.createElement('i'); p.style.cssText = 'position:absolute;visibility:hidden;width:env(safe-area-inset-right,0px)'; R.appendChild(p); var w = p.getBoundingClientRect().width; p.remove(); return w; }
+  /* 量尺：跟整個畫面一樣高、看不見的一條。它也讓 iOS 知道網頁有到整個畫面那麼高 */
+  var ruler = null;
+  function measure() {
+    if (!ruler) { ruler = document.createElement('i'); ruler.id = 'duoTall'; ruler.setAttribute('aria-hidden', 'true'); ruler.style.cssText = 'position:absolute;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; R.appendChild(ruler); }
+    var s = getComputedStyle(ruler); return { h: ruler.getBoundingClientRect().height, t: parseFloat(s.paddingTop) || 0, r: parseFloat(s.paddingRight) || 0 };
+  }
   function real() { var w = VV ? VV.width * VV.scale : 0; return w > 370 && w < 2000 ? w : 0; }                                       // 真正看得到的寬度（剛從別的 App 回來時可能是亂的，當作不知道）
   function outer() { return near(W.innerWidth, a - COL, 1) && near(W.innerHeight, b, 1); }                                           // (2)：外螢幕直拿，網頁被縮窄
   function still() { var r = real(); return !r || near(r, a - COL, 3) || near(r, a, 3); }                                            // 放寬以後，網頁的寬高是寫死的，只能看「真正看得到的寬度」
   function typing() { var f = document.activeElement; return f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName); }
   function size() { return W.innerWidth + 'x' + W.innerHeight; }
-  var last = '', seen = '', times = [], t0 = 0, tries = [];
+  var last = '', seen = '', times = [], t0 = 0, tries = [], busy = false, miss = 0, lost = 0, turn = '';
   function wide(on) { PS.wide = on; t0 = Date.now(); if (on) tries.push(t0); M.content = on ? 'width=' + a + ', height=' + b + ', initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover' : BASE; again(); }
+
+  /* ── iOS 的毛病：直拿轉成橫拿、或從別的 App 回來，它還照直拿時的狀態列留位置，網頁少了一截（Duo 是 82 點），標題列就被推下來 ──
+     把 viewport-fit 換掉再換回來，它會重新量一次。試兩次；還是不行就等下一次轉方向或回到 App（標題列和圖示列照樣在網頁的最上面，內容不會露出去） */
+  function short(m) {
+    var up = W.innerHeight > W.innerWidth, d = m.h - W.innerHeight;
+    if (!app || PS.wide || (VV && Math.abs(VV.scale - 1) > .02) || (up && !(PS.duo && m.t >= 40))) return 0;                         // 直拿時狀態列本來就佔著上面，不算少；網頁在狀態列後面、又短一截才算
+    if (PS.duo && W.innerWidth > 860 && near(W.innerHeight, 590, 16)) d = Math.max(d, 669 - W.innerHeight);
+    return d >= 20 && d <= 130 ? Math.round(d) : 0;
+  }
+  function refit() {
+    busy = true; miss++; M.content = BASE.replace('viewport-fit=cover', 'viewport-fit=contain');
+    setTimeout(function () { M.content = BASE; setTimeout(function () { busy = false; var bad = short(measure()); PS.fit = bad ? 'no' : 'ok'; if (!bad) lost = 0; else if (miss > 1) lost++; look(); if (PS.show) PS.show(); }, 420); }, miss > 1 ? 400 : 120);
+  }
   function look() {
-    var n = Date.now(), r = 0; seen = size(); if (!PS.duo && isDuo()) start();
-    if (PS.duo && app) {
-      var use = PS.pref !== 'off' && PS.fails < 3;
-      if (PS.wide) {
-        if (!use) wide(false);
-        else if (n - t0 > 600) { if (W.innerWidth < a - 2) { PS.fails++; wide(false); } else if (!still()) wide(false); }              // 剛改的半秒，尺寸還沒到，先不判斷。改了沒用＝iOS 不肯給，三次就算了
-      } else if (use && outer()) { tries = tries.filter(function (t) { return n - t < 15000; }); if (tries.length > 4) PS.fails = 3; else wide(true); }
-      var i = PS.wide ? 0 : inset(), sys = i >= 60 && W.innerHeight >= 600;                                                         // (1)：系統用安全區給的
-      PS.can = PS.wide || sys || outer(); if (use) r = PS.wide ? (W.innerWidth > a - 2 ? COL : 0) : sys ? i : 0;
-    }
-    if (r !== PS.col && PS.before) PS.before();
-    PS.col = r; R.classList.toggle('duo-col', r > 0); R.classList.toggle('duo-can', PS.can); R.style.setProperty('--col', r + 'px');
-    var now = R.clientWidth + '|' + r; if (now === last) return;
-    var first = !last; last = now; if (!first) PS.on.forEach(function (f) { f(); });
+    if (busy) return;
+    var n = Date.now(), r = 0, w = W.innerWidth; seen = size(); if (!PS.duo && isDuo()) start();
+    var shell = PS.duo ? w <= 1000 : w >= 560 && w <= 1000, st = '';                                                                 // 一般手機：橫拿才用
+    if (shell) {
+      var m = measure(), pt = w > 640 && w < 700;                                                                // pt＝攤開、直拿：狀態列在上面
+      if (PS.duo && app) {
+        var use = PS.pref !== 'off' && PS.fails < 3;
+        if (PS.wide) {
+          if (!use) wide(false);
+          else if (n - t0 > 600) { if (w < a - 2) { PS.fails++; wide(false); } else if (!still()) wide(false); }                      // 剛改的半秒，尺寸還沒到，先不判斷。改了沒用＝iOS 不肯給，三次就算了
+        } else if (use && outer()) { tries = tries.filter(function (t) { return n - t < 15000; }); if (tries.length > 4) PS.fails = 3; else wide(true); }
+        var sys = !PS.wide && m.r >= 60 && W.innerHeight >= 600;                                                                      // (1)：系統用安全區給的
+        PS.can = PS.wide || sys || outer(); if (use) r = PS.wide ? (W.innerWidth > a - 2 ? COL : 0) : sys ? m.r : 0;
+        st = (!pt ? 0 : m.t >= 40 ? m.t : W.innerHeight > 935 ? 82 : 0) + 'px';                                                      // 上面要讓給狀態列多少：只有攤開直拿才有；轉方向後 iOS 可能還報 0，網頁有整個畫面那麼高就自己留
+      }
+      PS.cut = short(m); if (!PS.cut) miss = 0;
+    } else { PS.cut = 0; PS.can = false; }
+    if ((r !== PS.col || shell !== PS.shell) && PS.before) PS.before();
+    PS.col = r; PS.shell = shell; R.classList.toggle('shell', shell); R.classList.toggle('duo-col', r > 0); R.classList.toggle('duo-can', PS.can); R.style.setProperty('--col', r + 'px');
+    if (st) R.style.setProperty('--st', st); else R.style.removeProperty('--st');
+    var now = R.clientWidth + '|' + r + shell, first = !last; if (now !== last) { last = now; if (!first) PS.on.forEach(function (f) { f(); }); }
+    if (PS.cut && miss < 2 && lost < 4 && !typing() && !document.hidden) refit();
   }
   function again() { times.forEach(clearTimeout); times = [60, 250, 650, 1200].map(function (t) { return setTimeout(look, t); }); }
-  function changed() { if (PS.wide && Date.now() - t0 > 2000 && !typing()) wide(false); look(); if (PS.duo) again(); }                 // 摺疊、攤開的那一下，量到的還是舊的尺寸：先還原，量到對的再決定
+  function changed(e) {                                                                                                              // 摺疊、攤開的那一下，量到的還是舊的尺寸：先還原，量到對的再決定
+    var d = W.innerWidth > W.innerHeight ? 'h' : 'v'; if (d !== turn || (e && e.type === 'orientationchange')) { turn = d; miss = 0; }
+    if (PS.wide && Date.now() - t0 > 2000 && !typing()) wide(false); look(); if (PS.duo || PS.shell) again();
+  }
   function start() {
     PS.duo = true; R.classList.add('duo');
     if (!app) { var s = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (s) s.content = 'black-translucent'; }      // 「加入主畫面」的當下才讀得到：這個樣式，系統列後面才歸網頁畫
     if (VV) VV.addEventListener('resize', look);
-    ['visibilitychange', 'pageshow'].forEach(function (e) { (e === 'pageshow' ? W : document).addEventListener(e, function () { if (!document.hidden) { PS.fails = 0; tries = []; look(); again(); } }); });
     setInterval(function () { if (!document.hidden && (PS.wide || size() !== seen)) look(); }, 1500);                                // 只看這支手機自己的畫面大小，不連網路
     again();
   }
   ['resize', 'orientationchange'].forEach(function (e) { W.addEventListener(e, changed); });
-  look();
+  function back() { if (!document.hidden) { PS.fails = 0; tries = []; miss = 0; if (PS.duo || PS.shell) { look(); again(); } } }
+  W.addEventListener('pageshow', back); document.addEventListener('visibilitychange', back);
+  document.addEventListener('focusout', function () { if (PS.cut) setTimeout(look, 500); });                                           // 打字時不重新量，打完再量
+  look(); turn = W.innerWidth > W.innerHeight ? 'h' : 'v';
 })();
 </script>
 <title>FAE Loading</title>
@@ -1271,18 +1303,32 @@ html.phone{overflow-x:hidden;overscroll-behavior-x:none} html.phone body{overscr
 #swPeek .sw-lab i{flex:0 0 auto;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
 #swPeek .sw-lab svg{width:24px;height:24px}
 #swPeek.go .sw-lab{color:var(--ink)} #swPeek.go .sw-lab i{background:var(--grad);color:var(--on-grad);border-color:transparent}
-/* ═══════════════ 依畫面大小換版面（iPhone Duo 外螢幕、攤開、分割；一般手機直拿不變） ═══════════════ */
-#app{display:contents}
+/* ═══════════════ 依畫面大小換版面（iPhone Duo 每種拿法、手機橫拿；一般手機直拿不變） ═══════════════ */
+#app,#pg{display:contents}
 #duoAsk,#phRail{display:none}
-/* 系統放時鐘的那一條用的是頁面底色：固定深色，時鐘才看得清楚 */
-html.duo{background:#1C1C1E} html.duo body{background:var(--bg);min-height:100vh;min-height:100lvh}
-html.duo:not(.duo-col) body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#1C1C1E;z-index:49;pointer-events:none}
+html.duo{background:#1C1C1E}                                       /* 網頁沒蓋到的地方（系統放時鐘的那一條）是這個底色：固定深色，時鐘才看得清楚 */
 
-/* ── 分頁圖示在右邊那一條（鏡頭、時鐘下面）；內容自己捲，下面不再佔一排 ── */
-html.duo-col,html.duo-col body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
-html.phone.duo-col body{position:relative;padding:0!important;min-height:0;max-width:none;background:none}
-html.duo-col #app{display:block;position:absolute;left:0;right:var(--col);top:0;bottom:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;background:var(--bg)}
-html.phone.duo-col .side{position:absolute;top:0;bottom:0;right:0;left:auto;width:var(--col);height:auto;background:#1C1C1E;border:none;padding:0 5px 16px;flex-direction:column;justify-content:flex-end;overflow:hidden}
+/* ── 外框：標題列和圖示列固定，只有中間（#pg）自己捲，整頁不動。iOS 把網頁放偏、少給一截時，內容也不會從標題列上面露出來 ── */
+html.shell{--st:env(safe-area-inset-top,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--hdH:0px!important;background:#1C1C1E}
+html.shell,html.shell body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.phone.shell body{position:relative;min-height:0;max-width:none;padding:0!important;background:none;--barH:calc(60px + var(--sb));--barW:0px;--pb:0px}
+html.phone.shell body:has(#dash[hidden]){--barH:0px;--barW:0px;--pb:var(--sb)}
+html.shell #app{display:flex;flex-direction:column;position:absolute;top:0;left:calc(var(--sl) + var(--barW));right:calc(var(--sr) + var(--col,0px));bottom:var(--barH);overflow:hidden;background:var(--bg)}
+html.phone.shell header{position:relative;top:auto;flex:0 0 auto;padding-top:var(--st);touch-action:pan-x}
+html.shell #pg{display:block;position:relative;flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
+html.phone.shell footer{padding-bottom:calc(18px + var(--pb))} html.phone.shell #dash section:last-of-type{margin-bottom:0}
+html.phone.shell .side{position:absolute;touch-action:none;padding-left:calc(4px + var(--sl));padding-right:calc(4px + var(--sr))} html.phone.duo.shell:not(.duo-col) .side{left:var(--sl);right:var(--sr);padding-left:4px;padding-right:4px}      /* 系統那一條在左邊時，圖示列從它旁邊開始 */
+html.shell :is(#rmStack,.rangepop,#swPeek){position:absolute}
+html.shell #phLock{top:var(--st);padding-top:24px}
+@media (max-width:639px){ html.phone.shell :is(.modal,.om){max-height:calc(100% - 40px - var(--st))!important} }
+/* 字小於 16px 的欄位，iOS 點進去會自動放大整頁，外框就跑掉：打字的時候用 16px */
+html.duo :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,select):focus{font-size:16px!important}
+/* 攤開直拿：時鐘那一截也是深色 */
+html.duo.shell:not(.duo-col) body::before{content:'';position:absolute;left:0;right:0;top:0;height:var(--st);background:#1C1C1E;z-index:49;pointer-events:none}
+
+/* ── 分頁圖示在右邊那一條（鏡頭、時鐘下面）；下面不再佔一排 ── */
+html.duo-col{--sr:0px;touch-action:pan-y} html.phone.duo-col body,html.phone.duo-col body:has(#dash[hidden]){--barH:0px;--pb:var(--sb);touch-action:pan-y}
+html.phone.duo-col .side{top:0;bottom:0;right:0;left:auto;width:var(--col);height:auto;background:#1C1C1E;border:none;padding:0 5px 16px;flex-direction:column;justify-content:flex-end;overflow:hidden}
 html.phone.duo-col .side-nav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;flex:0 0 auto;flex-direction:column;gap:0;background:#2C2C2E;border-radius:23px;padding:5px 4px}
 html.phone.duo-col .side-nav button{flex:0 0 37px;height:37px;flex-direction:row;justify-content:flex-start;gap:5px;padding:0 0 0 7px;border-radius:18px;color:#C4C4C9;overflow:visible;-webkit-tap-highlight-color:transparent}
 html.phone.duo-col .side-nav button svg{width:18px;height:18px}
@@ -1290,10 +1336,9 @@ html.phone.duo-col .side-nav button .lbl{font:600 11.5px/1 var(--sans);max-width
 html.phone.duo-col .side-nav button.hot{background:#48484A;color:#fff}
 html.phone.duo-col .side-nav button[aria-selected="true"]{background:var(--grad);color:#1C1C1E;box-shadow:none}
 html.phone.duo-col .side-nav .tb-n{display:none} html.phone.duo-col .side-nav .tb-n:is(.warn,.amb):not(:empty),html.phone.duo-col .side-nav #tbnQuick:not(:empty){display:block;top:-1px;right:0;left:auto;font:700 8.5px/12px var(--mono);padding:0 3px;border-radius:7px;background:#E5484D;color:#fff} html.phone.duo-col .side-nav .tb-n.amb:not(:empty){background:#E0B13A;color:#1C1C1E}
-html.phone.duo-col #dash section:last-of-type{margin-bottom:0} html.phone.duo-col footer{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 /* 視窗、提示、上鎖畫面都只用左邊那一塊 */
 html.duo-col :is(.modal-back,#bigEdBack,#attView,#phLock){position:absolute;right:var(--col)} html.duo-col #ofLookModal{right:var(--col)}
-html.duo-col :is(#rmStack,.rangepop,#swPeek){position:absolute} html.duo-col #rmStack{right:calc(var(--col) + 12px);width:min(340px,calc(100vw - var(--col) - 24px))}
+html.duo-col #rmStack{right:calc(var(--col) + 12px);width:min(340px,calc(100vw - var(--col) - 24px))}
 html.phone.duo-col #btToast{position:absolute;left:calc((100% - var(--col)) / 2);bottom:22px!important;max-width:calc(100% - var(--col) - 28px)}
 html.duo-col body:has(:is(.modal-back,#attView,#bigEdBack,#ofLookModal,#phLock):not([hidden])) .side{pointer-events:none} html.duo-col body:has(:is(.modal-back,#attView,#bigEdBack,#ofLookModal):not([hidden])) .side-nav{opacity:.3} html.duo-col body:has(#phLock:not([hidden])) .side-nav{visibility:hidden}
 /* 第一次用右邊那一條：請他點一下試試 */
@@ -1305,32 +1350,31 @@ html.duo-can #phRail:not([hidden]){display:inline-block} body:has(#dash[hidden])
 /* ── 橫的畫面（攤開橫拿、手機轉橫）：圖示列放左邊，有字 ── */
 @media (min-width:761px) and (max-width:1000px),(max-height:500px) and (min-width:560px) and (max-width:1000px){
   html.phone{--rail:96px}
-  html.phone:not(.duo-col) body:has(#dash:not([hidden])){padding:0 env(safe-area-inset-right) 0 calc(var(--rail) + env(safe-area-inset-left))!important;min-height:100vh}
-  html.phone:not(.duo-col) .side{top:0;bottom:0;left:0;right:auto;width:calc(var(--rail) + env(safe-area-inset-left));height:auto;flex-direction:column;border-top:none;border-right:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 6px calc(8px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));overflow-y:auto;scrollbar-width:none}
+  html.phone.shell:not(.duo-col) body:has(#dash:not([hidden])){--barH:0px;--barW:var(--rail);--pb:var(--sb)}
+  html.phone:not(.duo-col) .side{top:0;bottom:0;left:0;right:auto;width:calc(var(--rail) + env(safe-area-inset-left));height:auto;flex-direction:column;border-top:none;border-right:1px solid var(--line);padding:calc(8px + var(--st,0px)) 6px calc(8px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}
+  html.phone.duo.shell:not(.duo-col) .side{left:var(--sl);right:auto;width:var(--rail);padding-left:6px;padding-right:6px}
   html.phone:not(.duo-col) .side-nav{flex-direction:column;gap:2px;min-height:0}
   html.phone:not(.duo-col) .side-nav button{flex:1 1 0;min-height:33px;max-height:50px;flex-direction:row;justify-content:flex-start;gap:8px;padding:0 0 0 9px;border-radius:12px}
   html.phone:not(.duo-col) .side-nav button .lbl{font:600 13.5px/1 var(--sans);max-width:none;overflow:visible}
   html.phone:not(.duo-col) .side-nav .tb-n{top:3px;right:3px}
   html.phone:not(.duo-col) #btToast{bottom:calc(18px + env(safe-area-inset-bottom))!important}
-  html.phone:not(.duo-col) footer{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 }
-@media (max-height:500px) and (min-width:560px) and (max-width:1000px){ html.phone{--rail:86px} html.phone:not(.duo-col) .side{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))} html.phone:not(.duo-col) .side-nav{gap:0} html.phone:not(.duo-col) .side-nav button .lbl{font-size:12.5px} html.phone:not(.duo-col) .side-nav button{gap:6px} html.phone .hd-in{min-height:42px!important;padding:4px 0!important}
+@media (max-height:500px) and (min-width:560px) and (max-width:1000px){ html.phone{--rail:86px} html.phone:not(.duo-col) .side{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))} html.phone:not(.duo-col) .side-nav{gap:0} html.phone:not(.duo-col) .side-nav button .lbl{font-size:12.5px} html.phone:not(.duo-col) .side-nav button{gap:6px;overflow:visible} html.phone .hd-in{min-height:42px!important;padding:4px 0!important}
   html.phone:not(.duo-col) .side-nav .tb-n{display:none} html.phone:not(.duo-col) .side-nav .tb-n:is(.warn,.amb):not(:empty){display:block;top:-1px;right:-1px;font:700 8.5px/12px var(--mono);padding:0 3px;border-radius:7px} }
 
 /* ── 夠寬（攤開）：左右兩欄。橫拿時欄縫對在摺痕上，字不會跨過去 ── */
-@media (min-width:640px) and (max-width:1000px){
-  html.phone:not(.duo-col) body{overflow-x:clip}
+@media (min-width:640px) and (max-width:1000px) and (min-height:501px),(min-width:800px) and (max-width:1000px){
   html.phone main{padding:12px}
   html.phone .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
   html.phone #dash section.tabsec.ov-row:not([hidden]){grid-template-columns:var(--foldL,minmax(0,1fr)) minmax(0,1fr)!important;column-gap:17px} html.phone .ov-c.wk{grid-column:1/-1}
   html.phone .qk-2{display:grid;grid-template-columns:var(--foldL,minmax(0,1fr)) minmax(0,1fr);column-gap:17px;align-items:start}
-  html.phone .qk-b{position:sticky;top:calc(var(--hdH,49px) + 8px);max-height:calc(100vh - var(--hdH,49px) - 24px - env(safe-area-inset-bottom));max-height:calc(100dvh - var(--hdH,49px) - 24px - env(safe-area-inset-bottom));overflow-y:auto;scrollbar-width:none;min-width:0} html.phone .qk-a{min-width:0}
+  html.phone .qk-b{position:sticky;top:8px;max-height:calc(var(--pgH,100vh) - 16px);overflow-y:auto;scrollbar-width:none;min-width:0} html.phone .qk-a{min-width:0}
   html.phone .qk-row.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)} html.phone .qk-pane{margin-bottom:12px} html.phone .qk-pane .qk-t{-webkit-line-clamp:4} html.phone .qk-pane .qk-ls{max-height:9em;overflow:auto}
   html.phone .wd-grid{columns:2;column-gap:14px}
   html.phone .hub-cards{grid-template-columns:repeat(4,minmax(0,1fr))} html.phone .hub-row:not(:has(.hub-ch)){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   html.phone .mg-wrap{grid-template-columns:minmax(0,1fr);gap:12px} html.phone .mg-list{flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:4px;scrollbar-width:none} html.phone .mg-list::-webkit-scrollbar{display:none} html.phone .mg-grp{display:none} html.phone .mg-it{flex:0 0 auto;max-width:220px}
   html.phone .mg-cols{grid-template-columns:var(--foldM,minmax(0,1fr)) minmax(0,1fr);gap:15px} html.phone .mg-col.prev,html.phone .mg-col.now{order:0} html.phone #mgNow{font-size:15px;min-height:min(420px,52vh)} html.phone .mg-prev{max-height:min(420px,52vh);min-height:0;font-size:14px;overflow:auto}
-  html.phone .modal-back,html.phone :is(#wlBack,#hubMapBack){align-items:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))} html.phone :is(#wlBack,#hubMapBack) .om{max-height:100%;border-radius:18px}
+  html.phone .modal-back,html.phone :is(#wlBack,#hubMapBack){align-items:center;padding:calc(12px + var(--st,0px)) 12px calc(12px + env(safe-area-inset-bottom))} html.phone :is(#wlBack,#hubMapBack) .om{border-radius:18px}
   html.phone .modal,html.phone .om{width:min(720px,100%)!important;border-radius:18px!important;padding-bottom:14px;max-height:100%!important}
   html.phone .side-nav button .lbl{font-size:11px}
 }
@@ -1340,9 +1384,8 @@ html.duo-can #phRail:not([hidden]){display:inline-block} body:has(#dash[hidden])
 @media (max-height:700px) and (max-width:1000px){
   html.phone :is(#calCard,#officeCard) .card-hd .hint,html.phone #dash section[data-tab="plan"] .card-hd .hint{display:none}
   html.phone #detailCard .card-hd{gap:8px;padding:10px 12px} html.phone #detailCard .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;padding-bottom:1px} html.phone #detailCard .chips::-webkit-scrollbar{display:none} html.phone #detailCard .chips>*{flex:0 0 auto}
-  html.phone .of-stage{height:min(430px,calc(100vh - 200px))}
+  html.phone .of-stage{height:min(430px,calc(var(--pgH,calc(100vh - 50px)) - 150px))}
 }
-@media (max-width:600px){ html.phone.duo-col header{position:static} html.duo-col{--hdH:0px!important} }      /* 標題列跟著內容捲走，跟一般手機一樣 */
 @media (max-height:700px) and (max-width:600px){
   html.phone .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px} html.phone .kpi{grid-template-columns:minmax(0,1fr);padding:9px 11px} html.phone .kpi .k-ic{display:none} html.phone .kpi .lbl{font-size:11.5px;line-height:1.3} html.phone .kpi .val{font-size:21px;margin-top:1px} html.phone .kpi .chg{font-size:10.5px;margin-top:2px;line-height:1.3}
   html.phone #sayIn::placeholder{font-size:14.5px}
@@ -1358,8 +1401,8 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <body>
 
 <aside class="side" id="side" aria-label="主選單">
-  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.5 手機（12/25）</small></div></div>
-  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.5 手機（12/25）</div>
+  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.6 手機（12/26）</small></div></div>
+  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.6 手機（12/26）</div>
   <div class="side-label">主選單</div>
   <nav class="side-nav" id="tabBar" role="tablist" aria-label="區塊分頁">
     <button type="button" role="tab" data-go="quick" title="快速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span class="lbl">快速</span><span class="tb-n" id="tbnQuick"></span></button>
@@ -1383,7 +1426,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <div id="app">
 <header>
   <div class="hd-in">
-    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.5 手機（12/25）</small></div>
+    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.6 手機（12/26）</small></div>
     <div class="hd-page"><h1 id="pageTitle">調度</h1><div class="hd-file" id="fileMeta"></div></div>
     <div class="hd-spacer"></div>
     <button class="btn ghost" id="btnUndo" hidden title="上一步（Ctrl+Z）：復原上一個動作">↶ 上一步</button>
@@ -1405,7 +1448,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
     <button class="btn ghost" id="btnOpen" hidden title="回到開啟畫面，切換其他資料庫檔或工作資料夾。">開啟…</button>
   </div>
 </header>
-
+<div id="pg">
 <div class="params" id="paramsBar" hidden>
   <div class="params-in">
     <span class="param">自定義拖延天數 <input type="number" id="pDelay" min="0" value="7"></span>
@@ -1732,13 +1775,13 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
   </div>
 </main>
 <footer>
-  <span class="imp">FAE Loading Dashboard v10.5 手機（12/25） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
+  <span class="imp">FAE Loading Dashboard v10.6 手機（12/26） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
   <span>計算規則與 Excel v8 公式對齊：Loading = High 3（可逐案改分） / Medium 2 / Low 1，僅 Not started / In progress / Waiting 計入</span>
   <span>所有資料僅於本機瀏覽器處理</span>
 </footer>
 <div id="dfPop" hidden></div>
 <div id="dAddPop" hidden></div>
-</div>
+</div></div>
 
 <div class="modal-back" id="wkpBack" hidden>
   <div class="modal wkp" role="dialog" aria-modal="true">
@@ -2005,7 +2048,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
     <div class="sop-done">✓ 兩邊資料一樣。手機的修改在電腦上也看得到，電腦最新的在手機上也有。</div>
     <div class="sop-cols">
       <div class="sop-box"><h4>💻 電腦版（公司電腦）</h4><ol>
-        <li>開 <code>FAE_Loading\FAE_Loading_Dashboard_v9_7.html</code>。</li>
+        <li>開 <code>FAE_Loading</code> 資料夾裡最新的 <code>FAE_Loading_Dashboard</code>。</li>
         <li>第一次：按「開啟工作資料夾（進階）」→ 選 <code>FAE_Loading\data</code> → 允許。之後按「↻ 上次的工作資料夾」。</li>
         <li>分頁按右鍵「固定」，保持開著。不開著的話手機同步會回 <code>WAIT</code>。</li>
         <li>平常照常用、照常按儲存；每次儲存自動備份。</li>
@@ -2544,9 +2587,9 @@ function dfOpen(th){
       <span class="v" title="${esc(v)}">${v === '' ? '<i class="mut">（空白）</i>' : esc(v.length > 40 ? v.slice(0, 40) + '…' : v)}</span><span class="c">${cnt.get(v)}</span></label>`).join('') || '<div class="mut" style="padding:6px">（無資料）</div>'}</div>`;
   pop.hidden = false;
   const r = th.getBoundingClientRect();
-  const left = Math.min(r.left + window.scrollX, window.scrollX + PS.w() - 262);
+  const o = PS.from(), left = Math.min(r.left, o.right - 262) - o.left;
   pop.style.left = Math.max(8, left) + 'px';
-  pop.style.top = (r.bottom + PS.y() + 2) + 'px';
+  pop.style.top = (r.bottom - o.top + 2) + 'px';
   $('#dfQ').focus();
 }
 function dfClose(){ $('#dfPop').hidden = true; DF_OPEN = null; }
@@ -5407,9 +5450,9 @@ function openDetailAdd(){
     + '<button type="button" class="d-batch" data-add="__batch__">⊞ 依驗證範本批次新增…</button>'
     + '<button type="button" class="d-batch" data-add="__paste__">📋 貼上 Teams 訊息新增…</button>';
   pop.hidden = false;
-  const maxL = window.scrollX + PS.w() - pop.offsetWidth - 8;
-  pop.style.left = Math.max(8, Math.min(r.left + window.scrollX, maxL)) + 'px';
-  pop.style.top = (r.bottom + PS.y() + 6) + 'px';
+  const o = PS.from(), maxL = o.right - o.left - pop.offsetWidth - 8;
+  pop.style.left = Math.max(8, Math.min(r.left - o.left, maxL)) + 'px';
+  pop.style.top = (r.bottom - o.top + 6) + 'px';
 }
 $('#dAdd').addEventListener('click', () => { if ($('#dAddPop').hidden) openDetailAdd(); else $('#dAddPop').hidden = true; });
 $('#dAddPop').addEventListener('click', e => {
@@ -9637,7 +9680,7 @@ function qkHold(key, ts){                                // 照上次排好的�
   const pos = new Map(QK.order.ids.map((id, i) => [id, i])), at = t => pos.has(t.id) ? pos.get(t.id) : -1;
   return ts.slice().sort((a, b) => at(a) - at(b));
 }
-const qkTwo = () => QK_PHONE && matchMedia('(min-width:640px) and (max-width:1000px)').matches;      // 跟 duo.css 的兩欄用同一個條件
+const qkTwo = () => QK_PHONE && matchMedia('(min-width:640px) and (max-width:1000px) and (min-height:501px),(min-width:800px) and (max-width:1000px)').matches;      // 跟 duo.css 的兩欄用同一個條件
 function renderQuick(){
   const sec = $('#quickSec'); if (!sec || !DATA) return;
   if (!QK.who || !DATA.employees.some(e => e.name === QK.who)) QK.who = qkMe();
@@ -11213,9 +11256,10 @@ hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 
 }
 
 /* ═══════════════ 手機：iPhone Duo 的外螢幕、攤開、分割 ═══════════════
-   版面都在 CSS（照畫面寬高換），認畫面在 <head> 那一小段（PS）。這裡是：右邊那一條怎麼點、換畫面時停在原本看的地方、兩欄的快速頁。 */
+   版面都在 CSS（照畫面寬高換），認畫面在 <head> 那一小段（PS）。這裡是：整頁不動只捲中間、右邊那一條怎麼點、換畫面時停在原本看的地方、兩欄的快速頁。 */
 {
-  const R = document.documentElement, app = $('#app'), bar = $('#tabBar'), head = document.querySelector('header'), ask = $('#duoAsk'), rb = $('#phRail'), foot = document.querySelector('footer');
+  const R = document.documentElement, pg = $('#pg'), bar = $('#tabBar'), head = document.querySelector('header'), ask = $('#duoAsk'), rb = $('#phRail'), foot = document.querySelector('footer');
+  const typing = () => { const f = document.activeElement; return !!(f && f.matches('input,textarea,select')); };
   const OPEN = '.modal-back:not([hidden]),#phLock:not([hidden]),#attView:not([hidden]),#bigEdBack:not([hidden]),#ofLookModal:not([hidden])';
 
   /* ── 右邊那一條的點按：iOS 不一定會把那裡的「點」算給按鈕，所以自己看手指在哪個圖示上。按著上下滑也可以，放手在哪個就去哪個 ── */
@@ -11233,27 +11277,31 @@ hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 
     if (!T.b){ if (Math.abs(t.clientY - T.y) > 14) drop(); return; } const b = at(t.clientX, t.clientY); if (b && b !== T.b){ T.b = b; hot(b); }
   }, { capture: true, passive: true });
   addEventListener('touchend', e => {
-    if (!T) return; const b = T.b, same = !b || b.dataset.go === CUR_TAB; drop(); if (e.cancelable) e.preventDefault(); if (b) b.click();
-    if (same) PS.to({ top: 0, behavior: 'smooth' });               // 點時鐘那一塊、或點現在這一頁的圖示：回到最上面
+    if (!T) return; const b = T.b; drop(); if (e.cancelable) e.preventDefault(); if (b) b.click(); else PS.to({ top: 0, behavior: 'smooth' });      // 點時鐘那一塊：回到最上面
   }, { capture: true, passive: false });
   addEventListener('touchcancel', drop, true);
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (PS.shell && b && b.dataset.go === CUR_TAB) PS.to({ top: 0, behavior: 'smooth' }); }, true);      // 點現在這一頁的圖示：回到最上面
   bar.addEventListener('click', () => { if (PS.col && PS.pref !== 'ok'){ PS.save('ok'); btToast('✓ 可以用。要放回下面：最上面那排往左捲，按「圖示放下面」'); show(); } });
 
-  /* ── 畫面被往旁邊推開：推回來（照整個螢幕寬度排時，iOS 會讓畫面左右移 84 點）；鍵盤收起來後也歸位 ── */
-  const heal = () => { const z = window.visualViewport; if (PS.wide && (window.scrollX || (z && z.scale < 1.02 && z.offsetLeft > 1))) window.scrollTo(0, window.scrollY); };
-  let G = null;                                                   // 在視窗、標題列上左右拖：下面沒有東西可以左右捲就擋掉，整個畫面才不會被推開
-  addEventListener('touchstart', e => { const t = e.touches[0]; G = PS.wide && e.touches.length === 1 && !(e.target.matches && e.target.matches('input[type=range]')) && e.target !== document.activeElement ? { x: t.clientX, y: t.clientY, el: e.target, ok: false } : null; }, { capture: true, passive: true });
+  /* ── 整頁不動，只有中間在捲：手指在不能捲的地方（圖示列、標題列、視窗外面）拖，整個畫面也不會被拉走；真的被推開就推回來 ── */
+  let G = null;
+  addEventListener('touchstart', e => { const t = e.touches[0], z = window.visualViewport, el = e.target; G = PS.shell && e.touches.length === 1 && !(z && z.scale > 1.02) && el !== document.activeElement && !(el.matches && el.matches('input[type=range]')) && getSelection().isCollapsed ? { x: t.clientX, y: t.clientY, el, ok: false } : null; }, { capture: true, passive: true });
   addEventListener('touchmove', e => {
     if (!G || !e.cancelable) return; const t = e.touches[0], dx = t.clientX - G.x, dy = t.clientY - G.y;
     if (!G.ok){
-      if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return; if (Math.abs(dx) <= Math.abs(dy)){ G = null; return; }
-      for (let n = G.el; n && n.nodeType === 1 && n !== document.body; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX) && (dx < 0 ? n.scrollLeft + n.clientWidth < n.scrollWidth - 1 : n.scrollLeft > 0)){ G = null; return; }
+      if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return; const side = Math.abs(dx) > Math.abs(dy);
+      for (let n = G.el; n && n.nodeType === 1 && n !== document.body; n = n.parentElement){
+        const c = getComputedStyle(n);
+        if (side ? n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(c.overflowX) && (dx < 0 ? n.scrollLeft + n.clientWidth < n.scrollWidth - 1 : n.scrollLeft > 0) : n.scrollHeight > n.clientHeight + 2 && /auto|scroll/.test(c.overflowY)){ G = null; return; }
+      }
       G.ok = true;
     }
     e.preventDefault();
   }, { capture: true, passive: false });
+  const heal = () => { const z = window.visualViewport; if (!PS.shell || (z && z.scale > 1.02)) return; if (!typing()){ if (window.scrollX || window.scrollY) window.scrollTo(0, 0); } else if (window.scrollX || (z && z.offsetLeft > 1)) window.scrollTo(0, window.scrollY); };
   addEventListener('scroll', heal, { passive: true }); if (window.visualViewport) visualViewport.addEventListener('scroll', heal);
-  document.addEventListener('focusout', () => setTimeout(() => { const f = document.activeElement; if (PS.col && window.scrollY && !(f && f.matches('input,textarea,select'))) window.scrollTo(0, 0); }, 120));
+  document.addEventListener('focusout', () => setTimeout(heal, 120));                       // 鍵盤收起來後歸位
+  const high = () => R.style.setProperty('--pgH', pg.clientHeight + 'px'); if (window.ResizeObserver) new ResizeObserver(() => { if (PS.shell) high(); }).observe(pg);
 
   /* ── 摺疊、攤開時：原本看到哪一列，換完還在那一列 ── */
   let keep = null, kt = 0; const top = () => Math.max(0, head.getBoundingClientRect().bottom) + 14;      // 看得到的最上面那一條線（標題列可能已經捲走）
@@ -11262,21 +11310,22 @@ hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 
     const y = top(), m = document.querySelector('main').getBoundingClientRect(), el = document.elementFromPoint(m.left + 40, y); if (!el || !el.closest('main')) return;
     const r = el.closest('[data-id]'), q = r || el; keep = { el: q, id: r && r.dataset.id, d: Math.max(-60, q.getBoundingClientRect().top - y), tab: CUR_TAB };
   };
-  addEventListener('scroll', e => { if (e.target !== document && e.target !== app) return; clearTimeout(kt); kt = setTimeout(mark, 160); }, { capture: true, passive: true });
+  addEventListener('scroll', e => { if (e.target !== document && e.target !== pg) return; clearTimeout(kt); kt = setTimeout(mark, 160); }, { capture: true, passive: true });
   PS.before = () => { if (!keep) mark(); };                       // 圖示列要搬家之前，先記下現在看到哪
   const stay = () => {
-    if (!keep || keep.tab !== CUR_TAB){ if (PS.col) PS.to(0, 0); return; } let el = keep.el; if (!el.isConnected || !el.offsetWidth) el = keep.id && document.querySelector(`main section[data-tab="${CUR_TAB}"] [data-id="${CSS.escape(keep.id)}"]`);
+    if (!keep || keep.tab !== CUR_TAB){ if (PS.shell) PS.to(0, 0); return; } let el = keep.el; if (!el.isConnected || !el.offsetWidth) el = keep.id && document.querySelector(`main section[data-tab="${CUR_TAB}"] [data-id="${CSS.escape(keep.id)}"]`);
     if (el && el.offsetWidth) PS.to(0, Math.max(0, PS.y() + el.getBoundingClientRect().top - top() - keep.d));
   };
 
   /* ── 第一次用右邊那一條：請他點一下；點不動就放回下面 ── */
   const show = () => { ask.hidden = !(PS.col && !PS.pref); rb.textContent = PS.pref === 'off' ? '圖示放右邊' : '圖示放下面'; rb.hidden = !PS.can;
-    if (PS.duo){ let i = $('#duoInfo'); if (!i){ i = document.createElement('span'); i.id = 'duoInfo'; foot.appendChild(i); } i.textContent = `畫面 ${innerWidth}×${innerHeight}｜右邊 ${PS.col}${PS.wide ? '（放寬）' : ''}｜${PS.app ? 'App' : 'Safari'}${PS.pref ? '｜' + PS.pref : ''}${PS.fails ? '｜試過 ' + PS.fails : ''}`; } };
+    if (PS.duo){ let i = $('#duoInfo'); if (!i){ i = document.createElement('span'); i.id = 'duoInfo'; foot.appendChild(i); } i.textContent = `畫面 ${innerWidth}×${innerHeight}｜右邊 ${PS.col}${PS.wide ? '（放寬）' : ''}｜${PS.app ? 'App' : 'Safari'}${PS.pref ? '｜' + PS.pref : ''}${PS.fails ? '｜試過 ' + PS.fails : ''}${PS.cut || PS.fit ? '｜少 ' + PS.cut + '（重新量 ' + (PS.fit || '中') + '）' : ''}`; } };
   const rail = v => { const y = PS.y(); PS.save(v); PS.to(0, y); show(); btToast(v === 'off' ? '圖示放回下面了' : '圖示放到右邊了'); };
   ask.addEventListener('click', e => { if (e.target.closest('[data-rail]')) rail('off'); });
   rb.addEventListener('click', () => rail(PS.pref === 'off' ? '' : 'off'));
 
-  PS.on.push(() => { syncHdH(); if (DATA && CUR_TAB === 'quick' && QK.two !== qkTwo()) renderQuick(); stay(); show(); });
+  PS.show = show;
+  PS.on.push(() => { syncHdH(); if (PS.shell) high(); if (DATA && CUR_TAB === 'quick' && QK.two !== qkTwo()) renderQuick(); stay(); show(); });
   show();
 }
 
