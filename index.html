@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -30,22 +30,35 @@
   PS.w = function () { return R.clientWidth - (PS.left ? 0 : PS.col); };                                                          // 內容的右邊界
   PS.from = function () { var e = PS.box(), q = e && e.getBoundingClientRect(); return e ? { left: q.left - e.scrollLeft, top: q.top - e.scrollTop, right: q.right } : { left: -W.scrollX, top: -W.scrollY, right: R.clientWidth }; };      // 跟著內容捲的小選單，從內容的左上角算位置
   try { PS.pref = localStorage.getItem(KEY) || ''; } catch (e) {}
-  PS.save = function (v) { PS.pref = v; try { localStorage.setItem(KEY, v); } catch (e) {} PS.fails = 0; tries = []; look(); again(); };          // ''＝自動、'ok'＝點過、可以用、'off'＝圖示放下面
+  function nope(v) { try { if (v) localStorage.setItem('fae_wide', 'no'); else if (v === false) localStorage.removeItem('fae_wide'); return localStorage.getItem('fae_wide') === 'no'; } catch (e) { return false; } }      // 外螢幕請 iOS 照整個螢幕排，試了三次都不行：記在這支手機上，之後打開就不再試（每試一次畫面會閃一下）
+  if (nope()) PS.fails = 3;
+  PS.save = function (v) { PS.pref = v; try { localStorage.setItem(KEY, v); } catch (e) {} nope(false); PS.fails = 0; tries = []; look(); again(); };          // ''＝自動、'ok'＝點過、可以用、'off'＝圖示放下面
   function near(x, y, d) { return Math.abs(x - y) <= d; }
   var ZOOM = [1, .85, .75, 1.15, 1.25, .5, 1.5, 1.75, 2, 2.5, 3];                                                                       // iOS 的縮放只有這幾格
   var DUO = [[951, 669, 587], [867, 669, 587, 596], [678, 466], [669, 951, 869], [594, 466], [470, 669], [466, 678], [386, 669], [382, 678]];      // Duo 每種拿法：網頁多寬、多高（點）
-  function zoom() {
-    var w = R.clientWidth || W.innerWidth, h = W.innerHeight, L = PS.duo ? DUO : IP ? [[Math.min(screen.width, screen.height)], [Math.max(screen.width, screen.height)]] : [], i, j, n, k, t, s;
+  function zoom(h) {
+    var w = R.clientWidth || W.innerWidth, L = PS.duo ? DUO : IP ? [[Math.min(screen.width, screen.height)], [Math.max(screen.width, screen.height)]] : [], i, j, n, k, t, s;
     for (n = 0; n < 2; n++) for (i = 0; i < ZOOM.length; i++) for (j = 0; j < L.length; j++) {                                          // 先找寬和高都對的，沒有再只看寬（釘影片、Safari 的工具列會讓高度變）
       k = ZOOM[i]; t = k * .5 + .6; if (near(w * k, L[j][0], t) && (n || L[j].slice(1).some(function (v) { return near(h * k, v, t); }))) return 1 / k;
     }
     s = VV ? VV.scale : 1; return !L.length ? 1 : s > .4 && s < .97 ? 1 / s : z;                                                        // 沒看過的寬度：iOS 自己有說縮了多少就用它的，沒說就照上一次的
   }
-  var rest = 0;                                                                                                                       // 沒有放大時 iOS 說的倍率（頁面縮放 85% 時可能是 0.85，也可能是 1）：記最小的那個
-  PS.pinch = function () { return !!VV && !!rest && VV.scale > rest * 1.02; };                                                          // 正在用兩指放大看
+  /* 放大有兩種：(1) 使用者用兩指放大，不去動它。(2) iOS 自己放大：點進欄位時，字在螢幕上不到 16 點就放大整頁（頁面縮放 85% 時，16px 的字只有 13.6 點），鍵盤收起來也不會縮回去，標題列就被推到畫面外。
+     (2) 用 viewport 的 maximum-scale=1 擋掉（iPhone 上兩指放大不受影響）；萬一還是放大了，鍵盤收起來後請它縮回來（PS.unzoom）。
+     縮回來的辦法：先說「最小就是現在這麼大」，再改回來。WebKit 的規則是本來就在最小的，最小變了要跟著到新的最小（iOS 27.0～27.3 的原始碼都是這樣） */
+  var two = false;
+  PS.big = function () {                                                                                                               // 放大著＝看得到的比整頁窄，而且 iOS 說的倍率也對得起來（從別的 App 回來時它偶爾會亂報寬和高；倍率有兩種報法，有的已經扣掉頁面縮放）
+    if (!VV || !IP || PS.wide || !(VV.width > 100)) return false; var r = R.clientWidth / VV.width, s = VV.scale, t = (r - 1) * .4; return r > 1.03 && (near(s, r, t) || near(s * z, r, t));
+  };
+  PS.pinch = function () { return two && PS.big(); };
+  PS.unzoom = function () {
+    if (busy || !PS.big()) return; var r = R.clientWidth / VV.width, k = near(VV.scale, r, .04) ? VV.scale : r;
+    M.content = BASE.replace(/maximum-scale=[\d.]+/, 'minimum-scale=' + k + ', maximum-scale=' + k); M.content = BASE;
+  };
+  PS.nudge = function () { if (!busy && !PS.wide) { M.content = BASE + ', minimum-scale=1'; M.content = BASE; } };                          // viewport 改一下再改回來，iOS 就會重新算看到哪裡
   function isDuo() {                                                                                                                 // 先看螢幕大小；螢幕大小被隱私設定遮住時，看網頁的寬度（382 是外螢幕才有的寬度）
     var x = Math.min(screen.width, screen.height), y = Math.max(screen.width, screen.height), zd = function (v) { return ZOOM.some(function (k) { return near(x * k, v, 1); }); }, ok = x > 400 && y / x < 1.6 && (y < 1000 || (IP && (zd(669) || zd(466)))); if (ok && y < 900 && !zd(466)) { a = x; b = y; }      // zd＝螢幕大小也跟著縮放換算過
-    var s = Math.min(W.innerWidth, W.innerHeight), l = Math.max(W.innerWidth, W.innerHeight); if (ok || near(W.innerWidth, a - COL, .5) || (PS.pref && app && y / x < 1.9)) return true;      // PS.pref：以前在這支手機上認出來過（只有 Duo 才會記）
+    var s = Math.min(W.innerWidth, W.innerHeight), l = Math.max(W.innerWidth, W.innerHeight); if (ok || near(wid(), a - COL, .5) || (PS.pref && app && y / x < 1.9)) return true;      // PS.pref：以前在這支手機上認出來過（只有 Duo 才會記）
     return app && IP && ZOOM.some(function (k) { var t = 1 + k * .5, p = s * k, q = l * k; return ((near(p, 669, t) || near(p, 587, t)) && q > 860 && q < 960) || (near(p, 466, t) && (near(q, 678, t) || near(q, 594, t))); });
   }
   /* 量尺：跟整個畫面一樣高、看不見的一條。它也讓 iOS 知道網頁有到整個畫面那麼高 */
@@ -56,10 +69,23 @@
     var s = getComputedStyle(ruler); return { h: ruler.getBoundingClientRect().height, t: parseFloat(s.paddingTop) || 0, r: parseFloat(s.paddingRight) || 0, l: parseFloat(s.paddingLeft) || 0 };
   }
   function real() { var k = VV ? VV.scale : 0, w = VV ? VV.width * (near(k * z, 1, .04) ? k : k / z) : 0; return w > 370 && w < 2000 ? w : 0; }      // 真正看得到的寬度（點；剛從別的 App 回來時可能是亂的，當作不知道）
-  function outer() { return near(W.innerWidth / z, a - COL, 1) && near(W.innerHeight / z, b, 1); }                                           // (2)：外螢幕直拿，網頁被縮窄
+  function outer(w, h) { return near(w / z, a - COL, 1) && near(h / z, b, 1); }                                           // (2)：外螢幕直拿，網頁被縮窄
   function still() { var r = real(); return !r || near(r, a - COL, 3) || near(r, a, 3); }                                            // 放寬以後，網頁的寬高是寫死的，只能看「真正看得到的寬度」
   function typing() { var f = document.activeElement; return f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName); }
   function size() { return W.innerWidth + 'x' + W.innerHeight; }
+  function wid() { return IP && !PS.wide ? R.clientWidth : W.innerWidth; }                                                              // 網頁多寬：放大時 innerWidth 會變小，用排版的寬度
+  /* 鍵盤開著時 iOS 有三種做法：只有看得到的範圍變矮、innerHeight 也變矮、整個網頁真的變矮（27.2 以後的主畫面 App）。
+     認拿法一律用沒有鍵盤時的高度：外螢幕直拿 382×678，鍵盤一開剩 382×345，照「寬比高大」會被當成橫拿，版面就跳來跳去。離開欄位後 1.5 秒內鍵盤還在收，也算 */
+  var H0 = {}, gone = 0, low = false;                                                                                                  // H0＝每種寬度沒有鍵盤時多高；low＝鍵盤收起來了，網頁卻沒有長回來
+  function kbTime() { return typing() || Date.now() - gone < 1500; }
+  function tall() {
+    var c = R.clientWidth || W.innerWidth, k = Math.round(c), h = PS.big() || near(R.clientHeight, W.innerHeight, 3) ? R.clientHeight : W.innerHeight, f = H0[k];
+    if (!kbTime()) { low = !!gone && !!f && h < f - 20 * z && miss < 2; if (!low) { H0[k] = h; gone = 0; } return low ? f : h; }
+    if (!f && PS.duo) DUO.some(function (d) { if (near(c / z, d[0], 2)) f = d[1] * z; return !!f; });                                       // 打字打到一半才轉方向、摺疊：照這種拿法本來的高度
+    if (!f && !PS.duo && IP) f = (c / z > Math.min(screen.width, screen.height) + 100 ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height) - 62) * z;      // 一般 iPhone：橫拿、直拿看螢幕多大
+    return f && h < f - 110 * z ? f : h;
+  }
+  PS.tall = tall;
   /* ── 旁邊那一條放分頁：避開時鐘、訊號圈圈、動態島 ──
      那一區的底（點）：外螢幕 174，動態島有活動（計時、音樂、來電）時被推到 264；攤開 124，有活動時 224。別人在真機上量的（iOS 27.2.1）。
      網頁讀不到動態島現在多長（安全區的數字不會變），所以一律當作有活動：分頁排在那一區下面，放不下就每個矮一點（37 → 最矮 30 點），再放不下就往下超出去，用拉的。
@@ -80,14 +106,14 @@
      把 viewport-fit 換掉再換回來，它會重新量一次。試兩次；還是不行就自己補（見 fill），下一次轉方向或回到 App 再請它量 */
   function inset(v, p) { return v < 40 * Math.min(z, 1) ? 0 : near(v, p, 1.5) || near(v, p * z, 1.5) ? p * z : Math.max(v, p * z); }          // 安全區給的寬（高）：頁面縮放時 iOS 有沒有跟著換算不一定，兩種都認得，一律換成 p 點那麼大
   function short(m) {
-    var up = W.innerHeight > W.innerWidth, d = m.h - W.innerHeight;
+    var ih = tall(), iw = wid(), up = ih > iw, d = m.h - ih;
     if (!app || PS.wide || PS.pinch() || (up && !(PS.duo && inset(m.t, 82)))) return 0;                                                 // 直拿時狀態列本來就佔著上面，不算少；網頁在狀態列後面、又短一截才算
-    if (PS.duo && W.innerWidth / z > 860 && near(W.innerHeight / z, 590, 16)) d = Math.max(d, 669 * z - W.innerHeight);
+    if (PS.duo && iw / z > 860 && near(ih / z, 590, 16)) d = Math.max(d, 669 * z - ih);
     return d >= 20 * z && d <= 130 * z ? Math.round(d) : 0;
   }
   function refit() {
     busy = true; miss++; M.content = BASE.replace('viewport-fit=cover', 'viewport-fit=contain');
-    setTimeout(function () { M.content = BASE; setTimeout(function () { busy = false; var bad = short(measure()); PS.fit = bad ? 'no' : 'ok'; if (!bad) lost = 0; else if (miss > 1) lost++; look(); if (PS.show) PS.show(); }, 420); }, miss > 1 ? 400 : 120);
+    setTimeout(function () { M.content = BASE; setTimeout(function () { busy = false; tall(); var bad = short(measure()) || low; PS.fit = bad ? 'no' : 'ok'; if (!bad) lost = 0; else if (miss > 1) lost++; look(); if (PS.show) PS.show(); }, 420); }, miss > 1 ? 400 : 120);
   }
   /* 試了兩次 iOS 都不肯補：自己補。整頁做得比網頁的視窗高那麼一截、往上捲那麼一截，外框就從螢幕最上面開始畫。
      那一截裡的字看得到、但是點不到，所以只放標題；按鈕留在下面點得到的地方。捲不過去就算了，照舊空著 */
@@ -95,40 +121,40 @@
   function pin() { W.scrollTo(0, PS.fill); if (PS.fill) setTimeout(function () { if (PS.fill && !typing() && !near(W.scrollY, PS.fill, 2)) { W.scrollTo(0, PS.fill); setTimeout(function () { if (PS.fill && !typing() && !near(W.scrollY, PS.fill, 2)) { nofill = true; look(); } }, 150); } }, 120); }
   function look() {
     if (busy) return;
-    var n = Date.now(), r = 0, lf = false; seen = size(); if (!PS.duo && isDuo()) start(); z = zoom(); if (VV) rest = !rest || z !== PS.z ? VV.scale : Math.min(rest, VV.scale); PS.z = z;
-    var cw = R.clientWidth || W.innerWidth, ch = W.innerHeight, w = W.innerWidth / z, h = ch / z, hand = PS.duo || IP, st = '', sl = '', sr = '';      // w、h＝手機的點數；cw、ch＝網頁的點數（放不放得下兩欄看這個）
-    var shell = PS.duo || (hand ? w >= 560 && w > h : w >= 560 && w <= 1000);                                                        // 一般手機：橫拿才用
+    var n = Date.now(), r = 0, lf = false; seen = size(); if (!PS.duo && isDuo()) start(); var ch = tall(), iw = wid(); PS.z = z = zoom(ch);
+    var cw = R.clientWidth || W.innerWidth, w = iw / z, h = ch / z, land = PS.duo ? w > 560 && !near(w, 669, 4) : w > h, hand = PS.duo || IP, st = '', sl = '', sr = '';      // w、h＝手機的點數；cw、ch＝網頁的點數（放不放得下兩欄看這個）
+    var shell = PS.duo || (hand ? w >= 560 && land : w >= 560 && w <= 1000);                                                        // 一般手機：橫拿才用
     if (shell) {
       var m = measure(), pt = w > 640 && w < 700;                                                                // pt＝攤開、直拿：狀態列在上面
-      PS.cut = short(m); if (!PS.cut) miss = 0;
+      PS.cut = short(m); if (!PS.cut && !low) miss = 0;
       if (PS.duo && app) {
         var use = PS.pref !== 'off' && PS.fails < 3;
         if (PS.wide) {
           if (!use) wide(false);
-          else if (n - t0 > 600) { if (w < a - 2) { PS.fails++; wide(false); } else if (!still()) wide(false); }                      // 剛改的半秒，尺寸還沒到，先不判斷。改了沒用＝iOS 不肯給，三次就算了
-        } else if (use && outer()) { tries = tries.filter(function (t) { return n - t < 15000; }); if (tries.length > 4) PS.fails = 3; else wide(true); }
+          else if (n - t0 > 600) { if (w < a - 2) { PS.fails = R.clientWidth / z > a - 2 ? 3 : PS.fails + 1; if (PS.fails > 2) nope(true); wide(false); } else if (!still()) wide(false); }                      // 剛改的半秒，尺寸還沒到，先不判斷。改了沒用＝iOS 不肯給，三次就算了；排是排寬了、那一條卻不算看得到（27.2 以後），再試也一樣，一次就算了
+        } else if (use && outer(iw, ch) && !kbTime()) { tries = tries.filter(function (t) { return n - t < 15000; }); if (tries.length > 4) PS.fails = 3; else wide(true); }
         var sys = !PS.wide && h + PS.cut / z >= 600 ? inset(Math.max(m.r, m.l), COL) : 0, all = !PS.wide && (w > 940 || (near(w, a, 1) && near(h, b, 1)));      // (1)：系統用安全區給的
         if (sys || !all) none = 0; else { none = none || n; if (n - none > 500) sys = COL * z; }                                            // 整個畫面都給了網頁、半秒後還說旁邊沒有東西：iOS 忘了給，當作在右邊
-        PS.can = PS.wide || !!sys || outer(); if (use) r = PS.wide ? (w > a - 2 ? COL * z : 0) : sys; lf = !!sys && m.l > m.r; r = Math.round(r * 100) / 100;
+        PS.can = PS.wide || !!sys || (outer(iw, ch) && PS.fails < 3); if (use) r = PS.wide ? (w > a - 2 ? COL * z : 0) : sys; lf = !!sys && m.l > m.r; r = Math.round(r * 100) / 100;
         if (!r && inset(m.l, COL)) sl = inset(m.l, COL) + 'px'; if (!r && inset(m.r, COL)) sr = inset(m.r, COL) + 'px';                     // 圖示不放那一條時，內容從它旁邊開始
         st = (!pt ? 0 : inset(m.t, 82) || (h > 935 ? 82 * z : 0)) + 'px';                                            // 上面要讓給狀態列多少：只有攤開直拿才有；轉方向後 iOS 可能還報 0，網頁有整個畫面那麼高就自己留
       }
     } else { PS.cut = 0; PS.can = false; }
     var fill = PS.duo && app && !nofill && near(PS.cut / z, 82, 3) && w > 860 && (miss >= 2 || lost) ? Math.ceil(Math.max(PS.cut, 82 * z) - .01) : 0;      // 只有「上面少 82 點」才補；從別的 App 回來少的 73 點是在下面
     if (fill) st = fill + 'px';
-    var rail = shell && (hand ? w > h : cw >= 761 || ch <= 500), ph = hand || matchMedia('(max-width:1000px)').matches, mode = { ph: ph, 'm-rail': rail, 'm-low': rail && h <= 500, 'm-fold': PS.duo && w > 860 && h + PS.cut / z >= 560, 'm-two': ph && ((cw >= 640 && ch >= 501) || cw >= 800), 'm-xl': PS.duo && w > 860 && cw - r - (rail && !r ? 96 : 0) >= 980, 'm-short': ph && ch <= 700, fill: fill > 0 };
+    var rail = shell && (hand ? land : cw >= 761 || ch <= 500), ph = hand || matchMedia('(max-width:1000px)').matches, mode = { ph: ph, 'm-rail': rail, 'm-low': rail && h <= 500, 'm-fold': PS.duo && w > 860 && h + PS.cut / z >= 560, 'm-two': ph && ((cw >= 640 && ch >= 501) || cw >= 800), 'm-xl': PS.duo && w > 860 && cw - r - (rail && !r ? 96 : 0) >= 980, 'm-short': ph && ch <= 700, 'm-tiny': ph && ch <= 700 && cw <= 600, fill: fill > 0 };
     if ((r !== PS.col || shell !== PS.shell || lf !== PS.left || fill !== PS.fill) && PS.before) PS.before();
     var pins = fill !== PS.fill; PS.col = r; PS.left = lf; PS.shell = shell; PS.fill = fill;
     R.classList.toggle('shell', shell); R.classList.toggle('duo-col', r > 0); R.classList.toggle('col-l', r > 0 && lf); R.classList.toggle('duo-can', PS.can); for (var k in mode) R.classList.toggle(k, !!mode[k]);
     [['--z', z], ['--col', r + 'px'], ['--st', st], ['--sl', sl], ['--sr', sr], ['--fill', fill ? fill + 'px' : '']].forEach(function (v) { if (v[1] !== '') R.style.setProperty(v[0], v[1]); else R.style.removeProperty(v[0]); });
     if (r) fit(w); if (pins) pin();
     var now = [cw, r, shell, lf, rail, mode['m-two'], mode['m-xl'], fill].join('|'), first = !last; if (now !== last) { last = now; if (!first) PS.on.forEach(function (f) { f(); }); }
-    if (PS.cut && miss < 2 && lost < 4 && !typing() && !document.hidden) refit();
+    if ((PS.cut || low) && miss < 2 && lost < 4 && !kbTime() && !document.hidden) refit();
   }
   function again() { times.forEach(clearTimeout); times = [60, 250, 650, 1200].map(function (t) { return setTimeout(look, t); }); }
   function changed(e) {                                                                                                              // 摺疊、攤開的那一下，量到的還是舊的尺寸：先還原，量到對的再決定
-    var d = W.innerWidth > W.innerHeight ? 'h' : 'v'; if (d !== turn || (e && e.type === 'orientationchange')) { turn = d; miss = 0; }
-    if (PS.wide && Date.now() - t0 > 2000 && !typing()) wide(false); look(); if (PS.duo || PS.shell) again();
+    var d = wid() > tall() ? 'h' : 'v'; if (d !== turn || (e && e.type === 'orientationchange')) { turn = d; miss = 0; }
+    if (PS.wide && Date.now() - t0 > 2000 && !kbTime()) wide(false); look(); if (PS.duo || PS.shell) again();
   }
   function start() {
     PS.duo = true; R.classList.add('duo');
@@ -138,10 +164,12 @@
     again();
   }
   ['resize', 'orientationchange'].forEach(function (e) { W.addEventListener(e, changed); });
-  function back() { if (!document.hidden) { PS.fails = 0; tries = []; miss = 0; if (PS.duo || PS.shell) { look(); again(); } } }
+  function back() { if (!document.hidden) { PS.fails = nope() ? 3 : 0; tries = []; miss = 0; if (PS.duo || PS.shell) { look(); again(); } } }
   W.addEventListener('pageshow', back); document.addEventListener('visibilitychange', back);
-  document.addEventListener('focusout', function () { if (PS.cut) setTimeout(look, 500); });                                           // 打字時不重新量，打完再量
-  PS.look = look; look(); turn = W.innerWidth > W.innerHeight ? 'h' : 'v';
+  document.addEventListener('touchstart', function (e) { if (e.touches.length > 1) two = true; else if (!PS.big()) two = false; }, { capture: true, passive: true });
+  document.addEventListener('focusin', function () { if (typing()) two = false; }, true);                                              // 點進欄位後才放大的，是 iOS 自己放大的
+  document.addEventListener('focusout', function () { gone = Date.now(); setTimeout(look, 1600); }, true);                              // 打字時不重新量；鍵盤收好了再量
+  PS.look = look; look(); turn = wid() > tall() ? 'h' : 'v';
 })();
 </script>
 <title>FAE Loading</title>
@@ -1351,7 +1379,7 @@ html.phone{overflow-x:hidden;overscroll-behavior-x:none} html.phone body{overscr
 #swPeek .sw-lab svg{width:24px;height:24px}
 #swPeek.go .sw-lab{color:var(--ink)} #swPeek.go .sw-lab i{background:var(--grad);color:var(--on-grad);border-color:transparent}
 /* ═══════════════ 依拿法換版面（iPhone Duo 每種拿法、手機橫拿；一般手機直拿不變） ═══════════════
-   m-rail＝圖示列在左邊、m-low＝很矮的橫畫面、m-two＝放得下兩欄、m-short＝矮的畫面、m-fold＝Duo 攤開橫拿、m-xl＝攤開橫拿又縮小看：都是 <head> 那段程式照手機真正的大小掛上去的。--z＝手機的 1 點是網頁的幾點（頁面縮放 85% 時是 1.18） */
+   m-rail＝圖示列在左邊、m-low＝很矮的橫畫面、m-two＝放得下兩欄、m-short＝矮的畫面、m-tiny＝又矮又窄、m-fold＝Duo 攤開橫拿、m-xl＝攤開橫拿又縮小看：都是 <head> 那段程式照手機真正的大小掛上去的。--z＝手機的 1 點是網頁的幾點（頁面縮放 85% 時是 1.18） */
 #app,#pg{display:contents}
 #duoAsk,#phRail{display:none}
 html.duo{background:#1C1C1E}                                       /* 網頁沒蓋到的地方（系統放時鐘的那一條）是這個底色：固定深色，時鐘才看得清楚 */
@@ -1369,10 +1397,21 @@ html.phone.shell .side{position:absolute;touch-action:none;padding-left:calc(4px
 html.shell :is(#rmStack,.rangepop,#swPeek){position:absolute}
 html.shell #phLock{top:var(--st);padding-top:24px}
 @media (max-width:639px){ html.phone.shell :is(.modal,.om){max-height:calc(100% - 40px - var(--st))!important} }
-/* 字小於 16px 的欄位，iOS 點進去會自動放大整頁，外框就跑掉：打字的時候用 16px */
+/* 字小於 16px 的欄位，iOS 點進去會自動放大整頁，外框就跑掉：打字的時候用 16px（頁面縮放不是 100% 時這樣還不夠，另外在 viewport 用 maximum-scale=1 擋） */
 html.duo :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,select):focus{font-size:16px!important}
 /* 攤開直拿：時鐘那一截也是深色 */
 html.duo.shell:not(.duo-col) body::before{content:'';position:absolute;left:0;right:0;top:0;height:var(--st);background:#1C1C1E;z-index:49;pointer-events:none}
+
+/* ── 外框貼著看得到的那一塊：打字時縮到鍵盤上面（kb），標題列還在最上面，下面那排分頁先收起來；旁邊的分頁留在原位，被鍵盤蓋住就好。
+   view＝看得到的那一塊跟整頁不一樣大（鍵盤蓋在網頁上、iOS 自己放大、或歪掉推不回來），位置和大小是 duo.js 量的 ── */
+html.shell.view body{left:var(--vx);top:var(--vy);width:var(--vw);height:var(--vh)}
+html.shell.view :is(.modal-back,#bigEdBack,#attView,#ofLookModal,#phLock,#btToast){position:absolute}
+html.shell.kb{--sb:0px}
+html.phone.shell.kb:not(.m-rail):not(.duo-col) body:is(*,:has(#dash[hidden])){--barH:0px;--pb:0px} html.phone.shell.kb:not(.m-rail):not(.duo-col) .side{visibility:hidden;transform:translateY(100%)}
+html.phone.shell.kb:is(.m-rail,.duo-col) .side{bottom:auto;height:var(--full)}
+html.phone.shell.kb .modal-back{padding-top:calc(6px + var(--st))!important;padding-bottom:0!important} html.phone.shell.kb.m-two .modal-back{padding-bottom:6px!important}
+html.phone.shell.kb :is(.modal,.om){max-height:100%!important;padding-bottom:12px} html.phone.shell.kb #bigEd{height:100%} html.phone.shell.kb #bigEdBack{padding:8px;padding-top:calc(8px + var(--st))}
+html.phone.shell.kb #btToast{bottom:14px!important} html.kb #duoAsk{display:none!important}
 
 /* ── 分頁在旁邊那一條（鏡頭、時鐘下面）；下面不再佔一排。平常在右邊；手機轉半圈、分割在左邊時在左邊（col-l）。多高、拉到哪（--tabH、--colY）是 <head> 那段程式算的 ── */
 html.duo-col{--sr:0px;touch-action:pan-y} html.phone.duo-col body,html.phone.duo-col body:has(#dash[hidden]){--barH:0px;--pb:var(--sb);touch-action:pan-y}
@@ -1438,11 +1477,9 @@ html.duo.m-fold{--foldL:calc(475.5px*var(--z) - 8.5px - 12px - var(--rail));--fo
   html.phone.m-short :is(#calCard,#officeCard) .card-hd .hint,html.phone.m-short #dash section[data-tab="plan"] .card-hd .hint{display:none}
   html.phone.m-short #detailCard .card-hd{gap:8px;padding:10px 12px} html.phone.m-short #detailCard .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;padding-bottom:1px} html.phone.m-short #detailCard .chips::-webkit-scrollbar{display:none} html.phone.m-short #detailCard .chips>*{flex:0 0 auto}
   html.phone.m-short .of-stage{height:min(430px,calc(var(--pgH,calc(100vh - 50px)) - 150px))}
-@media (max-height:700px) and (max-width:600px){
-  html.phone .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px} html.phone .kpi{grid-template-columns:minmax(0,1fr);padding:9px 11px} html.phone .kpi .k-ic{display:none} html.phone .kpi .lbl{font-size:11.5px;line-height:1.3} html.phone .kpi .val{font-size:21px;margin-top:1px} html.phone .kpi .chg{font-size:10.5px;margin-top:2px;line-height:1.3}
-  html.phone #sayIn::placeholder{font-size:14.5px}
-  html.phone .bt-step:has(.bt-common){display:block} html.phone .bt-step:has(.bt-common)>.bt-no{display:block;padding:0 0 6px!important}
-}
+  html.phone.m-tiny .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px} html.phone.m-tiny .kpi{grid-template-columns:minmax(0,1fr);padding:9px 11px} html.phone.m-tiny .kpi .k-ic{display:none} html.phone.m-tiny .kpi .lbl{font-size:11.5px;line-height:1.3} html.phone.m-tiny .kpi .val{font-size:21px;margin-top:1px} html.phone.m-tiny .kpi .chg{font-size:10.5px;margin-top:2px;line-height:1.3}
+  html.phone.m-tiny #sayIn::placeholder{font-size:14.5px}
+  html.phone.m-tiny .bt-step:has(.bt-common){display:block} html.phone.m-tiny .bt-step:has(.bt-common)>.bt-no{display:block;padding:0 0 6px!important}
 
 /* ── 螢幕圓角：Duo 內螢幕四個角都是 55 點；外螢幕開口那一側 59 點、摺痕那一側 8 點。貼著角落的標題、按鈕、圖示往裡面收，才不會被圓角切到（手機的點數，所以都乘 --z） ── */
 html.phone.duo.m-fold.duo-col:not(.col-l) .hd-in{padding-left:calc(28px*var(--z) - 10px)} html.phone.duo.m-fold.duo-col.col-l .hd-in::after{content:'';flex:0 0 calc(28px*var(--z) - 16px)}
@@ -1466,8 +1503,8 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <body>
 
 <aside class="side" id="side" aria-label="主選單">
-  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v11.0 手機（12/28）</small></div></div>
-  <div class="side-ver" title="FAE Loading Dashboard 版本">v11.0 手機（12/28）</div>
+  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v11.1 手機（12/28）</small></div></div>
+  <div class="side-ver" title="FAE Loading Dashboard 版本">v11.1 手機（12/28）</div>
   <div class="side-label">主選單</div>
   <nav class="side-nav" id="tabBar" role="tablist" aria-label="區塊分頁">
     <button type="button" role="tab" data-go="quick" title="快速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span class="lbl">快速</span><span class="tb-n" id="tbnQuick"></span></button>
@@ -1491,7 +1528,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <div id="app">
 <header>
   <div class="hd-in">
-    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v11.0 手機（12/28）</small></div>
+    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v11.1 手機（12/28）</small></div>
     <div class="hd-page"><h1 id="pageTitle">調度</h1><div class="hd-file" id="fileMeta"></div></div>
     <div class="hd-spacer"></div>
     <button class="btn ghost" id="btnUndo" hidden title="上一步（Ctrl+Z）：復原上一個動作">↶ 上一步</button>
@@ -1840,7 +1877,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
   </div>
 </main>
 <footer>
-  <span class="imp">FAE Loading Dashboard v11.0 手機（12/28） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
+  <span class="imp">FAE Loading Dashboard v11.1 手機（12/28） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
   <span>計算規則與 Excel v8 公式對齊：Loading = High 3（可逐案改分） / Medium 2 / Low 1，僅 Not started / In progress / Waiting 計入</span>
   <span>所有資料僅於本機瀏覽器處理</span>
 </footer>
@@ -11338,7 +11375,7 @@ hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 
     });
   };
   const mine = (s, dx, can) => {                                  // 這一下該換分頁，還是該讓表格自己捲（can＝這一下還擋得住瀏覽器自己捲）
-    const z = window.visualViewport, big = z && PS.pinch();
+    const z = window.visualViewport, big = z && PS.big();
     if (big && (dx < 0 ? z.offsetLeft + z.width < wide() - 2 : z.offsetLeft > 2)) return false;               // 放大看：畫面還能移就先移
     if (can && !big && (s.x - s.R.l <= EDGE || s.R.l + s.R.w - s.x <= EDGE)) return true;
     for (let n = s.el; n && n !== document.body; n = n.parentElement){
@@ -11438,15 +11475,67 @@ hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 
     }
     e.preventDefault();
   }, { capture: true, passive: false });
-  const VV = window.visualViewport, app = $('#app'), keys = () => !!VV && VV.height < innerHeight - 110; let ht = 0;      // keys＝鍵盤開著
+
+  /* ── 鍵盤、被放大、被推歪：外框永遠貼著看得到的那一塊 ──
+     打字時：外框縮到鍵盤上面，標題列還在最上面，正在打的那一行捲到看得到的地方。iOS 為了讓欄位在鍵盤上面會把整頁往上推，外框縮好就不用推了，推回來。
+     鍵盤收起來後：請 iOS 縮回原來大小、推回原位（動畫要半秒多，多看幾次）；試了還是不行，外框就跟著看得到的那一塊走，標題列和分頁一定都在、不會卡住。 */
+  const VV = window.visualViewport, app = $('#app'), px = v => Math.round(v * 100) / 100 + 'px', set = (k, v) => { if (R.style.getPropertyValue(k) !== v) R.style.setProperty(k, v); };
+  let inAt = 0, outAt = 0, moved = 0, push = 0, pushAt = 0, tries = 0, triedAt = 0, held = false, was = '';                       // moved＝手指上次在捲的時間；push＝推回來幾次；tries＝請它縮回來幾次；held＝縮不回來，外框改成跟著走
+  const real = () => PS.big() && VV.height > 80 && (typing() || Math.abs(VV.height * R.clientWidth / VV.width - R.clientHeight) < R.clientHeight * .06);      // 真的被放大。從別的 App 回來時 iOS 偶爾會亂報（別人量到整頁 669 報成 273），高度也對得起來才算
+  const look = () => {                                                                                    // 看得到的那一塊（網頁座標）；kb＝鍵盤開著，hid＝比平常少了多高
+    const H = PS.tall(), lay = R.clientHeight, ok = VV && VV.width > 100 && VV.height > 80, r = real() ? R.clientWidth / VV.width : 1, t = typing(), end = !t && Date.now() - outAt < 700 && lay < H - 110 * PS.z;      // end＝鍵盤正在收、整個網頁還沒長回來：下面那排分頁先別跳出來
+    const h = ok ? Math.min(lay, VV.height * r) : lay, hid = t || end ? Math.max(0, H - h) : 0;
+    return { t, r, H, hid, kb: hid > 110 * PS.z, how: lay < H - 110 * PS.z ? '縮短' : '蓋住', x: ok ? VV.pageLeft : 0, y: ok ? Math.max(0, VV.pageTop - PS.fill) : 0, w: r > 1 ? VV.width : R.clientWidth, h: (ok ? VV.height : lay) + PS.fill, W: R.clientWidth, L: lay + PS.fill };
+  };
+  const above = () => { const f = document.activeElement; return f.tagName === 'SELECT' || f.getBoundingClientRect().bottom < R.clientHeight - 350 * PS.z; };      // 欄位在鍵盤一定蓋不到的地方
+  const fitView = () => {
+    if (!VV || !PS.shell || PS.pinch()){ R.classList.remove('kb', 'view'); was = ''; return; }
+    if (held && !typing() && !real() && Math.abs(VV.offsetTop) <= 1) held = false;                        // 後來自己好了（或摺疊、轉方向了）：外框放回平常的樣子
+    const v = look(), on = (v.t && v.hid > 1) || (v.r > 1 && v.t) || held;
+    const to = !v.t || v.kb || window.scrollY < PS.fill || above() ? PS.fill : window.scrollY;              // 被往上推、又量不到鍵盤、欄位在下半部：可能真的被鍵盤蓋住，上下就不動它
+    if (v.t && v.r === 1 && (v.kb || Date.now() - inAt > 700) && (Math.abs(window.scrollY - to) > 1 || window.scrollX)){      // 推回來。鍵盤還沒量到之前先不動，免得欄位閃一下；一直被推就算了，外框跟著走
+      if (Date.now() - pushAt > 1200) push = 0; if (push < 6){ push++; pushAt = Date.now(); window.scrollTo(0, to); v.y = VV.pageTop - PS.fill > 1 && window.scrollY - PS.fill > 1 ? v.y : 0; v.x = 0; }
+    }
+    if (!v.t) v.h = Math.min(v.h, v.L - v.y);
+    const box = on && (v.x > 1 || v.y > 1 || v.w < v.W - 1.5 || v.h < v.L - 1.5), key = [v.kb, box, box && [v.x, v.y, v.w, v.h].map(Math.round), v.L].join();
+    R.classList.toggle('kb', v.kb); R.classList.toggle('view', box); set('--full', px(v.H + PS.fill)); if (box){ set('--vx', px(v.x)); set('--vy', px(v.y)); set('--vw', px(v.w)); set('--vh', px(v.h)); }
+    if (v.kb) PS.kbd = v.how + ' ' + Math.round(v.hid / PS.z); if (v.t && v.r > 1) PS.grew = v.r;
+    if (key !== was){ was = key; if (v.t) reveal(); }
+  };
+  const line = f => {                                                                                     // 游標在欄位的哪個高度：拿一個看不見的分身排同樣的字來量（點在空白處時，游標不在手指點的地方）
+    if (f.tagName !== 'TEXTAREA') return f.offsetHeight / 2; const c = getComputedStyle(f), d = document.createElement('div'), m = document.createElement('span');
+    for (const k of ['font', 'letterSpacing', 'padding', 'textIndent', 'wordBreak']) d.style[k] = c[k]; d.style.cssText += ';position:absolute;visibility:hidden;left:0;top:0;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word;width:' + f.clientWidth + 'px';
+    d.textContent = f.value.slice(0, f.selectionEnd); m.textContent = '\u200b'; d.append(m); document.body.append(d); const y = m.offsetTop + m.offsetHeight / 2 - f.scrollTop; d.remove(); return Math.max(10, Math.min(f.offsetHeight - 6, y));
+  };
+  const opened = () => PS.shell ? R.classList.contains('kb') : R.clientHeight < PS.tall() - 110 * PS.z;      // 鍵盤開著
+  const reveal = () => {                                                                                  // 正在打的欄位捲到看得到的地方（上面多留一行，看得到欄位的名稱）；欄位比看得到的還高，就看游標那一行
+    const f = document.activeElement; if (!typing() || !opened() || moved > inAt || PS.pinch() || !(PS.shell || f.closest('.modal-back'))) return;      // 鍵盤沒開、或手指已經在捲了：不要搶
+    for (let n = f.parentElement; n && n !== document.body; n = n.parentElement){
+      if (n.scrollHeight <= n.clientHeight + 2 || !/auto|scroll/.test(getComputedStyle(n).overflowY)) continue;
+      const b = n.getBoundingClientRect(), q = PS.shell ? document.body.getBoundingClientRect() : b, r = f.getBoundingClientRect(), lo = Math.max(b.top, q.top) + 6, hi = Math.min(b.bottom, q.bottom) - 10; let a = r.top - 24, z = r.bottom;
+      if (z - a > hi - lo){ const c = r.top + line(f), room = hi - lo; a = Math.max(a, c - Math.min(36, room * .4)); z = Math.min(z, c + Math.min(60, room * .5)); }
+      const d = a < lo ? a - lo : z > hi ? Math.min(z - hi, a - lo) : 0; if (Math.abs(d) > 1) n.scrollTop += d;
+    }
+  };
+  const soon = L => L.forEach(t => setTimeout(settle, t));
+  const settle = () => {                                                                                  // 沒在打字：歸位
+    if (typing() || PS.pinch()) return;
+    if (real()){ if (tries < 6 && Date.now() - triedAt > 180){ tries++; triedAt = Date.now(); PS.unzoom(); soon([200]); } held = tries > 2; }      // 試兩次還沒縮回來，外框先跟著走，再繼續請
+    else if (VV && Date.now() - outAt > 600 && Math.abs(VV.offsetTop) > 1 && Math.abs(window.scrollY - (PS.shell ? PS.fill : window.scrollY)) <= 1){      // 沒放大、也沒捲，看到的卻是歪的（iOS 26 起的毛病）：捲一點點再捲回來，它會重新算
+      if (tries < 3){ tries++; const y = window.scrollY; R.style.minHeight = 'calc(100% + 2px)'; window.scrollTo(0, y > 0 ? y - 1 : y + 1); setTimeout(() => { window.scrollTo(0, y); R.style.minHeight = ''; PS.nudge(); }, 50); soon([250]); } else held = PS.shell; }
+    else { if (PS.grew && !PS.back) PS.back = 'ok'; held = false; tries = 0; }
+    if (held && PS.grew) PS.back = 'no'; heal(); fitView(); if (PS.show) PS.show();
+  };
   const heal = () => {
     if (!PS.shell || PS.pinch()) return; for (const e of [document.body, app]) if (e.scrollTop || e.scrollLeft){ e.scrollTop = 0; e.scrollLeft = 0; }
-    const off = window.scrollX || Math.abs(window.scrollY - PS.fill) > 1; if (!typing()){ if (off) window.scrollTo(0, PS.fill); return; }
-    if (window.scrollX || (VV && VV.offsetLeft > 1)) window.scrollTo(0, window.scrollY);                       // 正在打字：上下是 iOS 為了讓欄位在鍵盤上面才推的，先不管；過一下鍵盤沒有開，就推回來
-    if (off){ clearTimeout(ht); ht = setTimeout(() => { if (typing() && !keys() && PS.shell && !PS.pinch()) window.scrollTo(0, PS.fill); }, 700); }
+    if (!typing() && !held && (window.scrollX || Math.abs(window.scrollY - PS.fill) > 1)) window.scrollTo(0, PS.fill);
   };
-  addEventListener('scroll', e => { if (e.target === document || e.target === document.body || e.target === app) heal(); }, { capture: true, passive: true }); if (VV) VV.addEventListener('scroll', heal);
-  document.addEventListener('focusout', () => setTimeout(heal, 120));                       // 鍵盤收起來後歸位
+  addEventListener('scroll', e => { if (e.target === document || e.target === document.body || e.target === app){ heal(); fitView(); } }, { capture: true, passive: true });
+  let vt = 0; if (VV) for (const k of ['resize', 'scroll']) VV.addEventListener(k, () => { heal(); fitView(); if (k === 'resize' && !typing()){ clearTimeout(vt); vt = setTimeout(settle, 300); } }); addEventListener('resize', () => { fitView(); if (!PS.shell) reveal(); });
+  addEventListener('touchmove', () => { moved = Date.now(); }, { capture: true, passive: true });      // 視窗連欄位一起收掉時，不會有「離開欄位」的事件，看大小變了就歸位
+  document.addEventListener('focusin', () => { if (!typing()) return; inAt = Date.now(); push = 0; tries = 0; held = false; PS.grew = 0; PS.back = ''; for (const t of [60, 380, 760]) setTimeout(() => { fitView(); reveal(); }, t); });
+  document.addEventListener('focusout', () => { outAt = Date.now(); setTimeout(() => { if (!typing()) fitView(); }, 0); soon([60, 220, 460, 900, 1700]); });      // 鍵盤收起來：外框馬上放回整頁那麼高，再等 iOS
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) soon([300, 1200]); });
   const high = () => R.style.setProperty('--pgH', pg.clientHeight + 'px'); if (window.ResizeObserver) new ResizeObserver(() => { if (PS.shell) high(); }).observe(pg);
 
   /* ── 摺疊、攤開時：原本看到哪一列，換完還在那一列 ── */
@@ -11465,7 +11554,7 @@ hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 
 
   /* ── 第一次用旁邊那一條：請他點一下；點不動就放回下面 ── */
   const show = () => { ask.hidden = !(PS.col && !PS.pref); rb.textContent = '分頁換邊'; rb.hidden = !PS.can;
-    if (PS.duo){ let i = $('#duoInfo'); if (!i){ i = document.createElement('span'); i.id = 'duoInfo'; foot.appendChild(i); } i.textContent = `畫面 ${innerWidth}×${innerHeight}${PS.z !== 1 ? '（縮放 ' + Math.round(100 / PS.z) + '%）' : ''}｜${PS.left ? '左' : '右'}邊 ${Math.round(PS.col)}${PS.wide ? '（放寬）' : ''}｜${PS.app ? 'App' : 'Safari'}${PS.pref ? '｜' + PS.pref : ''}${PS.fails ? '｜試過 ' + PS.fails : ''}${PS.cut || PS.fit ? '｜少 ' + PS.cut + '（重新量 ' + (PS.fit || '中') + (PS.fill ? '，自己補' : '') + '）' : ''}`; } };
+    if (PS.duo){ let i = $('#duoInfo'); if (!i){ i = document.createElement('span'); i.id = 'duoInfo'; foot.appendChild(i); } i.textContent = `畫面 ${R.clientWidth}×${Math.round(PS.tall())}${PS.z !== 1 ? '（縮放 ' + Math.round(100 / PS.z) + '%）' : ''}｜${PS.left ? '左' : '右'}邊 ${Math.round(PS.col)}${PS.wide ? '（放寬）' : ''}｜${PS.app ? 'App' : 'Safari'}${PS.pref ? '｜' + PS.pref : ''}${PS.fails ? '｜試過 ' + PS.fails : ''}${PS.cut || PS.fit ? '｜少 ' + PS.cut + '（重新量 ' + (PS.fit || '中') + (PS.fill ? '，自己補' : '') + '）' : ''}${PS.kbd ? '｜鍵盤 ' + PS.kbd : ''}${PS.grew ? '｜放大過 ' + PS.grew.toFixed(2) + (PS.back ? '，縮回 ' + PS.back : '') : ''}`; } };
   const rail = v => { const y = PS.y(); PS.save(v); PS.to(0, y); show(); btToast(v === 'off' ? '分頁換邊了' : '分頁移到時鐘下面了'); };
   ask.addEventListener('click', e => { if (e.target.closest('[data-rail]')) rail('off'); });
   rb.addEventListener('click', () => rail(PS.pref === 'off' ? '' : 'off'));
