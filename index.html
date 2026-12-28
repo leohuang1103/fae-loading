@@ -13,7 +13,7 @@
 <script>document.documentElement.classList.add("phone","ph")</script>
 <script>
 /* 依畫面大小換版面（iPhone Duo）：自動認現在是哪個畫面，摺起來、攤開、轉方向、分割都會跟著換；一般手機直拿時這段只是量一下，什麼都不改。
-   外螢幕直拿時，右邊 84 點是系統放鏡頭和時鐘的那一條（只用到上面 175 點）。iOS 有兩種給法：
+   外螢幕直拿時，右邊 84 點是系統放鏡頭和時鐘的那一條（上面 174 點；動態島有活動時變成 264 點，見 fit）。iOS 有兩種給法：
    (1) 整個畫面都給網頁，用安全區說右邊有 84 點。 (2) 直接把網頁縮窄 84 點，那一條空著 → 請它照整個螢幕的寬度排，圖示列才放得進去。
    攤開橫拿、分割時旁邊也有這一條（iOS 用安全區說的才用得到）；手機轉半圈、或分割在左邊時，它在左邊。
    摺疊、攤開、從別的 App 回來時，iOS 會晚一點才給對的尺寸，所以多看幾次；不是外螢幕就還原。iOS 不肯給，圖示列就留在下面。
@@ -60,6 +60,19 @@
   function still() { var r = real(); return !r || near(r, a - COL, 3) || near(r, a, 3); }                                            // 放寬以後，網頁的寬高是寫死的，只能看「真正看得到的寬度」
   function typing() { var f = document.activeElement; return f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName); }
   function size() { return W.innerWidth + 'x' + W.innerHeight; }
+  /* ── 旁邊那一條放分頁：避開時鐘、訊號圈圈、動態島 ──
+     那一區的底（點）：外螢幕 174，動態島有活動（計時、音樂、來電）時被推到 264；攤開 124，有活動時 224。別人在真機上量的（iOS 27.2.1）。
+     網頁讀不到動態島現在多長（安全區的數字不會變），所以一律當作有活動：分頁排在那一區下面，放不下就每個矮一點（37 → 最矮 30 點），再放不下就往下超出去，用拉的。
+     按著那一條可以上下拉（PS.slide）：外螢幕、攤開各記各的，重開 App 回到原位 */
+  var off = { o: 0, i: 0 }, room = null; PS.tabs = 12; PS.off = 0;
+  function fit(w) {
+    var out = PS.wide || near(w, a, 2), H = out ? b : 669, lo = out ? 174 : 124, hi = out ? 264 : 224, n = PS.tabs, t = Math.max(30, Math.min(37, Math.floor((H - 30 - hi) / n * 2) / 2)), top = H - 20 - (t * n + 10), base = Math.max(0, hi - top);
+    room = { key: out ? 'o' : 'i', base: base, lo: -Math.max(top + base - lo - 2, base), hi: t * 5 }; PS.off = off[room.key]; R.style.setProperty('--tabH', t * z + 'px'); place();
+  }
+  function place() { R.style.setProperty('--colY', Math.round((room.base + PS.off) * z * 100) / 100 + 'px'); }
+  PS.slide = function (v, end) {                                                                                                      // v＝離原位多遠（點，往下是正的）。拉過頭只動三分之一；放手彈回範圍內，離原位很近就吸回原位
+    if (!room) return; var u = Math.max(room.lo, Math.min(room.hi, v)); u = end ? (Math.abs(u) < 12 ? 0 : u) : u + (v - u) / 3; PS.off = off[room.key] = u; place();
+  };
   var last = '', seen = '', times = [], t0 = 0, tries = [], busy = false, miss = 0, lost = 0, none = 0, turn = '';
   function wide(on) { PS.wide = on; t0 = Date.now(); if (on) tries.push(t0); M.content = on ? 'width=' + Math.round(a * z) + ', height=' + Math.round(b * z) + ', initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover' : BASE; again(); }
 
@@ -108,7 +121,7 @@
     var pins = fill !== PS.fill; PS.col = r; PS.left = lf; PS.shell = shell; PS.fill = fill;
     R.classList.toggle('shell', shell); R.classList.toggle('duo-col', r > 0); R.classList.toggle('col-l', r > 0 && lf); R.classList.toggle('duo-can', PS.can); for (var k in mode) R.classList.toggle(k, !!mode[k]);
     [['--z', z], ['--col', r + 'px'], ['--st', st], ['--sl', sl], ['--sr', sr], ['--fill', fill ? fill + 'px' : '']].forEach(function (v) { if (v[1] !== '') R.style.setProperty(v[0], v[1]); else R.style.removeProperty(v[0]); });
-    if (pins) pin();
+    if (r) fit(w); if (pins) pin();
     var now = [cw, r, shell, lf, rail, mode['m-two'], mode['m-xl'], fill].join('|'), first = !last; if (now !== last) { last = now; if (!first) PS.on.forEach(function (f) { f(); }); }
     if (PS.cut && miss < 2 && lost < 4 && !typing() && !document.hidden) refit();
   }
@@ -128,7 +141,7 @@
   function back() { if (!document.hidden) { PS.fails = 0; tries = []; miss = 0; if (PS.duo || PS.shell) { look(); again(); } } }
   W.addEventListener('pageshow', back); document.addEventListener('visibilitychange', back);
   document.addEventListener('focusout', function () { if (PS.cut) setTimeout(look, 500); });                                           // 打字時不重新量，打完再量
-  look(); turn = W.innerWidth > W.innerHeight ? 'h' : 'v';
+  PS.look = look; look(); turn = W.innerWidth > W.innerHeight ? 'h' : 'v';
 })();
 </script>
 <title>FAE Loading</title>
@@ -1358,11 +1371,12 @@ html.duo :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),te
 /* 攤開直拿：時鐘那一截也是深色 */
 html.duo.shell:not(.duo-col) body::before{content:'';position:absolute;left:0;right:0;top:0;height:var(--st);background:#1C1C1E;z-index:49;pointer-events:none}
 
-/* ── 分頁圖示在旁邊那一條（鏡頭、時鐘下面）；下面不再佔一排。平常在右邊；手機轉半圈、分割在左邊時在左邊（col-l） ── */
+/* ── 分頁在旁邊那一條（鏡頭、時鐘下面）；下面不再佔一排。平常在右邊；手機轉半圈、分割在左邊時在左邊（col-l）。多高、拉到哪（--tabH、--colY）是 <head> 那段程式算的 ── */
 html.duo-col{--sr:0px;touch-action:pan-y} html.phone.duo-col body,html.phone.duo-col body:has(#dash[hidden]){--barH:0px;--pb:var(--sb);touch-action:pan-y}
 html.phone.duo-col .side{top:0;bottom:0;right:0;left:auto;width:var(--col);height:auto;background:#1C1C1E;border:none;padding:0 calc(5px*var(--z)) calc(20px*var(--z));flex-direction:column;justify-content:flex-end;overflow:hidden}      /* 下面留 20：角落是圓的，太低會被切到 */
-html.phone.duo-col .side-nav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;flex:0 0 auto;flex-direction:column;gap:0;background:#2C2C2E;border-radius:calc(23px*var(--z));padding:calc(5px*var(--z)) calc(4px*var(--z))}
-html.phone.duo-col .side-nav button{flex:0 0 calc(37px*var(--z));height:calc(37px*var(--z));flex-direction:row;justify-content:flex-start;gap:calc(5px*var(--z));padding:0 0 0 calc(7px*var(--z));border-radius:calc(18px*var(--z));color:#C4C4C9;overflow:visible;-webkit-tap-highlight-color:transparent}
+html.phone.duo-col .side-nav{transform:translateY(var(--colY,0px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;flex:0 0 auto;flex-direction:column;gap:0;background:#2C2C2E;border-radius:calc(23px*var(--z));padding:calc(5px*var(--z)) calc(4px*var(--z))}
+html.phone.duo-col .side-nav.set{transition:transform .2s ease-out}      /* 放手後彈回去的那一下 */
+html.phone.duo-col .side-nav button{flex:0 0 var(--tabH);height:var(--tabH);flex-direction:row;justify-content:flex-start;gap:calc(5px*var(--z));padding:0 0 0 calc(7px*var(--z));border-radius:calc(18px*var(--z));color:#C4C4C9;overflow:visible;-webkit-tap-highlight-color:transparent}
 html.phone.duo-col .side-nav button svg{width:calc(18px*var(--z));height:calc(18px*var(--z))}
 html.phone.duo-col .side-nav button .lbl{font:600 calc(11.5px*var(--z))/1 var(--sans);max-width:none;overflow:visible}
 html.phone.duo-col .side-nav button.hot{background:#48484A;color:#fff}
@@ -1449,8 +1463,8 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <body>
 
 <aside class="side" id="side" aria-label="主選單">
-  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.8 手機（12/28）</small></div></div>
-  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.8 手機（12/28）</div>
+  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.9 手機（12/28）</small></div></div>
+  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.9 手機（12/28）</div>
   <div class="side-label">主選單</div>
   <nav class="side-nav" id="tabBar" role="tablist" aria-label="區塊分頁">
     <button type="button" role="tab" data-go="quick" title="快速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span class="lbl">快速</span><span class="tb-n" id="tbnQuick"></span></button>
@@ -1474,7 +1488,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <div id="app">
 <header>
   <div class="hd-in">
-    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.8 手機（12/28）</small></div>
+    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.9 手機（12/28）</small></div>
     <div class="hd-page"><h1 id="pageTitle">調度</h1><div class="hd-file" id="fileMeta"></div></div>
     <div class="hd-spacer"></div>
     <button class="btn ghost" id="btnUndo" hidden title="上一步（Ctrl+Z）：復原上一個動作">↶ 上一步</button>
@@ -1490,7 +1504,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
     <button class="btn ghost" id="phExport" onclick="phExport()" title="匯出整份資料成 json，存到「檔案」App">匯出 JSON</button>
     <button class="btn ghost" id="phLockBtn" onclick="phLockNow()" title="現在上鎖" aria-label="上鎖">🔒</button>
     <button class="btn ghost" id="phParams" hidden onclick="document.documentElement.classList.toggle('ph-params')" title="拖延天數、Loading 上限、比較期間、顯示設定">期間／設定</button>
-    <button class="btn ghost" id="phRail" hidden title="iPhone Duo：分頁圖示放在時鐘下面那一條，或放回原來的位置"></button>
+    <button class="btn ghost" id="phRail" hidden title="iPhone Duo：分頁放在時鐘下面那一條，或換到另一邊"></button>
     <button class="btn ghost" id="phTheme" onclick="document.getElementById('themeBtn').click()" title="深色／淺色">🌓</button>
     <button class="btn ghost" id="btnReport" hidden>匯出唯讀報表</button>
     <button class="btn ghost" id="btnOpen" hidden title="回到開啟畫面，切換其他資料庫檔或工作資料夾。">開啟…</button>
@@ -1823,7 +1837,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
   </div>
 </main>
 <footer>
-  <span class="imp">FAE Loading Dashboard v10.8 手機（12/28） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
+  <span class="imp">FAE Loading Dashboard v10.9 手機（12/28） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
   <span>計算規則與 Excel v8 公式對齊：Loading = High 3（可逐案改分） / Medium 2 / Low 1，僅 Not started / In progress / Waiting 計入</span>
   <span>所有資料僅於本機瀏覽器處理</span>
 </footer>
@@ -2105,7 +2119,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
       <div class="sop-box"><h4>📱 手機 App</h4><ol>
         <li>第一次：Safari 開 App 網址 → 分享 → 「加入主畫面」→ 從主畫面打開。</li>
         <li>按「🔄 同步」照上面兩步做。第一次 Hermes 會回約 11 段，每段複製、貼上。</li>
-        <li>換分頁：在畫面上左右滑，或點圖示（在最下面；iPhone Duo 在時鐘下面，或在左邊）。在表格上要從螢幕最邊邊開始滑（中間是捲表格）。</li>
+        <li>換分頁：在畫面上左右滑，或點分頁圖示（在最下面；iPhone Duo 在時鐘下面，按著可以上下移）。在表格上要從螢幕最邊邊開始滑（中間是捲表格）。</li>
         <li>在手機上改的東西自動存在手機，下次同步時送回電腦。</li>
         <li>資料只在這支手機的 App 裡；網址上只有程式，沒有資料。</li>
       </ol></div>
@@ -2133,7 +2147,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <div class="modal-back" id="wlBack" hidden><div class="om" id="wlBox" role="dialog" aria-modal="true" aria-label="Work List 週報 PPTX"></div></div>
 <div class="modal-back" id="phsBack" hidden><div class="om" id="phsBox" role="dialog" aria-modal="true" aria-label="同步"></div></div>
 <div id="btToast" hidden></div>
-<div id="duoAsk" hidden><b>分頁圖示移到時鐘下面了</b>點一下那邊的圖示，可以換頁就好了。<br><button type="button" data-rail="off">看不到或點不動，換回原來的位置</button></div>
+<div id="duoAsk" hidden><b>分頁移到時鐘下面了</b>點一下那邊的分頁，可以換頁就好了。按著可以上下移。<br><button type="button" data-rail="off">看不到或點不動，換回原來那邊</button></div>
 
 <div class="modal-back" id="repBack" hidden>
   <div class="modal" role="dialog" aria-modal="true">
@@ -11322,27 +11336,34 @@ hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 
   const typing = () => { const f = document.activeElement; return !!(f && f.matches('input,textarea,select')); };
   const OPEN = '.modal-back:not([hidden]),#phLock:not([hidden]),#attView:not([hidden]),#bigEdBack:not([hidden]),#ofLookModal:not([hidden])';
 
-  /* ── 旁邊那一條的點按：iOS 不一定會把那裡的「點」算給按鈕，所以自己看手指在哪個圖示上。按著上下滑也可以，放手在哪個就去哪個 ── */
-  let T = null;
+  /* ── 旁邊那一條：點分頁；按著上下拉，整條跟著移（動態島太長、蓋到分頁時用）。iOS 不一定會把那裡的「點」算給按鈕，所以自己看手指在哪個分頁上 ── */
+  let T = null, st = 0; if (bar.children.length !== PS.tabs){ PS.tabs = bar.children.length; PS.look(); }
   const inCol = (x, more) => PS.col && (PS.left ? x < PS.col + more : x >= innerWidth - PS.col - more);      // 手機轉半圈、分割在左邊時，那一條在左邊
   const at = (x, y) => inCol(x, 4) && [...bar.children].find(b => { const r = b.getBoundingClientRect(); return y >= r.top && y < r.bottom; }) || null;
   const clock = (x, y) => inCol(x, 0) && y < bar.getBoundingClientRect().top - 6;
   const hot = b => { for (const x of bar.children) x.classList.toggle('hot', x === b); };
-  const drop = () => { if (T){ T = null; hot(null); } };
+  const rest = v => { bar.classList.add('set'); PS.slide(v, true); clearTimeout(st); st = setTimeout(() => bar.classList.remove('set'), 260); };      // 放手：彈回範圍內
+  const drop = () => { const s = T; T = null; if (s){ hot(null); if (s.mv) rest(s.v); } };
   addEventListener('touchstart', e => {
     drop(); if (!PS.col || e.touches.length > 1 || document.querySelector(OPEN)) return;
-    const t = e.touches[0], b = at(t.clientX, t.clientY); if (b || clock(t.clientX, t.clientY)){ T = { b, x: t.clientX, y: t.clientY }; hot(b); }
+    const t = e.touches[0], x = t.clientX, y = t.clientY, b = at(x, y); if (!b && !inCol(x, 0)) return; bar.classList.remove('set'); T = { b, up: !b && clock(x, y), x, y, off: PS.off, v: PS.off, dir: '', mv: false }; hot(b);
   }, { capture: true, passive: true });
   addEventListener('touchmove', e => {
-    if (!T) return; const t = e.touches[0]; if (e.touches.length > 1 || (PS.left ? t.clientX - T.x : T.x - t.clientX) > 14){ drop(); return; }      // 往內容那邊拉：是換分頁的手勢
-    if (!T.b){ if (Math.abs(t.clientY - T.y) > 14) drop(); return; } const b = at(t.clientX, t.clientY); if (b && b !== T.b){ T.b = b; hot(b); }
+    if (!T) return; if (e.touches.length > 1){ drop(); return; } const t = e.touches[0], dx = t.clientX - T.x, dy = t.clientY - T.y;
+    if (!T.mv){
+      if ((PS.left ? dx : -dx) > 14){ drop(); return; }                                                        // 往內容那邊拉：是換分頁的手勢
+      if (!T.dir && (Math.abs(dx) >= 5 || Math.abs(dy) >= 5)) T.dir = Math.abs(dx) < Math.abs(dy) * 1.2 ? 'v' : 'h';      // 跟左右滑換分頁同一個判斷，兩個不會同時動
+      if (T.dir !== 'v' || Math.abs(dy) < 9) return; T.mv = true; T.y += Math.sign(dy) * 9; hot(null);      // 動超過 9 點才算在拉（手抖不算），從那裡開始跟著手指走
+    }
+    T.v = T.off + (t.clientY - T.y) / PS.z; PS.slide(T.v);
   }, { capture: true, passive: true });
   addEventListener('touchend', e => {
-    if (!T) return; const b = T.b; drop(); if (e.cancelable) e.preventDefault(); if (b) b.click(); else PS.to({ top: 0, behavior: 'smooth' });      // 點時鐘那一塊：回到最上面
+    if (!T) return; const s = T; drop(); if (e.cancelable) e.preventDefault(); if (s.mv) return;
+    if (s.b) s.b.click(); else if (s.up){ rest(0); PS.to({ top: 0, behavior: 'smooth' }); }                    // 點時鐘那一塊：分頁回原位，內容回到最上面
   }, { capture: true, passive: false });
   addEventListener('touchcancel', drop, true);
   bar.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (PS.shell && b && b.dataset.go === CUR_TAB) PS.to({ top: 0, behavior: 'smooth' }); }, true);      // 點現在這一頁的圖示：回到最上面
-  bar.addEventListener('click', () => { if (PS.col && PS.pref !== 'ok'){ PS.save('ok'); btToast('✓ 可以用。不喜歡放這裡：最上面那排往左捲，按「圖示換位置」'); show(); } });
+  bar.addEventListener('click', () => { if (PS.col && PS.pref !== 'ok'){ PS.save('ok'); btToast('✓ 可以用。不喜歡放這裡：最上面那排按「分頁換邊」'); show(); } });
 
   /* ── 整頁不動，只有中間在捲：手指在不能捲的地方（圖示列、標題列、視窗外面）拖，整個畫面也不會被拉走；真的被推開就推回來 ── */
   let G = null;
@@ -11385,9 +11406,9 @@ hdbGet('phJr').then(d => { if (d && !JRP.doc){ JRP.doc = d; if (typeof DATA !== 
   };
 
   /* ── 第一次用旁邊那一條：請他點一下；點不動就放回下面 ── */
-  const show = () => { ask.hidden = !(PS.col && !PS.pref); rb.textContent = '圖示換位置'; rb.hidden = !PS.can;
+  const show = () => { ask.hidden = !(PS.col && !PS.pref); rb.textContent = '分頁換邊'; rb.hidden = !PS.can;
     if (PS.duo){ let i = $('#duoInfo'); if (!i){ i = document.createElement('span'); i.id = 'duoInfo'; foot.appendChild(i); } i.textContent = `畫面 ${innerWidth}×${innerHeight}${PS.z !== 1 ? '（縮放 ' + Math.round(100 / PS.z) + '%）' : ''}｜${PS.left ? '左' : '右'}邊 ${Math.round(PS.col)}${PS.wide ? '（放寬）' : ''}｜${PS.app ? 'App' : 'Safari'}${PS.pref ? '｜' + PS.pref : ''}${PS.fails ? '｜試過 ' + PS.fails : ''}${PS.cut || PS.fit ? '｜少 ' + PS.cut + '（重新量 ' + (PS.fit || '中') + (PS.fill ? '，自己補' : '') + '）' : ''}`; } };
-  const rail = v => { const y = PS.y(); PS.save(v); PS.to(0, y); show(); btToast(v === 'off' ? '圖示換位置了' : '圖示放到時鐘下面了'); };
+  const rail = v => { const y = PS.y(); PS.save(v); PS.to(0, y); show(); btToast(v === 'off' ? '分頁換邊了' : '分頁移到時鐘下面了'); };
   ask.addEventListener('click', e => { if (e.target.closest('[data-rail]')) rail('off'); });
   rb.addEventListener('click', () => rail(PS.pref === 'off' ? '' : 'off'));
 
