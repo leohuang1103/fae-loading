@@ -1106,6 +1106,9 @@ a.jl.url{display:inline-block;max-width:190px;overflow:hidden;text-overflow:elli
 .say-f{display:block;font-size:12px;color:var(--muted);margin-top:6px}
 .say-f input,.say-f select{display:block;width:100%;margin-top:3px;border:1px solid var(--line);background:var(--input);color:var(--ink);border-radius:10px;padding:9px 10px;font:16px var(--sans);min-width:0}
 .say-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px}
+.say-more,.say-full{display:block;width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--accent);font:600 13px var(--sans);padding:9px 10px;text-align:left;cursor:pointer}
+.say-d{margin-top:4px} .say-f textarea{display:block;width:100%;min-height:76px;margin-top:3px;border:1px solid var(--line);background:var(--input);color:var(--ink);border-radius:10px;padding:9px 10px;font:16px/1.45 var(--sans);resize:vertical}
+.say-al{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px} .say-al button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:16px;padding:6px 11px;font:600 13px var(--sans);cursor:pointer} .say-al button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .say-out{margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--ink);background:var(--surface-2);border-radius:8px;padding:6px 8px;overflow-wrap:anywhere}
 .say-warn{margin-top:5px;font-size:12.5px;color:var(--danger,#e5484d)}
 .say-apply{display:flex;gap:8px}
@@ -1463,8 +1466,8 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <body>
 
 <aside class="side" id="side" aria-label="主選單">
-  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v10.9 手機（12/28）</small></div></div>
-  <div class="side-ver" title="FAE Loading Dashboard 版本">v10.9 手機（12/28）</div>
+  <div class="side-logo"><i>FL</i><div><b>FAE Loading</b><small>Team capacity · v11.0 手機（12/28）</small></div></div>
+  <div class="side-ver" title="FAE Loading Dashboard 版本">v11.0 手機（12/28）</div>
   <div class="side-label">主選單</div>
   <nav class="side-nav" id="tabBar" role="tablist" aria-label="區塊分頁">
     <button type="button" role="tab" data-go="quick" title="快速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><span class="lbl">快速</span><span class="tb-n" id="tbnQuick"></span></button>
@@ -1488,7 +1491,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
 <div id="app">
 <header>
   <div class="hd-in">
-    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v10.9 手機（12/28）</small></div>
+    <div class="hd-title">FAE Loading Tracker<small>Team capacity dashboard · v11.0 手機（12/28）</small></div>
     <div class="hd-page"><h1 id="pageTitle">調度</h1><div class="hd-file" id="fileMeta"></div></div>
     <div class="hd-spacer"></div>
     <button class="btn ghost" id="btnUndo" hidden title="上一步（Ctrl+Z）：復原上一個動作">↶ 上一步</button>
@@ -1837,7 +1840,7 @@ catch(e){ document.documentElement.dataset.theme = 'light'; }
   </div>
 </main>
 <footer>
-  <span class="imp">FAE Loading Dashboard v10.9 手機（12/28） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
+  <span class="imp">FAE Loading Dashboard v11.0 手機（12/28） · JSON 資料庫 · importer: xlsx · confluence (預留) · 變更由 apply_changes.py 寫回</span>
   <span>計算規則與 Excel v8 公式對齊：Loading = High 3（可逐案改分） / Medium 2 / Low 1，僅 Not started / In progress / Waiting 計入</span>
   <span>所有資料僅於本機瀏覽器處理</span>
 </footer>
@@ -9714,7 +9717,7 @@ if (QK_PHONE) TABS.unshift('quick'); else TABS.push('quick');
 TAB_NAME.quick = '快速';
 var QK = { who: null, open: null, done: {}, draft: {}, q: '', order: null };      // draft：打到一半還沒加上的進度，重畫、同步進來都不會不見
 const QK_ST = ['Not started', 'In progress', 'Waiting', 'Pending'];
-const qkMe = () => { const d = (prefs().calDefault || 'KL'); return DATA.employees.some(e => e.name === d) ? d : (DATA.employees.find(e => e.name === 'KL') || DATA.employees[0]).name; };
+const qkMe = () => { const d = (prefs().calDefault || 'KL'); return DATA.employees.some(e => e.name === d) ? d : (DATA.employees.find(e => e.name === 'KL') || DATA.employees[0] || { name: '' }).name; };
 const qkMeeting = t => String(t.description || '').startsWith('[會議]');
 const qkDay = d => d ? Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - P.today) / 86400000) : null;
 const qkWk = ['日', '一', '二', '三', '四', '五', '六'];
@@ -9987,6 +9990,60 @@ function sayParse(text){
   return text.split(/\n|。|；|;|，?\s*(?:另外|再來|還有一件)\s*[，,]?/).map(x => x && x.trim()).filter(x => x && x.replace(/[\s，,。]/g, '').length >= 2).map(sayOne);
 }
 
+/* ── 展開：跟「新增案件」視窗一樣的欄位。展開過（it.x 有東西）就以這裡為準，收起來也還在 ──
+   s 狀態、kd 類型、pt 點數、q Requester（null＝還沒改過，照「人」自動帶）、st 開始、dl Deadline、dn 完成日、ls Latest status、j Jira、al 同時建立給 */
+function sayMore(it){
+  if (!it.x){
+    const done = it.a === 'done', d = done ? {} : sayDue(it);
+    it.x = { s: done ? 'Done' : 'Not started', kd: '分析', pt: '', q: null, st: fmtD(P.today), dl: d.d ? fmtD(d.d) : '', dn: done ? fmtD(P.today) : '', ls: '', j: '', al: [] };
+  }
+  it.open = !it.open;
+}
+function sayDone(it){                                    // 上面按「做完了／待辦」→ 狀態、完成日跟著換
+  if (!it.x || (it.a !== 'done' && it.a !== 'todo')) return; const x = it.x;
+  if (it.a === 'done'){ x.s = 'Done'; if (!x.dn) x.dn = fmtD(P.today); } else { if (x.s === 'Done') x.s = 'Not started'; x.dn = ''; }
+}
+const sayReq = (it, name) => it.x && it.x.q !== null ? it.x.q.trim() : name === qkMe() ? '' : qkMe();
+const sayWho = it => [it.o].concat(it.x ? it.x.al.filter(n => n !== it.o) : []);
+function saySet(i, f, v){                                // 卡片上改了一格
+  const it = SAY.items[i]; if (!it) return;
+  if (!f.startsWith('x.')) it[f] = v;
+  else { const k = f.slice(2); it.x[k] = v; if (k === 's'){ it.a = v === 'Done' ? 'done' : 'todo'; sayDone(it); } }
+  if (it.open && (f === 'x.s' || f === 'r' || f === 'o')){ sayRender(); const el = $(`#sayItems .say-it[data-i="${i}"] [data-f="${f}"]`); if (el) el.focus({ preventScroll: true }); }      // 會多出或少掉欄位的才重畫
+  else sayFix(i);
+}
+function sayTask(it, name){                              // 這張卡 → 一筆案件
+  const x = it.x, done = it.a === 'done';
+  return { id: newId(), owner: name, project: (it.p || 'Other').trim(), topic: it.k.trim(), status: x ? x.s : done ? 'Done' : 'Not started', priority: it.r, points: x && it.r === 'High' && Number(x.pt) > 0 ? Number(x.pt) : null,
+    ...(x ? { kind: x.kd } : {}), deadline: x ? toDate(x.dl) : done ? null : sayDue(it).d, requester: sayReq(it, name), startDate: x ? toDate(x.st) : P.today,
+    doneDate: x ? toDate(x.dn) : done ? P.today : null, description: '', latestStatus: x ? x.ls.trim() : '', jira: x ? x.j.trim() : '' };
+}
+function sayDetail(it){
+  const x = it.x, f = (lab, k, h) => `<label class="say-f">${lab}${h.replace('<%', `data-f="x.${k}"`)}</label>`, opt = (a, v) => a.map(s => `<option${s === v ? ' selected' : ''}>${s}</option>`).join('');
+  return `<div class="say-d"><div class="say-g">
+      ${f('狀態', 's', `<select <%>${opt(['Not started', 'In progress', 'Waiting', 'Pending', 'Done'], x.s)}</select>`)}
+      ${f('類型', 'kd', `<select <%>${opt(['分析', '驗證'], x.kd)}</select>`)}
+      ${it.r === 'High' ? f('Load point（預設 3）', 'pt', `<input type="number" min="1" step="1" placeholder="3" <% value="${esc(x.pt)}">`) : ''}
+      ${f('Requester', 'q', `<input <% value="${esc(sayReq(it, it.o))}" autocomplete="off">`)}
+      ${f('Start date', 'st', `<input type="date" <% value="${x.st}">`)}
+      ${f('Actual done date', 'dn', `<input type="date" <% value="${x.dn}">`)}
+      ${f('Jira', 'j', `<input <% value="${esc(x.j)}" autocomplete="off">`)}
+    </div>
+    ${f('Latest status', 'ls', `<textarea rows="3" <%>${esc(x.ls)}</textarea>`)}
+    <div class="say-f">同時建立給（可複選，每人各一筆）<div class="say-al">${DATA.employees.filter(e => e.name !== it.o).map(e => `<button type="button" data-s="al" data-v="${esc(e.name)}" class="${x.al.includes(e.name) ? 'on' : ''}">${esc(e.name)}</button>`).join('')}</div></div>
+    <button type="button" class="say-full" data-s="full">要貼截圖、設提醒、改成會議 → 用完整視窗開</button></div>`;
+}
+function sayFull(i){                                     // 帶著這張卡的內容開「新增案件」視窗；存了就把卡片收掉，取消卡片還在
+  const it = SAY.items[i], x = it.x; openAdd(it.o); EDITING.say = it.id;
+  for (const [id, v] of [['mProject', it.p], ['mTopic', it.k], ['mReq', sayReq(it, it.o)], ['mStatus', x.s], ['mPriority', it.r], ['mPts', x.pt], ['mKind', x.kd], ['mDeadline', x.dl], ['mStart', x.st], ['mDone', x.dn], ['mLatest', x.ls], ['mJira', x.j]]) $('#' + id).value = v;
+  updatePtsUI(); $('#mJira').dispatchEvent(new Event('input', { bubbles: true }));
+  const who = sayWho(it); document.querySelectorAll('#mAtt .chip').forEach(c => c.classList.toggle('on', who.includes(c.dataset.a))); $('#mTopic').focus();
+}
+{ const _se = saveEditor; saveEditor = async function(){
+  const id = EDITING && EDITING.mode === 'add' && EDITING.say, r = await _se.apply(this, arguments);
+  if (r && id){ SAY.items = SAY.items.filter(it => it.id !== id); if (!SAY.items.length) SAY.text = ''; renderQuick(); }
+  return r; }; }
+
 /* ── 檢查、預覽 ── */
 function sayDue(it){ if (!it.w) return { d: null }; return cmdDate(it.w); }
 function sayCheck(it){
@@ -9998,17 +10055,16 @@ function sayCheck(it){
   }
   if (!it.k.trim()) return '請寫案件名稱';
   if (!DATA.employees.some(e => e.name === it.o)) return `找不到人「${it.o}」`;
-  if (it.a === 'todo' && sayDue(it).err) return sayDue(it).err;
-  const emp = DATA.employees.find(e => e.name === it.o);
-  if (emp.tasks.some(t => cmdN(t.topic) === cmdN(it.k) && t.status !== 'Done')) return `${it.o} 已經有這個案件了`;
-  return '';
+  if (!it.x && it.a === 'todo' && sayDue(it).err) return sayDue(it).err;
+  const dup = sayWho(it).filter(n => DATA.employees.some(e => e.name === n && e.tasks.some(t => cmdN(t.topic) === cmdN(it.k) && t.status !== 'Done')));
+  return dup.length ? `${dup.join('、')} 已經有這個案件了` : '';
 }
 function sayLine(it){                                    // 卡片下方「會發生什麼」
   const t = it.tid && qkFind(it.tid);
   if (it.a === 'progress') return t ? `${t.owner || ''}｜${t.topic} 最上面加：${qkMD(P.today)} ${it.n}` : '';
   if (it.a === 'complete') return t ? `${t.owner || ''}｜${t.topic} → Done${it.n ? `，並加進度：${it.n}` : ''}` : '';
-  const d = it.a === 'todo' ? sayDue(it).d : null;
-  return `新增給 ${it.o}：${it.k}${it.a === 'done' ? '（已完成）' : ''}${d ? `，Deadline ${qkMD(d)}（${qkWk[d.getDay()]}）` : ''}${it.r !== 'Medium' ? `，${it.r}` : ''}${it.p ? `，#${it.p}` : ''}`;
+  const x = it.x, d = x ? toDate(x.dl) : it.a === 'todo' ? sayDue(it).d : null;
+  return `新增給 ${sayWho(it).join('、')}：${it.k}${it.a === 'done' ? '（已完成）' : x && x.s !== 'Not started' ? `（${x.s}）` : ''}${d ? `，Deadline ${qkMD(d)}（${qkWk[d.getDay()]}）` : ''}${it.r !== 'Medium' ? `，${it.r}` : ''}${it.p ? `，#${it.p}` : ''}${x && x.j.trim() ? `，${x.j.trim()}` : ''}${x && x.ls.trim() ? '，有 Latest status' : ''}`;
 }
 
 /* ── 畫卡片 ── */
@@ -10028,7 +10084,7 @@ function sayCaseOpts(it){
 function sayCard(it, i){
   const err = sayCheck(it), exist = it.a === 'progress' || it.a === 'complete';
   const names = [qkMe()].concat(DATA.employees.map(e => e.name).filter(n => n !== qkMe()));
-  return `<div class="say-it${err ? ' bad' : ''}" data-i="${i}">
+  return `<div class="say-it${err ? ' bad' : ''}${!exist && it.open ? ' open' : ''}" data-i="${i}">
     <div class="say-act">${Object.keys(SAY_ACT).map(a => `<button type="button" data-s="act" data-v="${a}" class="${a === it.a ? 'on' : ''}">${SAY_ACT[a]}</button>`).join('')}<button type="button" class="x" data-s="del" aria-label="刪掉這張">✕</button></div>
     ${exist ? `<label class="say-f">案件<select data-f="tid">${sayCaseOpts(it)}</select></label>
       <label class="say-f">${it.a === 'complete' ? '順便加一句進度（可空白）' : '進度內容'}<input data-f="n" value="${esc(it.n)}" autocomplete="off"></label>`
@@ -10037,8 +10093,9 @@ function sayCard(it, i){
         <label class="say-f">人<select data-f="o">${names.map(n => `<option${n === it.o ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
         <label class="say-f">優先<select data-f="r">${['High', 'Medium', 'Low'].map(r => `<option value="${r}"${r === it.r ? ' selected' : ''}>${SAY_PRI[r]}</option>`).join('')}</select></label>
         <label class="say-f">專案<input data-f="p" value="${esc(it.p)}" list="sayProj" placeholder="可空白" autocomplete="off"></label>
-        ${it.a === 'todo' ? `<label class="say-f">Deadline<input data-f="w" value="${esc(it.w)}" placeholder="明天、12/22、下週五" autocomplete="off"></label>` : ''}
-      </div>`}
+        ${it.x ? `<label class="say-f">Deadline<input type="date" data-f="x.dl" value="${it.x.dl}"></label>` : it.a === 'todo' ? `<label class="say-f">Deadline<input data-f="w" value="${esc(it.w)}" placeholder="明天、12/22、下週五" autocomplete="off"></label>` : ''}
+      </div>
+      <button type="button" class="say-more" data-s="more" aria-expanded="${!!it.open}">${it.open ? '▴ 收起' : '▾ 展開：狀態、日期、Requester、Latest status、Jira…'}</button>${it.open ? sayDetail(it) : ''}`}
     <div class="say-out">${esc(sayLine(it))}</div>
     <div class="say-warn"${err ? '' : ' hidden'}>${esc(err)}</div>
   </div>`;
@@ -10070,10 +10127,8 @@ function sayApply(){
       if (it.n.trim()) t.latestStatus = `${qkMD(P.today)} ${it.n.trim()}` + (t.latestStatus ? '\n' + t.latestStatus : '');
       if (it.a === 'complete'){ t.status = 'Done'; t.doneDate = P.today; out.push(`✓ ${t.topic}`); } else out.push(`✎ ${t.topic}`);
     } else {
-      const emp = DATA.employees.find(e => e.name === it.o), done = it.a === 'done';
-      emp.tasks.push({ id: newId(), owner: emp.name, project: (it.p || 'Other').trim(), topic: it.k.trim(), status: done ? 'Done' : 'Not started', priority: it.r, points: null,
-        deadline: done ? null : sayDue(it).d, requester: emp.name === me ? '' : me, startDate: P.today, doneDate: done ? P.today : null, description: '', latestStatus: '', jira: '' });
-      out.push(`${done ? '✔' : '＋'} ${emp.name === me ? '' : emp.name + '｜'}${it.k.trim()}`);
+      const who = sayWho(it); for (const n of who) DATA.employees.find(e => e.name === n).tasks.push(sayTask(it, n));
+      out.push(`${it.a === 'done' ? '✔' : '＋'} ${who.join() === me ? '' : who.join('、') + '｜'}${it.k.trim()}`);
     }
   } });
   const skipped = SAY.items.length - good.length;
@@ -10150,22 +10205,25 @@ $('#quickSec').addEventListener('click', async e => {
   if (s === 'copy'){ const ok = await sayCopy(sayWeekText()); btToast(ok ? '已複製週報清單' : '這個瀏覽器不讓我複製'); return; }
   const card = b.closest('.say-it'); if (!card) return; const i = +card.dataset.i, it = SAY.items[i];
   if (s === 'del'){ SAY.items.splice(i, 1); sayRender(); return; }
+  if (s === 'more'){ sayMore(it); sayRender(); return; }
+  if (s === 'full'){ sayFull(i); return; }
+  if (s === 'al'){ const a = it.x.al, n = b.dataset.v; if (a.includes(n)) a.splice(a.indexOf(n), 1); else a.push(n); b.classList.toggle('on'); sayFix(i); return; }
   if (s === 'act' && b.dataset.v !== it.a){
     const was = it.a, nowEx = b.dataset.v === 'progress' || b.dataset.v === 'complete', wasEx = was === 'progress' || was === 'complete';
     it.a = b.dataset.v;
     if (nowEx && !wasEx){ if (!it.cands.length) it.cands = sayCands(it.k, it.o).map(c => c.id); const top = sayCands(it.k, it.o)[0]; if (!it.tid && top && top.n >= 2) it.tid = top.id; if (it.a === 'progress' && !it.n) it.n = it.k; }
     if (!nowEx && wasEx){ const t = it.tid && qkFind(it.tid); if (!it.k) it.k = it.n || (t ? t.topic : ''); if (t && it.k === t.topic && it.n) it.k = it.n; }
-    sayRender();
+    sayDone(it); sayRender();
   }
 });
 $('#quickSec').addEventListener('input', e => {
   if (e.target.id === 'sayIn'){ SAY.text = e.target.value; return; }
   const f = e.target.dataset.f, card = e.target.closest('.say-it'); if (!f || !card) return;
-  SAY.items[+card.dataset.i][f] = e.target.value; sayFix(+card.dataset.i);
+  saySet(+card.dataset.i, f, e.target.value);
 });
 $('#quickSec').addEventListener('change', e => {
   const f = e.target.dataset.f, card = e.target.closest('.say-it'); if (!f || !card) return;
-  SAY.items[+card.dataset.i][f] = e.target.value; sayFix(+card.dataset.i);
+  saySet(+card.dataset.i, f, e.target.value);
 });
 
 /* 內建簡易版面（沒有公司範本時用）：通用的空白 16:9 骨架，一個「Title, Subtitle, Content」版面。由 mk_builtin.py 產生。 */
@@ -10190,7 +10248,7 @@ const WL_STEPS = [[1, 0], [.925, .1], [.85, .2], [.775, .2], [.7, .2], [.625, .2
 function wlStore(){ const w = DATA.weekly = DATA.weekly || {}; const s = w.wl = w.wl || {}; s.who = s.who || {}; s.map = s.map || {}; return s; }
 { const _ws = wkSer; wkSer = function(){ let o = _ws(); const s = DATA && DATA.weekly && DATA.weekly.wl;
     if (s && (Object.keys(s.who || {}).length || Object.keys(s.map || {}).length || s.jira)){ o = o || {}; o.wl = s; } return o; }; }
-function wlMe(){ const d = prefs().calDefault || 'KL'; return DATA.employees.some(e => e.name === d) ? d : (DATA.employees.find(e => e.name === 'KL') || DATA.employees[0]).name; }
+function wlMe(){ const d = prefs().calDefault || 'KL'; return DATA.employees.some(e => e.name === d) ? d : (DATA.employees.find(e => e.name === 'KL') || DATA.employees[0] || { name: '' }).name; }
 function wlNameLine(emp){                                // 標題下面那一行：存過的 → 週報對應表的中文名 → 看板上的名字
   const s = wlStore().who[emp]; if (s) return s;
   const om = (DATA.weekly && DATA.weekly.ownerMap) || {};
